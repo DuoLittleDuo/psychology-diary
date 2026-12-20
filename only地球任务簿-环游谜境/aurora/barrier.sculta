@@ -1,0 +1,10 @@
+units("mm")
+width = 2000
+def pair(part, x) = part | move(-x, 0, 0) | array(2, step=(2*x, 0, 0))
+feet = pair(box(250, 600, 125, z0=0) | bevel(all, 28), 740) | color(0.15, 0.22, 0.36)
+posts = pair(box(130, 160, 900, z0=100) | bevel(vertical, 12), 740) | color(0.32, 0.42, 0.54)
+board = box(width, 130, 465, at=(0,-128,610)) | bevel(all, 24) | color(0.94, 0.16, 0.075)
+stripes = extrude2d([(-900,420),(-670,420),(-450,800),(-680,800)],0,14)
+  | rot(90,0,0) | move(0,-190,0) | array(4, step=(450,0,0)) | color(1,0.96,0.83)
+snow = box(width + 20, 165, 64, at=(0,-128,848)) | bevel(all, 22) | color(0.88,0.96,1)
+lamps = pair(cyl(90, 130, segs=12, z0=995) | bevel(top_rim, 22), 740) | color(1, 0.66, 0.04)

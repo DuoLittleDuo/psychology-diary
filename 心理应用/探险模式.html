@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>探险模式 · 环游谜境与旅人日记</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;color:#39516b;
+  background:radial-gradient(900px 620px at 85% 15%,#eaf6ff 0%,rgba(234,246,255,0) 62%),
+             radial-gradient(820px 560px at 10% 88%,#e8f7ee 0%,rgba(232,247,238,0) 60%),
+             linear-gradient(160deg,#f7fbff 0%,#f1f8f5 100%);
+}
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#334e6b}
+.brand-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#e8f6ef;color:#2f855a;font-weight:600}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:7px 14px;border-radius:999px;
+  text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;
+}
+.pill:hover{background:#eef6ff;border-color:#a5c7eb}
+.pill.primary{background:linear-gradient(135deg,#66a3df,#4e89c9);color:#fff;border-color:transparent;font-weight:600}
+.pill.primary:hover{filter:brightness(1.06)}
+
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 44px}
+.hero{
+  background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(235,248,243,.92));
+  border:1.5px solid #d9eae3;border-radius:22px;padding:20px 24px;
+  display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
+  box-shadow:0 12px 30px rgba(70,110,145,.08);margin-bottom:22px;
+}
+.hero h1{margin:0 0 6px;font-size:22px;color:#2d4a66}
+.hero p{margin:0;font-size:13.5px;color:#627b94;line-height:1.6}
+.stamp-bar{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 16px;border-radius:16px;border:1px solid #dce9f5}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px;margin-bottom:22px}
+.spot-card{
+  background:rgba(255,255,255,.9);border:1.5px solid #dfebf6;border-radius:20px;padding:18px;
+  display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;
+  box-shadow:0 10px 24px rgba(80,115,155,.08);position:relative;
+}
+.spot-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(80,115,155,.15);border-color:#9bc0e6}
+.spot-card.active{border-color:#5a95d1;box-shadow:0 0 0 3px rgba(90,149,209,.18)}
+.spot-head{display:flex;align-items:center;justify-content:space-between}
+.spot-ico{font-size:32px}
+.spot-badge{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#eef5fc;color:#4f7399;font-weight:600}
+.spot-badge.done{background:#e3f7ec;color:#2b7a52}
+.spot-card h3{margin:0;font-size:16.5px;color:#314c68}
+.spot-card p{margin:0;font-size:12.5px;color:#6c8299;line-height:1.55}
+
+.stage{
+  background:rgba(255,255,255,.94);border:1.5px solid #dce9f6;border-radius:24px;padding:24px;
+  box-shadow:0 16px 36px rgba(70,105,145,.11);
+}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.stage-head h2{margin:0;font-size:19px;color:#2e4a67}
+.scene-box{
+  border-radius:18px;padding:20px;min-height:240px;color:#fff;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+}
+.clues-row{display:flex;flex-wrap:wrap;gap:10px}
+.clue-btn{
+  border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);backdrop-filter:blur(6px);
+  color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit;
+}
+.clue-btn:hover{background:rgba(255,255,255,.32);transform:translateY(-2px)}
+.clue-btn.found{background:rgba(255,255,255,.9);color:#2d4a66;font-weight:600}
+.clue-note{
+  background:rgba(255,255,255,.92);color:#3a526c;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;
+}
+.puzzle-box{
+  margin-top:16px;background:#f7fbff;border:1.5px solid #dfebf7;border-radius:18px;padding:18px;
+}
+.puzzle-title{font-size:15px;font-weight:700;color:#334e6b;margin-bottom:8px}
+.puzzle-opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.puz-btn{
+  border:1.5px solid #cfe0f2;background:#fff;color:#39526d;padding:9px 16px;border-radius:12px;
+  font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s;
+}
+.puz-btn:hover{background:#edf5fd;border-color:#8cb6e3}
+.puz-btn.picked{background:#5c96d4;color:#fff;border-color:#5c96d4}
+.seq-display{font-size:13.5px;color:#5c748d;margin-bottom:10px}
+.diary-unlock{
+  margin-top:16px;background:linear-gradient(145deg,#fffbf0,#f2f9ff);
+  border:1.5px solid #e7dfcb;border-radius:18px;padding:18px;line-height:1.7;
+}
+.diary-unlock h4{margin:0 0 6px;font-size:15.5px;color:#5d4926}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span>🧭 探险模式</span><span class="brand-tag">景区解谜 · 体验他人日记</span></div>
+  <div class="nav-actions">
+    <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
+    <a class="pill" href="写日记.html">📝 写日记</a>
+    <a class="pill" href="专注模式.html">🌱 专注森林</a>
+    <a class="pill primary" href="../only地球任务簿-环游谜境/earth.html">🌍 进入《地球任务簿》12关完整版</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <h1>🗺️ 环游谜境 · 体验不同景区的旅人日记</h1>
+      <p>挑选一个地区景区开始探险：搜集场景线索、解开机关谜题，就能打开旅人留下的心情日记球，收集专属旅行印章！</p>
+    </div>
+    <div class="stamp-bar">
+      <span>🏅 已收集印章：<b id="stampCount">0</b> / 4</span>
+      <button type="button" class="pill" id="resetAdv">重置进度</button>
+    </div>
+  </section>
+
+  <section class="grid" id="spotGrid"></section>
+
+  <section class="stage" id="stageArea"></section>
+</main>
+
+<script src="鼠标特效.js"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'xq.adventure.v1';
+  var SPOTS = [
+    {
+      id: 'snow',
+      region: '东北 · 长白山雪乡',
+      title: '雪夜古亭',
+      ico: '🏔️',
+      brief: '风雪夜的木亭里留着一盏未亮的灯笼，找到线索点亮它。',
+      bg: 'linear-gradient(145deg,#243b55,#4b6b8f)',
+      clues: [
+        { id: 'c1', label: '🍵 石桌上的热茶', text: '茶杯还留有余温，杯底压着半张纸条：第一字是「冬日里最暖的光」。' },
+        { id: 'c2', label: '🌲 亭柱上的松枝', text: '挂着一枚松果铃铛，背面刻着：第二字是「雪中常青的树」。' },
+        { id: 'c3', label: '🌙 檐角冰凌', text: '冰凌折射出微光，上面写着：第三字是「挂在夜空的弯钩」。' }
+      ],
+      puzzlePrompt: '请按纸条顺序，依次点击正确符号组合点亮「暖春灯笼」：',
+      options: ['🔥 火', '❄️ 雪', '🌲 松', '🌊 海', '🌙 月'],
+      answer: ['🔥 火', '🌲 松', '🌙 月'],
+      diaryAuthor: '旅人 · 林屿',
+      diaryTitle: '《在长白山雪亭等一场日出》',
+      diaryBody: '零下二十度的夜晚，其实并没有想象中那么冷。当亭子里的暖灯亮起来时，我忽然觉得那些攒在心里的烦恼也跟着融化了。把这份金色勇气留给下一位来到这里的人！'
+    },
+    {
+      id: 'lake',
+      region: '江南 · 西湖苏堤',
+      title: '烟雨画舫',
+      ico: '🌸',
+      brief: '细雨蒙蒙的湖畔画舫，藏着一封带诗句密码的茶香信笺。',
+      bg: 'linear-gradient(145deg,#2d5a52,#5e9387)',
+      clues: [
+        { id: 'c1', label: '🍃 船头龙井茶罐', text: '茶罐上写着：春水初生，堤上柳绿，取字「春」。' },
+        { id: 'c2', label: '🎋 雕花窗棂', text: '窗纸上画着苏东坡的背影，旁注：苏公筑堤，取字「苏」。' },
+        { id: 'c3', label: '🌅 船桨刻痕', text: '清晨第一缕阳光照进画舫，取字「晓」。' }
+      ],
+      puzzlePrompt: '将线索字连成「西湖十景」之首的正确顺序：',
+      options: ['苏', '堤', '春', '晓', '雪'],
+      answer: ['苏', '堤', '春', '晓'],
+      diaryAuthor: '旅人 · 晚晴',
+      diaryTitle: '《雨落西湖，心也跟着慢下来》',
+      diaryBody: '本来因为工作焦虑得睡不着，结果一走进苏堤的雨雾里，听着船桨划开水面的声音，突然就不慌了。原来允许自己慢下来，是一件这么治愈的事。'
+    },
+    {
+      id: 'city',
+      region: '西北 · 长安古城夜市',
+      title: '花灯机关坊',
+      ico: '🏮',
+      brief: '灯火通明的古街摊位上，四象花灯需要按古礼顺序点亮。',
+      bg: 'linear-gradient(145deg,#5a2a38,#a64b4b)',
+      clues: [
+        { id: 'c1', label: '📜 摊主手账', text: '口诀：东方青龙启春，南方朱雀承夏，西方白虎归秋，北方玄武守冬。' },
+        { id: 'c2', label: '🥁 鼓楼报时牌', text: '牌上提示：四季轮转，从春启始，至冬收官。' }
+      ],
+      puzzlePrompt: '按「春→夏→秋→冬」的四象顺序点亮花灯：',
+      options: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'],
+      answer: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'],
+      diaryAuthor: '旅人 · 阿哲',
+      diaryTitle: '《长安夜市的糖画与烟火气》',
+      diaryBody: '一个人逛夜市原本有点孤单，但看见街边老爷爷认真画糖画的样子，忍不住买了一只小兔子。人间烟火最抚凡人心，今天也是很棒的一天！'
+    },
+    {
+      id: 'island',
+      region: '东南 · 鼓浪屿灯塔',
+      title: '潮汐灯塔',
+      ico: '🌊',
+      brief: '海风吹过礁石，灯塔信号台等待你输入正确的光脉冲暗号。',
+      bg: 'linear-gradient(145deg,#1f4c73,#4584b4)',
+      clues: [
+        { id: 'c1', label: '🐚 贝壳风铃', text: '风铃敲出节奏：短响一下，长鸣一下。' },
+        { id: 'c2', label: '📻 航海日志', text: '日志最后一行写着：接着再短响两下，就是「平安归航」的信号。' }
+      ],
+      puzzlePrompt: '输入灯塔的四段光脉冲暗号：',
+      options: ['• 短光', '— 长光'],
+      answer: ['• 短光', '— 长光', '• 短光', '• 短光'],
+      allowRepeat: true,
+      diaryAuthor: '旅人 · 小汐',
+      diaryTitle: '《听海风把坏心情吹散》',
+      diaryBody: '把所有的委屈都对着大海喊出来之后，海浪居然轻轻把它们卷走了。如果你此刻也有点难过，就来灯塔下听听风声吧。'
+    }
+  ];
+
+  var state = { solved: {}, activeId: 'snow', foundClues: {}, picked: [] };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (saved && saved.solved) state.solved = saved.solved;
+  } catch (e) {}
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ solved: state.solved })); } catch (e) {}
+  }
+
+  var spotGrid = document.getElementById('spotGrid');
+  var stageArea = document.getElementById('stageArea');
+  var stampCount = document.getElementById('stampCount');
+
+  function renderCards() {
+    var doneN = Object.keys(state.solved).length;
+    stampCount.textContent = doneN;
+    spotGrid.innerHTML = SPOTS.map(function (s) {
+      var done = !!state.solved[s.id];
+      return '<article class="spot-card' + (state.activeId === s.id ? ' active' : '') + '" data-id="' + s.id + '">' +
+        '<div class="spot-head"><span class="spot-ico">' + s.ico + '</span>' +
+        '<span class="spot-badge' + (done ? ' done' : '') + '">' + (done ? '✓ 已通关解锁日记' : '待探险') + '</span></div>' +
+        '<h3>' + s.region + ' · ' + s.title + '</h3>' +
+        '<p>' + s.brief + '</p></article>';
+    }).join('');
+  }
+
+  function renderStage() {
+    var s = SPOTS.filter(function (x) { return x.id === state.activeId; })[0] || SPOTS[0];
+    var done = !!state.solved[s.id];
+    var clues = s.clues.map(function (c) {
+      var isFound = !!(state.foundClues[s.id] && state.foundClues[s.id][c.id]);
+      return '<button type="button" class="clue-btn' + (isFound ? ' found' : '') + '" data-clue="' + c.id + '">' + c.label + '</button>';
+    }).join('');
+    var activeClueText = state.lastClueText || '点击上方场景里的线索物品，看看旅人留下了什么提示～';
+    var seqHtml = state.picked.length ? state.picked.join(' → ') : '尚未选择';
+
+    stageArea.innerHTML =
+      '<div class="stage-head"><h2>' + s.ico + ' ' + s.region + ' · ' + s.title + '</h2>' +
+      '<span style="font-size:13px;color:#627b94">' + (done ? '🏅 已集齐该景区印章' : '🔍 探索线索并解开谜题') + '</span></div>' +
+      '<div class="scene-box" style="background:' + s.bg + '">' +
+      '<div><div style="font-size:13px;opacity:.88;margin-bottom:8px">场景可交互线索：</div><div class="clues-row">' + clues + '</div></div>' +
+      '<div class="clue-note" id="clueNote">' + activeClueText + '</div></div>' +
+      '<div class="puzzle-box">' +
+      '<div class="puzzle-title">🧩 景区机关解谜</div>' +
+      '<div style="font-size:13.5px;color:#526a82">' + s.puzzlePrompt + '</div>' +
+      '<div class="puzzle-opts">' + s.options.map(function (opt) {
+        return '<button type="button" class="puz-btn" data-opt="' + opt + '">' + opt + '</button>';
+      }).join('') + '</div>' +
+      '<div class="seq-display">当前输入序列：<b>' + seqHtml + '</b></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+      '<button type="button" class="pill primary" id="btnCheckPuz">验证机关</button>' +
+      '<button type="button" class="pill" id="btnClearPuz">清空重选</button></div>' +
+      '<div id="puzFeedback" style="margin-top:8px;font-size:13px;color:#d65b57"></div></div>' +
+      '<div class="diary-unlock' + (done ? '' : ' hidden') + '">' +
+      '<h4>💌 解锁旅人日记 · ' + s.diaryTitle + '</h4>' +
+      '<div style="font-size:12.5px;color:#8a7248;margin-bottom:6px">作者：' + s.diaryAuthor + '</div>' +
+      '<p style="margin:0;color:#4a3f2d">' + s.diaryBody + '</p></div>';
+  }
+
+  spotGrid.addEventListener('click', function (e) {
+    var card = e.target.closest('.spot-card');
+    if (!card) return;
+    state.activeId = card.getAttribute('data-id');
+    state.picked = [];
+    state.lastClueText = '';
+    renderCards();
+    renderStage();
+  });
+
+  stageArea.addEventListener('click', function (e) {
+    var s = SPOTS.filter(function (x) { return x.id === state.activeId; })[0] || SPOTS[0];
+    var cb = e.target.closest('.clue-btn');
+    if (cb) {
+      var cid = cb.getAttribute('data-clue');
+      state.foundClues[s.id] = state.foundClues[s.id] || {};
+      state.foundClues[s.id][cid] = true;
+      var found = s.clues.filter(function (x) { return x.id === cid; })[0];
+      state.lastClueText = found ? found.text : '';
+      renderStage();
+      return;
+    }
+    var pb = e.target.closest('.puz-btn');
+    if (pb) {
+      var val = pb.getAttribute('data-opt');
+      if (!s.allowRepeat && state.picked.indexOf(val) >= 0) return;
+      if (state.picked.length < s.answer.length) state.picked.push(val);
+      renderStage();
+      return;
+    }
+    if (e.target.closest('#btnClearPuz')) {
+      state.picked = [];
+      renderStage();
+      return;
+    }
+    if (e.target.closest('#btnCheckPuz')) {
+      var ok = state.picked.length === s.answer.length && state.picked.every(function (v, i) { return v === s.answer[i]; });
+      if (ok) {
+        state.solved[s.id] = true;
+        save();
+        renderCards();
+        renderStage();
+      } else {
+        var fb = document.getElementById('puzFeedback');
+        if (fb) fb.textContent = '机关没有反应哦，再看看上方场景线索的顺序提示～';
+      }
+    }
+  });
+
+  document.getElementById('resetAdv').addEventListener('click', function () {
+    state.solved = {};
+    state.picked = [];
+    save();
+    renderCards();
+    renderStage();
+  });
+
+  renderCards();
+  renderStage();
+})();
+</script>
+</body>
+</html>

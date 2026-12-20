@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hans"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>地球任务簿：环游谜境</title>
+<link rel="stylesheet" href="styles.css">
+<header><strong>◈　地球任务局</strong><span id="totals"></span></header>
+<main>
+<section id="lobby">
+<div class="layout"><div class="panel globe"><canvas id="earth" aria-label="可拖动旋转的地球仪"></canvas><div class="overlay"><div class="label">特派员任务大厅</div><h1>地球任务簿</h1><div class="muted">环游谜境</div></div><div class="hotspots" id="pins"></div><div class="bottom">拖动旋转地球 · 点击地区节点</div><button id="enterWorlds" class="primary globe-entry" type="button">进入游玩</button></div>
+<aside class="panel info region-card" id="regionCard"><div class="region-pager"><button type="button" id="regionPrev" aria-label="上一个地区">‹</button><span id="regionPosition" aria-live="polite"></span><button type="button" id="regionNext" aria-label="下一个地区">›</button></div><div class="preview"><canvas id="mini"></canvas></div><div class="label" id="region"></div><h2 id="title"></h2><p id="brief"></p><small id="details"></small><button class="primary" id="launch"></button></aside></div>
+<nav class="route" id="route" aria-label="地区任务"></nav><nav class="toolbar"><button data-page="任务簿">任务簿</button><button data-page="图鉴">图鉴</button><button data-page="工具升级">工具升级</button><button data-page="拍照收藏">拍照收藏</button><button data-page="设置">设置</button></nav>
+</section>
+<section id="worldBrowser" aria-label="全屏场景预览" hidden>
+<div class="world-picture" id="worldPicture"><canvas id="worldCanvas" aria-hidden="true"></canvas></div><div class="world-shade"></div>
+<div class="world-top"><button type="button" id="worldBack">返回地球</button><span class="world-position" id="worldPosition"></span></div>
+<button type="button" class="world-turn" id="worldPrev" aria-label="上一个场景">‹</button><button type="button" class="world-turn" id="worldNext" aria-label="下一个场景">›</button>
+<button type="button" class="world-turn" id="worldUp" aria-label="上方场景">↑</button><button type="button" class="world-turn" id="worldDown" aria-label="下方场景">↓</button>
+<div class="world-copy"><div class="label" id="worldRegion"></div><h2 id="worldTitle" aria-live="polite"></h2><p id="worldBrief"></p><button class="primary" type="button" id="worldPlay">开始游玩</button><small class="swipe-help">↑ ↓ ← → 切换场景 · 支持滑动</small><nav class="scene-grid" id="sceneGrid" aria-label="场景地图"></nav></div>
+</section>
+<section id="game" hidden><div class="hud"><button id="back">任务大厅</button><strong id="missionTitle">雪夜灯笼</strong><button id="fullscreen" type="button">全屏</button><span id="warmStatus" class="warm-status">寒冷防护 <progress class="meter" id="warmth" max="100"></progress></span><span id="objective"></span></div>
+<div class="panel scene"><canvas id="snow" aria-label="雪夜亭子三维场景"></canvas><div class="hotspots" id="objects"></div><div class="scene-tools"><div class="finder" id="finder" hidden><small id="frameNote">取景中</small></div><canvas id="magnified" width="224" height="224" aria-hidden="true" hidden></canvas><button class="shutter" id="shutter" hidden>按下快门</button></div><div class="touch" aria-label="移动"><button data-key="w">↑</button><button data-key="a">←</button><button data-key="s">↓</button><button data-key="d">→</button></div></div>
+<button type="button" class="screen-side" id="screenPrev" aria-label="切换到左侧关卡">‹</button><button type="button" class="screen-side" id="screenNext" aria-label="切换到右侧关卡">›</button>
+<button type="button" class="screen-side" id="screenUp" aria-label="切换到上方关卡">↑</button><button type="button" class="screen-side" id="screenDown" aria-label="切换到下方关卡">↓</button>
+<div id="ride" hidden>
+  <div class="ride-stats">
+    <span class="ride-coin" aria-hidden="true">★</span>
+    <span class="ride-score"><b id="rideCount">0</b> / <span id="rideGoal"></span></span>
+    <span id="rideHearts"><i>♥</i><i>♥</i><i>♥</i></span>
+    <div class="ride-progress"><div id="rideProgress"></div></div>
+  </div>
+  <button id="ridePause" type="button" title="暂停 (P)" aria-label="暂停"></button>
+  <div class="ride-speed"><b id="rideSpeed">0</b> km/h</div>
+  <div class="ride-actions">
+    <div class="ride-steer">
+      <button type="button" data-ride="left" aria-label="向左换道">←</button>
+      <button type="button" data-ride="right" aria-label="向右换道">→</button>
+      <span>换道</span>
+    </div>
+    <button type="button" id="rideStart">出发</button>
+    <button type="button" data-ride="jump" aria-label="跳跃"><b>↑</b> 跳跃</button>
+  </div>
+  <div id="ridePanel" hidden>
+    <h2 id="rideHeading"></h2>
+    <p id="rideSummary" role="status"></p>
+    <button class="primary" type="button" id="rideContinue"></button>
+    <button type="button" id="rideRestart">重新出发</button>
+  </div>
+</div>
+<div class="field-footer"><div class="message" id="message" role="status"></div><div class="controls"><button class="kit" id="lens" aria-pressed="false"><i class="tool-art glass" aria-hidden="true"></i><span>放大镜</span></button><button class="kit" id="photo" aria-pressed="false"><i class="tool-art camera" aria-hidden="true"></i><span>相机</span></button><button class="kit" id="notebook"><i class="tool-art booklet" aria-hidden="true"></i><span>笔记</span></button><button class="kit" id="hint"><i class="tool-art bulb" aria-hidden="true"></i><span>提示</span></button><button class="primary" id="finish" hidden>归还手机并结算</button></div></div></section>
+</main><div class="travel" id="travel" hidden aria-hidden="true"><div class="travel-disc"></div><strong id="travelTitle"></strong><small id="travelRoute"></small></div><dialog id="modal"><div id="dialogBody"></div></dialog>
+<script src="aurora.js"></script><script src="game.js"></script></html>
