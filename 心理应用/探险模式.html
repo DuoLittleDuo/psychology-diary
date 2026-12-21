@@ -90,12 +90,21 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
 }
 .diary-unlock h4{margin:0 0 6px;font-size:15.5px;color:#5d4926}
 .hidden{display:none!important}
+/* 点击式分步：先选景区，再展开解谜舞台 */
+.home-link{border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:7px 14px;border-radius:999px;text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px}
+.home-link:hover{background:#eef6ff;border-color:#a5c7eb}
+.stage-intro{text-align:center;padding:48px 20px;color:#7c93ab}
+.stage-intro .si-ico{font-size:56px;display:block;margin-bottom:12px;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.stage-intro h2{margin:0 0 6px;font-size:19px;color:#3c5a78}
+.stage-intro p{margin:0;font-size:13.5px}
 </style>
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span>🧭 探险模式</span><span class="brand-tag">景区解谜 · 体验他人日记</span></div>
   <div class="nav-actions">
+    <a class="home-link" href="写日记.html#home">🏠 首页</a>
     <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
     <a class="pill" href="写日记.html">📝 写日记</a>
     <a class="pill" href="专注模式.html">🌱 专注森林</a>
@@ -117,7 +126,13 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
 
   <section class="grid" id="spotGrid"></section>
 
-  <section class="stage" id="stageArea"></section>
+  <section class="stage stage-intro" id="stageIntro">
+    <span class="si-ico">🗺️</span>
+    <h2>先选一个景区，开始探险吧</h2>
+    <p>点击上面的景区卡片，线索和谜题会在这里展开 ✨</p>
+  </section>
+
+  <section class="stage hidden" id="stageArea"></section>
 </main>
 
 <script src="鼠标特效.js"></script>
@@ -214,7 +229,13 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
 
   var spotGrid = document.getElementById('spotGrid');
   var stageArea = document.getElementById('stageArea');
+  var stageIntro = document.getElementById('stageIntro');
   var stampCount = document.getElementById('stampCount');
+  function revealStage() {
+    if (stageIntro) stageIntro.classList.add('hidden');
+    stageArea.classList.remove('hidden');
+    renderStage();
+  }
 
   function renderCards() {
     var doneN = Object.keys(state.solved).length;
@@ -269,7 +290,7 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     state.picked = [];
     state.lastClueText = '';
     renderCards();
-    renderStage();
+    revealStage();
   });
 
   stageArea.addEventListener('click', function (e) {
@@ -320,7 +341,7 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   });
 
   renderCards();
-  renderStage();
+  // 舞台默认收起，点击景区卡片后才展开（分步点击式体验）
 })();
 </script>
 </body>
