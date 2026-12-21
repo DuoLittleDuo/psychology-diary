@@ -321,6 +321,12 @@ button{font-family:inherit;cursor:pointer}
 .comic-bubble{margin-top:12px;background:#fff;border:1.5px solid #d9e7f5;border-radius:16px;padding:10px 16px;max-width:90%;font-size:15px;font-weight:600;color:#39516b;box-shadow:0 8px 20px rgba(70,100,135,.12)}
 .comic-cap{margin-top:10px;font-size:13.5px;color:#4e647a;background:rgba(255,255,255,.72);padding:7px 14px;border-radius:10px;max-width:92%;line-height:1.6}
 .comic-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.comic-video-wrap{margin-top:12px;display:none;text-align:center}
+.comic-video-wrap video{width:100%;max-width:560px;border-radius:14px;border:1.5px solid #d9e7f5;background:#000;display:block;margin:0 auto}
+.comic-video-ops{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.comic-video-tip{font-size:12px;color:#8aa0b8;margin-top:8px}
+#comicCanvas{display:none}
+.comic-render-progress{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#5c84b3}
 .gacha-layout{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:start}
 @media (max-width:680px){.gacha-layout{grid-template-columns:1fr}}
 .gacha-machine{background:linear-gradient(180deg,#f5faff 0%,#e9f3ff 100%);border:2px solid #d5e5f6;border-radius:24px;padding:16px;text-align:center;position:relative}
@@ -335,8 +341,12 @@ button{font-family:inherit;cursor:pointer}
 .gacha-sphere:hover{transform:scale(1.2) translateY(-2px);box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 10px 18px rgba(60,90,120,.3)}
 .gacha-sphere.pop{animation:gachaPop .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes gachaPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
-.gacha-drop-ball{position:absolute;left:50%;top:-40px;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:5;box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 8px 16px rgba(60,90,120,.3);animation:gachaDrop .62s cubic-bezier(.35,.02,.68,.99) forwards}
-@keyframes gachaDrop{0%{top:-40px;transform:scale(.6) rotate(-30deg)}70%{top:150px;transform:scale(1.1) rotate(12deg)}85%{top:130px;transform:scale(1) rotate(-4deg)}100%{top:150px;transform:scale(1) rotate(0)}}
+.gacha-dome.reactive .gacha-sphere{transition:transform .12s ease-out,box-shadow .18s}
+.gacha-chute{position:relative;margin:10px auto 0;width:132px;height:24px;background:linear-gradient(180deg,#cfe0f1,#a9c6e4);border-radius:0 0 12px 12px;box-shadow:inset 0 5px 9px rgba(40,70,110,.35),0 3px 6px rgba(60,90,120,.15)}
+.gacha-chute::after{content:'';position:absolute;left:14px;right:14px;top:5px;height:11px;background:#274a6d;border-radius:0 0 9px 9px;box-shadow:inset 0 4px 7px rgba(0,0,0,.55)}
+.gacha-chute.glowing{box-shadow:inset 0 5px 9px rgba(40,70,110,.35),0 0 16px 4px rgba(245,190,61,.6)}
+.gacha-roll-ball{position:absolute;left:50%;bottom:-6px;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;z-index:6;pointer-events:none;background-image:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85),rgba(255,255,255,.05) 42%,rgba(0,0,0,.12) 100%);box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 8px 16px rgba(60,90,120,.3);animation:gachaRollOut 1.05s cubic-bezier(.3,.7,.5,1) forwards}
+@keyframes gachaRollOut{0%{transform:translate(0,0) rotate(0deg);opacity:0}12%{opacity:1;transform:translate(0,8px) rotate(25deg)}45%{transform:translate(20px,44px) rotate(135deg)}70%{transform:translate(44px,72px) rotate(250deg)}100%{transform:translate(70px,94px) rotate(385deg);opacity:0}}
 .gacha-base .btn.primary.spin-pulse{animation:spinPulse .7s ease}
 @keyframes spinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(79,131,189,.18)}}
 .gacha-base{margin-top:12px;background:#fff;border:1.5px solid #d8e7f6;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -525,13 +535,23 @@ button{font-family:inherit;cursor:pointer}
       </div>
     </div>
     <div class="comic-controls">
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn ghost" id="comicPrev" type="button">‹ 上一幕</button>
         <button class="btn primary" id="comicPlay" type="button">⏸ 暂停播放</button>
         <button class="btn ghost" id="comicNext" type="button">下一幕 ›</button>
         <button class="btn ghost" id="comicRegen" type="button" title="让大模型重新生成本篇分镜">🔄 AI 重生成</button>
+        <button class="btn primary" id="comicMakeVideo" type="button" title="把分镜渲染成一段可下载的视频">🎥 生成视频</button>
       </div>
       <button class="btn ghost" id="comicOpenGacha" type="button">🫧 查看我的情绪扭蛋机</button>
+    </div>
+    <canvas id="comicCanvas" width="960" height="540"></canvas>
+    <div class="comic-video-wrap" id="comicVideoWrap">
+      <video id="comicVideo" controls playsinline></video>
+      <div class="comic-video-ops">
+        <button class="btn primary" id="comicDownloadVideo" type="button">⬇️ 下载视频</button>
+        <button class="btn ghost" id="comicReplayVideo" type="button">🔁 重新生成</button>
+      </div>
+      <div class="comic-video-tip">视频保存在本机浏览器内生成，可下载为 .webm 文件分享</div>
     </div>
   </div>
 </div>
@@ -555,6 +575,7 @@ button{font-family:inherit;cursor:pointer}
           <span id="gachaCountText" style="font-size:13px;color:#52677d">本月已封存 0 颗球</span>
           <button class="btn primary" id="gachaSpinBtn" type="button">🎲 扭一颗回忆球</button>
         </div>
+        <div class="gacha-chute" id="gachaChute" title="出球口"></div>
       </div>
       <div class="gacha-stats-box">
         <div style="font-weight:700;color:#354e6b;font-size:14px">🎨 本月情绪球颜色统计</div>
@@ -2022,7 +2043,7 @@ button{font-family:inherit;cursor:pointer}
   });
 
   /* ================= AI 漫剧短片播放器 ================= */
-  var comicState = { scenes: [], idx: 0, playing: false, timer: null, diary: null };
+  var comicState = { scenes: [], idx: 0, playing: false, timer: null, diary: null, renderTimer: null, recorder: null };
   function buildComicScenes(d) {
     var b = ballMeta(d);
     var a = userById(d.authorId) || { name: '我', emoji: '🌱' };
@@ -2132,8 +2153,162 @@ button{font-family:inherit;cursor:pointer}
   function closeComicModal() {
     stopComicTimer();
     comicState.playing = false;
+    if (comicState.renderTimer) { clearInterval(comicState.renderTimer); comicState.renderTimer = null; }
+    if (comicState.recorder && comicState.recorder.state === 'recording') { try { comicState.recorder.stop(); } catch (e) { } }
     closeModal('comicModal');
   }
+
+  /* ============ AI 漫剧：Canvas 渲染成真正的视频（WebM） ============ */
+  var comicVideoURL = null;
+  // 按主题取一套绘制配色
+  function comicPalette(theme) {
+    var map = {
+      'theme-gold':   ['#fff7d6', '#ffe9a8', '#f5be3d', '#7a5b12'],
+      'theme-red':    ['#ffe7e6', '#ffd0cd', '#e8635f', '#8a2f2c'],
+      'theme-blue':   ['#e6f1ff', '#cfe2ff', '#5b8fdc', '#234e86'],
+      'theme-purple': ['#f2e8ff', '#e2d0ff', '#b07ade', '#5a2e83'],
+      'theme-teal':   ['#e3f7f4', '#cbeee9', '#4fb3a9', '#1f5c55']
+    };
+    return map[theme] || map['theme-gold'];
+  }
+  // canvas 文本自动换行
+  function cvWrap(g, text, maxW) {
+    var lines = [], line = '';
+    for (var i = 0; i < text.length; i++) {
+      var t = line + text[i];
+      if (g.measureText(t).width > maxW && line) { lines.push(line); line = text[i]; }
+      else line = t;
+    }
+    if (line) lines.push(line);
+    return lines;
+  }
+  // 画一帧：progress 为该幕内的进度 0~1，sceneIndex 为幕序号
+  function drawComicFrame(g, scene, b, theme, sceneIndex, total, progress) {
+    var W = g.canvas.width, H = g.canvas.height;
+    var pal = comicPalette(theme);
+    // 背景渐变
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, pal[0]); bg.addColorStop(1, pal[1]);
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // 漂浮光斑（随时间移动）
+    var t = progress * Math.PI * 2;
+    for (var i = 0; i < 14; i++) {
+      g.globalAlpha = 0.18;
+      g.fillStyle = pal[2];
+      var x = (i * 137 + Math.sin(t + i) * 26) % W;
+      var y = (i * 89 + Math.cos(t + i * 0.7) * 22) % H;
+      g.beginPath(); g.arc(x, y, 16 + (i % 5) * 12, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // 顶部进度条
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    g.fillRect(0, 0, W, 7);
+    g.fillStyle = pal[2];
+    g.fillRect(0, 0, W * ((sceneIndex + progress) / total), 7);
+    // 幕次角标
+    g.fillStyle = pal[3]; g.font = '600 22px "Microsoft YaHei", sans-serif';
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText('第 ' + (sceneIndex + 1) + ' / ' + total + ' 幕', 36, 52);
+    // 情绪球标签
+    g.textAlign = 'right';
+    g.fillText(b.emoji + ' ' + b.label, W - 36, 52);
+    // 角色（上下浮动 + 轻微缩放）
+    var bob = Math.sin(t * 2) * 14;
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '120px "Segoe UI Emoji", "Microsoft YaHei", sans-serif';
+    g.fillText(scene.actor || '🌱', W / 2, H / 2 - 40 + bob);
+    // 台词气泡
+    g.font = '600 27px "Microsoft YaHei", sans-serif';
+    var bLines = cvWrap(g, scene.bubble || '', W - 200);
+    var bh = bLines.length * 40 + 34;
+    var by = H / 2 + 66;
+    g.fillStyle = 'rgba(255,255,255,.94)';
+    roundRect(g, W / 2 - (W - 200) / 2, by - bh / 2, W - 200, bh, 22); g.fill();
+    g.strokeStyle = pal[2]; g.lineWidth = 2; g.stroke();
+    g.fillStyle = pal[3];
+    bLines.forEach(function (ln, k) { g.fillText(ln, W / 2, by - bh / 2 + 30 + k * 40); });
+    // 画面说明字幕（底部）
+    g.font = '20px "Microsoft YaHei", sans-serif';
+    g.fillStyle = 'rgba(52,74,100,.82)';
+    var capLines = cvWrap(g, scene.cap || '', W - 120);
+    var capY = H - 48 - (capLines.length - 1) * 28;
+    capLines.forEach(function (ln, k) { g.fillText(ln, W / 2, capY + k * 28); });
+    // 转场：每幕首尾淡入淡出
+    var fade = 1;
+    if (progress < 0.12) fade = progress / 0.12;
+    else if (progress > 0.9) fade = (1 - progress) / 0.1;
+    if (fade < 1) {
+      g.fillStyle = 'rgba(255,255,255,' + (1 - fade) + ')';
+      g.fillRect(0, 0, W, H);
+    }
+  }
+  function makeComicVideo() {
+    var d = comicState.diary;
+    if (!d || !comicState.scenes.length) { toast('请先打开一篇漫剧'); return; }
+    if (typeof MediaRecorder === 'undefined' || !HTMLCanvasElement.prototype.captureStream) {
+      toast('当前浏览器不支持视频录制，请用最新版 Chrome / Edge'); return;
+    }
+    var btn = $('#comicMakeVideo'), makeBtn = btn;
+    var wrap = $('#comicVideoWrap'), video = $('#comicVideo');
+    var canvas = $('#comicCanvas'), g = canvas.getContext('2d');
+    var b = ballMeta(d);
+    var theme = $('#comicStage').className.replace('comic-stage', '').trim() || ('theme-' + b.key);
+    var scenes = comicState.scenes.slice();
+    wrap.style.display = 'none';
+    makeBtn.disabled = true;
+    makeBtn.textContent = '🎥 渲染中…';
+    stopComicTimer();
+    // 先画第一帧
+    drawComicFrame(g, scenes[0], b, theme, 0, scenes.length, 0);
+    var stream = canvas.captureStream(30);
+    var mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9'
+      : MediaRecorder.isTypeSupported('video/webm;codecs=vp8') ? 'video/webm;codecs=vp8'
+      : 'video/webm';
+    var rec;
+    try { rec = new MediaRecorder(stream, { mimeType: mime }); }
+    catch (e) { rec = new MediaRecorder(stream); }
+    var chunks = [];
+    rec.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = function () {
+      if (comicState.renderTimer) { clearInterval(comicState.renderTimer); comicState.renderTimer = null; }
+      try { stream.getTracks().forEach(function (tk) { tk.stop(); }); } catch (e) { }
+      if (comicVideoURL) { URL.revokeObjectURL(comicVideoURL); comicVideoURL = null; }
+      var blob = new Blob(chunks, { type: 'video/webm' });
+      comicVideoURL = URL.createObjectURL(blob);
+      video.src = comicVideoURL;
+      wrap.style.display = 'block';
+      makeBtn.disabled = false;
+      makeBtn.textContent = '🎥 重新生成视频';
+      toast('🎬 视频已生成，可播放或下载');
+      video.play().catch(function () { });
+    };
+    // 动画：每幕 2.6 秒，30fps 逐帧推进
+    var perScene = 2600, fps = 30, step = 1000 / fps;
+    var totalMs = perScene * scenes.length, elapsed = 0;
+    rec.start(200);
+    comicState.renderTimer = setInterval(function () {
+      elapsed += step;
+      var idx = Math.min(scenes.length - 1, Math.floor(elapsed / perScene));
+      var prog = Math.min(1, (elapsed - idx * perScene) / perScene);
+      drawComicFrame(g, scenes[idx], b, theme, idx, scenes.length, prog);
+      makeBtn.textContent = '🎥 渲染中… ' + Math.round(Math.min(1, elapsed / totalMs) * 100) + '%';
+      if (elapsed >= totalMs) {
+        if (comicState.renderTimer) { clearInterval(comicState.renderTimer); comicState.renderTimer = null; }
+        setTimeout(function () { if (rec.state === 'recording') rec.stop(); }, 120);
+      }
+    }, step);
+  }
+  $('#comicMakeVideo').addEventListener('click', makeComicVideo);
+  $('#comicReplayVideo').addEventListener('click', makeComicVideo);
+  $('#comicDownloadVideo').addEventListener('click', function () {
+    if (!comicVideoURL) { toast('请先生成视频'); return; }
+    var d = comicState.diary;
+    var a = document.createElement('a');
+    a.href = comicVideoURL;
+    a.download = '小球心事簿-漫剧-' + (d && d.title ? d.title : '短片') + '.webm';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    toast('⬇️ 视频已开始下载');
+  });
   function openComicModal(d) {
     var b = ballMeta(d);
     comicState.diary = d;
@@ -2234,6 +2409,7 @@ button{font-family:inherit;cursor:pointer}
   function openGachaModal() {
     renderGacha();
     openModal('gachaModal');
+    bindDomeReactive();
   }
   $('#btnGacha').addEventListener('click', openGachaModal);
   document.addEventListener('click', function (e) {
@@ -2257,31 +2433,67 @@ button{font-family:inherit;cursor:pointer}
     gachaM++; if (gachaM > 11) { gachaM = 0; gachaY++; }
     renderGacha();
   });
+  // 鼠标在扭蛋机上移动时，球随鼠标方向轻微躲避/聚拢，像在里面活动
+  var domeMouseMoveBound = false;
+  function bindDomeReactive() {
+    var dome = $('#gachaDome');
+    if (!dome || domeMouseMoveBound) return;
+    domeMouseMoveBound = true;
+    dome.classList.add('reactive');
+    dome.addEventListener('mousemove', function (e) {
+      if (dome.classList.contains('spinning')) return;
+      var rect = dome.getBoundingClientRect();
+      var mx = e.clientX - rect.left, my = e.clientY - rect.top;
+      var spheres = dome.querySelectorAll('.gacha-sphere');
+      Array.prototype.forEach.call(spheres, function (s) {
+        var sr = s.getBoundingClientRect();
+        var dx = (sr.left + sr.width / 2) - e.clientX;
+        var dy = (sr.top + sr.height / 2) - e.clientY;
+        var dist = Math.sqrt(dx * dx + dy * dy) || 1;
+        var push = Math.max(0, 1 - dist / 130);
+        // 鼠标靠近 → 球被推开一点并放大，远离则归位
+        var tx = (dx / dist) * push * 15;
+        var ty = (dy / dist) * push * 15;
+        s.style.transform = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px) scale(' + (1 + push * 0.18).toFixed(2) + ')';
+        s.style.zIndex = push > 0.3 ? '4' : '1';
+      });
+    });
+    dome.addEventListener('mouseleave', function () {
+      Array.prototype.forEach.call(dome.querySelectorAll('.gacha-sphere'), function (s) {
+        s.style.transform = ''; s.style.zIndex = '';
+      });
+    });
+  }
   $('#gachaSpinBtn').addEventListener('click', function () {
     var u = me(); if (!u) return;
     var list = monthDiaries(u, gachaY, gachaM);
     if (!list.length) { toast('这个月还没有记忆球，先去写一篇日记吧～'); return; }
     var picked = pick(list);
     var pb = ballMeta(picked);
-    var dome = $('#gachaDome'), spinBtn = $('#gachaSpinBtn');
+    var dome = $('#gachaDome'), spinBtn = $('#gachaSpinBtn'), chute = $('#gachaChute');
+    var machine = document.querySelector('#gachaModal .gacha-machine');
     if (spinBtn.disabled) return;
     spinBtn.disabled = true;
     dome.classList.add('spinning');
     spinBtn.classList.add('spin-pulse');
-    // 掉落中的球
-    var drop = document.createElement('div');
-    drop.className = 'gacha-drop-ball';
-    drop.style.background = pb.color;
-    drop.textContent = pb.emoji;
-    dome.appendChild(drop);
+    // 先抖一抖，再从底部出球口滚出一颗球
     setTimeout(function () {
       dome.classList.remove('spinning');
-      spinBtn.classList.remove('spin-pulse');
-      if (drop.parentNode) drop.parentNode.removeChild(drop);
-      spinBtn.disabled = false;
-      closeModal('gachaModal');
-      openComicModal(picked);
-    }, 720);
+      var roll = document.createElement('div');
+      roll.className = 'gacha-roll-ball';
+      roll.style.background = pb.color;
+      roll.textContent = pb.emoji;
+      if (chute) chute.classList.add('glowing');
+      if (machine) machine.appendChild(roll);
+      setTimeout(function () {
+        spinBtn.classList.remove('spin-pulse');
+        if (chute) chute.classList.remove('glowing');
+        if (roll.parentNode) roll.parentNode.removeChild(roll);
+        spinBtn.disabled = false;
+        closeModal('gachaModal');
+        openComicModal(picked);
+      }, 1080);
+    }, 560);
   });
   var reportPoster = null; // 缓存当前总结长图 canvas
   function monthReportData(u, y, m) {
