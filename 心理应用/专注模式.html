@@ -5,287 +5,1391 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>专注模式 · 番茄钟与治愈小森林</title>
 <style>
+:root{
+  --ink:#2d4639; --ink-2:#4a6656; --ink-3:#7d9486; --ink-4:#9fb2a6;
+  --leaf:#3f9167; --leaf-2:#5fb381; --leaf-deep:#2c6d4d;
+  --honey:#e6a94e; --sky:#6c9fd8; --berry:#d98a9f; --violet:#8e86d8;
+  --paper:rgba(255,253,247,.9); --paper-2:#fffdf8;
+  --line:rgba(200,218,202,.62);
+  --shadow:0 18px 42px rgba(62,102,80,.10), 0 2px 8px rgba(62,102,80,.05);
+  --ring-a:#86bf93; --ring-b:#c7e2a4;
+}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;color:#39516b;
-  background:radial-gradient(900px 620px at 82% 18%,#eaf6ff 0%,rgba(234,246,255,0) 62%),
-             radial-gradient(820px 560px at 12% 88%,#e8f7ee 0%,rgba(232,247,238,0) 60%),
-             linear-gradient(160deg,#f7fbff 0%,#eef8f1 100%);
+html{scroll-behavior:smooth}
+html,body{margin:0;min-height:100%}
+body{
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+  color:var(--ink);font-size:14px;line-height:1.6;
+  background:
+    radial-gradient(920px 620px at 86% 6%, #fdf2dd 0%, rgba(253,242,221,0) 60%),
+    radial-gradient(900px 620px at 8% 86%, #dff1e2 0%, rgba(223,241,226,0) 62%),
+    radial-gradient(760px 540px at 52% 112%, #e2ecfa 0%, rgba(226,236,250,0) 60%),
+    linear-gradient(165deg,#fbfaf3 0%,#f3f8f0 52%,#eef5f4 100%);
+  background-attachment:fixed;
+  overflow-x:hidden;
 }
+button{font-family:inherit}
+a{color:inherit}
+
+/* ===== 背景层：远山薄雾 + 漂浮光尘 ===== */
+.fx-hills{position:fixed;left:0;right:0;bottom:0;height:34vh;min-height:180px;z-index:0;pointer-events:none;opacity:.9}
+.fx-hills svg{width:100%;height:100%;display:block}
+#fxCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.page{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column}
+
+/* ===== 顶栏 ===== */
 .topbar{
-  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7;
+  position:sticky;top:0;z-index:60;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:11px 24px;background:rgba(252,252,246,.82);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(203,220,204,.65);
 }
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#2f5443}
-.brand-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f5ea;color:#2b7a52;font-weight:600}
-.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:#2f5a43;font-weight:800;font-size:17px;letter-spacing:.04em}
+.brand-orb{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px;
+  background:radial-gradient(circle at 32% 28%, #ffffff 0%, #d9f0de 42%, #9fd3b1 100%);
+  box-shadow:inset 0 -3px 6px rgba(60,120,90,.22), 0 5px 12px rgba(70,130,95,.22);animation:orbBob 4.6s ease-in-out infinite}
+@keyframes orbBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+.brand-tag{font-size:11.5px;padding:2px 10px;border-radius:999px;background:#e6f4ea;color:#2f7c55;font-weight:700;border:1px solid #d3e9da}
+.crumbs{display:none;align-items:center;gap:8px;margin-left:6px;padding:4px 12px 4px 6px;border-radius:999px;background:rgba(255,255,255,.72);border:1px solid var(--line);font-size:12.5px;color:var(--ink-3)}
+.crumbs.show{display:inline-flex}
+.crumb-link{border:0;background:#eef7ef;color:#39785a;padding:3px 11px;border-radius:999px;font-size:12.5px;cursor:pointer;font-weight:700;transition:.15s}
+.crumb-link:hover{background:#dff1e4}
+.crumb-sep{color:#b3c6ba}
+.crumb-cur{color:#3f6b55;font-weight:700}
+.nav-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pill{
-  border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:7px 14px;border-radius:999px;
+  border:1px solid #d6e4d8;background:rgba(255,255,255,.86);color:#48695a;padding:7px 14px;border-radius:999px;
   text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;font-family:inherit;
 }
-.pill:hover{background:#eef6ff;border-color:#a5c7eb}
-.pill.primary{background:linear-gradient(135deg,#4ea87a,#388e63);color:#fff;border-color:transparent;font-weight:600}
-.pill.primary:hover{filter:brightness(1.06)}
+.pill:hover{background:#f2faf4;border-color:#a6d0b5;transform:translateY(-1px)}
+.pill.danger{color:#b8635f;border-color:#ecd3cf}
+.pill.danger:hover{background:#fdf1ef;border-color:#e2b3ac}
 
-.wrap{max-width:1060px;margin:0 auto;padding:24px 20px 44px;display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:start}
-@media (max-width:820px){.wrap{grid-template-columns:1fr}}
-.card{
-  background:rgba(255,255,255,.9);border:1.5px solid #dcebe2;border-radius:24px;padding:22px;
-  box-shadow:0 14px 32px rgba(65,105,85,.08);
+/* ===== 视图容器 ===== */
+.view{display:none}
+.view.active{display:block;animation:viewIn .42s ease backwards}
+@keyframes viewIn{from{opacity:0}to{opacity:1}}
+.view.active .rise{animation:riseIn .62s cubic-bezier(.2,.8,.25,1) backwards;animation-delay:calc(var(--i,0) * 72ms)}
+@keyframes riseIn{from{opacity:0;transform:translateY(20px) scale(.985)}to{opacity:1;transform:none}}
+.wrap{max-width:1120px;margin:0 auto;padding:26px 22px 64px;width:100%}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+
+.view-head{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.view-head h2{margin:0 0 4px;font-size:22px;color:#2c5540;letter-spacing:.03em}
+.view-head p{margin:0;font-size:13px;color:var(--ink-3);line-height:1.65;max-width:640px}
+.view-head-right{margin-left:auto;align-self:center}
+.back-btn{
+  border:1.5px solid #d3e4d6;background:rgba(255,255,255,.9);color:#3d7259;padding:8px 15px;border-radius:999px;
+  font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s;white-space:nowrap;flex:none
 }
-.timer-card{text-align:center}
+.back-btn:hover{background:#eef8f0;border-color:#9fd0b2;transform:translateX(-2px)}
+
+/* 通用按钮 */
+.btn{
+  border:1.5px solid transparent;border-radius:999px;padding:10px 20px;font-size:13.5px;font-weight:700;cursor:pointer;
+  transition:all .18s;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  text-decoration:none;line-height:1.3;white-space:nowrap;
+}
+.btn.primary{background:linear-gradient(135deg,#52ab7b,#2f8a5d);color:#fff;box-shadow:0 10px 22px rgba(47,138,93,.28)}
+.btn.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:rgba(255,255,255,.88);border-color:#d3e4d6;color:#3c6b53}
+.btn.ghost:hover{background:#f2faf4;border-color:#a3d1b5;transform:translateY(-1px)}
+.btn.ghost.danger{color:#b8635f;border-color:#ecd3cf}
+.btn.ghost.danger:hover{background:#fdf1ef;border-color:#e2b3ac}
+.btn.big{padding:13px 26px;font-size:15px}
+.btn:disabled{opacity:.42;cursor:not-allowed;transform:none!important;box-shadow:none;filter:none}
+
+/* ===== 大厅：Hero ===== */
+.hero{
+  position:relative;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:24px;align-items:center;
+  background:linear-gradient(135deg,rgba(255,253,247,.94) 0%,rgba(238,248,236,.9) 52%,rgba(230,241,252,.9) 100%);
+  border:1.5px solid rgba(204,221,206,.75);border-radius:34px;padding:38px 42px 34px;box-shadow:var(--shadow);
+}
+.hero::before{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;
+  background:radial-gradient(circle,rgba(253,233,190,.55) 0%,rgba(253,233,190,0) 68%);pointer-events:none}
+.hero::after{content:"";position:absolute;left:-70px;bottom:-120px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(186,226,200,.5) 0%,rgba(186,226,200,0) 68%);pointer-events:none}
+.hero-copy{position:relative;z-index:1}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11.5px;font-weight:700;letter-spacing:.16em;color:#5a8c6f;
+  background:rgba(255,255,255,.78);border:1px solid #d9e9dc;border-radius:999px;padding:5px 14px;margin-bottom:16px}
+.eyebrow-dot{width:7px;height:7px;border-radius:50%;background:#5fb381;box-shadow:0 0 0 4px rgba(95,179,129,.2);animation:pulseDot 2.2s ease-in-out infinite}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 3px rgba(95,179,129,.22)}50%{box-shadow:0 0 0 7px rgba(95,179,129,.08)}}
+.hero h1{margin:0 0 14px;font-size:clamp(28px,3.4vw,40px);line-height:1.28;color:#274d3a;letter-spacing:.02em;font-weight:800}
+.hero h1 .hl{position:relative;white-space:nowrap;color:#2f7f58}
+.hero h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:10px;border-radius:6px;
+  background:linear-gradient(90deg,rgba(250,216,140,.65),rgba(160,220,180,.55));z-index:-1}
+.lead{margin:0 0 22px;font-size:14px;line-height:1.85;color:var(--ink-2);max-width:460px}
+.hero-cta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.hero-mini{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-3)}
+.hero-mini span{background:rgba(255,255,255,.72);border:1px solid #dceadd;border-radius:999px;padding:4px 12px}
+.hero-mini b{color:#2f7a55;font-size:14px;font-variant-numeric:tabular-nums}
+.hero-mini i{font-style:normal;color:#b9cbbf}
+
+.hero-art{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px}
+.snowglobe{
+  position:relative;width:236px;height:236px;border-radius:50%;overflow:hidden;
+  background:linear-gradient(180deg,#bcdcf8 0%,#dcefff 40%,#fdf1d8 72%,#dff0da 100%);
+  border:6px solid rgba(255,255,255,.9);
+  box-shadow:0 22px 44px rgba(70,110,140,.22), inset 0 -22px 34px rgba(90,150,110,.28), inset 0 16px 30px rgba(255,255,255,.65);
+  animation:globeFloat 6s ease-in-out infinite;
+}
+@keyframes globeFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.snowglobe::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px dashed rgba(111,160,140,.45);animation:spinSlow 46s linear infinite}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.g-moon{position:absolute;right:42px;top:34px;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fffef4,#ffe9a8);box-shadow:0 0 22px rgba(255,228,150,.85)}
+.g-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.85;animation:twinkle 2.8s ease-in-out infinite}
+.g-star.s1{left:44px;top:38px}.g-star.s2{left:86px;top:66px;animation-delay:.7s}.g-star.s3{left:62px;top:104px;animation-delay:1.4s}.g-star.s4{right:72px;top:86px;animation-delay:.4s}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+.g-cloud{position:absolute;height:14px;border-radius:999px;background:rgba(255,255,255,.78);filter:blur(.4px);animation:cloudDrift 11s ease-in-out infinite}
+.g-cloud.c1{width:56px;left:26px;top:132px}
+.g-cloud.c2{width:38px;right:30px;top:118px;animation-delay:2.4s;opacity:.7}
+@keyframes cloudDrift{0%,100%{transform:translateX(0)}50%{transform:translateX(12px)}}
+.globe-hill{position:absolute;left:-12%;right:-12%;bottom:-20%;height:52%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#a9d8ac,#7fbf8c);box-shadow:inset 0 6px 14px rgba(255,255,255,.35)}
+.globe-hill::before{content:"";position:absolute;left:8%;top:-14px;width:88%;height:30px;border-radius:50%;background:rgba(190,228,190,.55);filter:blur(2px)}
+.globe-tree{position:absolute;left:50%;bottom:20%;transform:translateX(-50%);font-size:80px;line-height:1;z-index:2;
+  filter:drop-shadow(0 8px 10px rgba(40,90,60,.25));transform-origin:50% 100%;animation:treeSway 5s ease-in-out infinite}
+.globe-sprout{position:absolute;left:18%;bottom:14%;font-size:24px;z-index:2;opacity:.9;animation:treeSway 4s ease-in-out infinite reverse}
+.globe-shine{position:absolute;left:14%;top:10%;width:64px;height:34px;border-radius:50%;background:rgba(255,255,255,.55);filter:blur(3px);transform:rotate(-32deg)}
+.hero-art-cap{font-size:12.5px;color:var(--ink-3);background:rgba(255,255,255,.72);border:1px solid #dceadd;border-radius:999px;padding:5px 15px}
+.hero-art-cap b{color:#2f7a55}
+@keyframes treeSway{0%,100%{transform:translateX(-50%) rotate(-2.2deg)}50%{transform:translateX(-50%) rotate(2.2deg)}}
+.globe-sprout{animation-name:swayLeaf}
+@keyframes swayLeaf{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+
+/* ===== 大厅：四扇门 ===== */
+.section-head{margin:30px 4px 14px}
+.section-head h2{margin:0 0 4px;font-size:18.5px;color:#2c5540;letter-spacing:.02em}
+.section-head p{margin:0;font-size:13px;color:var(--ink-3)}
+.portals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.portal{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;
+  padding:22px 19px 17px;border-radius:26px;border:1.5px solid rgba(212,226,214,.85);cursor:pointer;font-family:inherit;color:var(--ink);
+  background:linear-gradient(168deg,rgba(255,255,255,.96) 0%,var(--soft,#eef8ef) 100%);
+  box-shadow:0 10px 26px rgba(62,102,80,.07);transition:transform .28s cubic-bezier(.2,.8,.25,1),box-shadow .28s,border-color .28s;
+}
+.portal::after{content:"";position:absolute;top:0;left:-75%;width:52%;height:100%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.72),transparent);transform:skewX(-18deg);transition:left .75s ease}
+.portal:hover{transform:translateY(-6px);border-color:var(--tone);box-shadow:0 22px 44px rgba(56,98,78,.17)}
+.portal:hover::after{left:130%}
+.portal:focus-visible{outline:2.5px solid var(--tone);outline-offset:3px}
+.portal-no{position:absolute;right:15px;top:8px;font-size:36px;font-weight:800;color:var(--tone);opacity:.14;letter-spacing:.02em;line-height:1}
+.portal-ico{
+  width:52px;height:52px;border-radius:17px;display:flex;align-items:center;justify-content:center;font-size:26px;margin-bottom:7px;
+  background:linear-gradient(140deg,var(--tone-2),var(--tone));box-shadow:0 10px 20px rgba(60,100,80,.2), inset 0 2px 3px rgba(255,255,255,.5);
+  transition:transform .3s cubic-bezier(.2,1.4,.4,1);
+}
+.portal:hover .portal-ico{transform:scale(1.09) rotate(-7deg)}
+.portal-kicker{font-size:11.5px;font-weight:700;letter-spacing:.1em;color:var(--tone);opacity:.95}
+.portal-title{font-size:19px;font-weight:800;color:#2a4f3c;letter-spacing:.03em}
+.portal-desc{font-size:12.6px;line-height:1.7;color:var(--ink-2);min-height:64px}
+.portal-meta{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2);background:rgba(255,255,255,.78);
+  border:1px solid rgba(255,255,255,.95);box-shadow:0 2px 6px rgba(70,100,80,.06);border-radius:999px;padding:4px 11px;margin-top:3px;max-width:100%}
+.portal-meta::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--tone);flex:none}
+.portal-go{margin-top:10px;font-size:13px;font-weight:800;color:var(--tone);display:inline-flex;align-items:center;gap:4px}
+.portal-go i{font-style:normal;display:inline-block;transition:transform .25s}
+.portal:hover .portal-go i{transform:translateX(5px)}
+
+.howto{
+  margin-top:22px;display:flex;align-items:stretch;gap:12px;flex-wrap:wrap;padding:16px 20px;border-radius:24px;
+  background:rgba(255,253,247,.72);border:1.5px dashed rgba(184,208,190,.8);
+}
+.howto-step{flex:1;min-width:210px;display:flex;gap:10px;align-items:flex-start;font-size:12.5px;color:var(--ink-3);line-height:1.65}
+.howto-step b{flex:none;width:26px;height:26px;border-radius:50%;background:#e9f5ec;color:#2f7a55;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.howto-step strong{display:block;color:#35604a;font-size:13px;margin-bottom:1px}
+.howto-arrow{align-self:center;color:#b9cdc0;font-size:16px}
+
+/* ===== 专注室 ===== */
+.room-grid{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:20px;align-items:start}
+.focus-card{padding:26px 26px 22px;border-radius:30px;background:linear-gradient(180deg,rgba(255,254,249,.95),rgba(249,251,244,.9))}
+.field-lbl{font-size:12.5px;color:#567160;margin:0 0 7px;letter-spacing:.02em;font-weight:700}
 .task-input{
-  width:100%;max-width:340px;border:1.5px solid #d6e7dd;border-radius:999px;padding:9px 16px;
-  font-size:14px;color:#355246;text-align:center;outline:none;background:#fbfffd;font-family:inherit;margin-bottom:16px;
+  width:100%;border:1.5px solid #d3e4d6;border-radius:16px;padding:12px 16px;font-size:15px;color:#2f5140;
+  outline:none;background:#fffefb;font-family:inherit;transition:.18s;
 }
-.task-input:focus{border-color:#68b38b;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
-.presets{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.task-input:focus{border-color:#6db98e;box-shadow:0 0 0 4px rgba(95,179,129,.16)}
+.task-quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.task-quick button{border:1px solid #dbe8dc;background:#fff;color:#5c7a69;font-size:12px;padding:4px 11px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s}
+.task-quick button:hover{background:#eef8f0;border-color:#a7d2b8;color:#2f7a55}
+.pick-row{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end;justify-content:space-between;margin-top:16px}
+.presets{display:flex;flex-wrap:wrap;gap:8px}
 .preset-btn{
-  border:1px solid #d5e6dc;background:#fff;color:#4a6a5b;padding:6px 13px;border-radius:999px;
-  font-size:12.5px;cursor:pointer;font-family:inherit;transition:all .15s;
+  border:1.5px solid #d5e6d8;background:#fff;color:#3f6251;padding:8px 13px;border-radius:14px;
+  font-size:12.8px;cursor:pointer;font-family:inherit;transition:all .16s;display:inline-flex;align-items:center;gap:5px;
 }
-.preset-btn.on{background:#3e9468;color:#fff;border-color:#3e9468;font-weight:600}
+.preset-btn:hover{background:#f2faf4;border-color:#9fd0b2;transform:translateY(-1px)}
+.preset-btn.on{background:linear-gradient(135deg,#4fa878,#2f8a5d);color:#fff;border-color:transparent;font-weight:700;box-shadow:0 8px 18px rgba(47,138,93,.26)}
+.custom-row{display:flex;justify-content:flex-start;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px;color:#5e7b6b}
+.custom-row input{
+  width:64px;border:1.5px solid #d3e4d6;border-radius:11px;padding:7px 8px;text-align:center;
+  font-family:inherit;font-size:13.5px;color:#2f5140;outline:none;background:#fffefb;
+}
+.custom-row input:focus{border-color:#6db98e;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
+.custom-btn{
+  border:1px solid #c6e2d1;background:#f1faf4;color:#2f6f4e;padding:7px 13px;border-radius:999px;
+  font-size:12.5px;cursor:pointer;font-family:inherit;transition:all .15s;font-weight:600;
+}
+.custom-btn:hover{background:#e2f4e8;border-color:#8cc9a8}
+.custom-btn.on{background:#3e9468;color:#fff;border-color:#3e9468}
 
-.ring-wrap{position:relative;width:248px;height:248px;margin:0 auto 14px;display:flex;align-items:center;justify-content:center}
-.ring-svg{position:absolute;inset:0;transform:rotate(-90deg)}
-.ring-bg{fill:none;stroke:#e6f2eb;stroke-width:10}
-.ring-fg{fill:none;stroke:#47a474;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear}
-.tree-stage{display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
-.tree-emoji{font-size:66px;line-height:1.1;transition:transform .4s ease}
-.time-text{font-size:36px;font-weight:700;color:#2c4a3d;letter-spacing:.04em;margin-top:4px;font-variant-numeric:tabular-nums}
-.stage-hint{font-size:13px;color:#607d70;margin-bottom:16px}
-.timer-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.ring-stage{position:relative;width:min(310px,82vw);aspect-ratio:1/1;margin:6px auto 2px;display:flex;align-items:center;justify-content:center}
+.ring-halo{position:absolute;inset:4%;border-radius:50%;background:radial-gradient(circle at 50% 46%, rgba(255,246,214,.65) 0%, rgba(255,246,214,0) 68%);pointer-events:none}
+.ring-svg{position:absolute;inset:0;width:100%;height:100%}
+.ring-track{fill:none;stroke:#e6efe4;stroke-width:12}
+.ring-orbit{fill:none;stroke:rgba(95,160,125,.4);stroke-width:1.6;stroke-dasharray:3 10;stroke-linecap:round;transform-origin:50% 50%;animation:spinSlow 40s linear infinite}
+.ring-fg{fill:none;stroke:url(#ringGrad);stroke-width:12;stroke-linecap:round;filter:drop-shadow(0 0 7px rgba(95,175,125,.45));transition:stroke-dashoffset .55s linear}
+.ring-center{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tree-emoji{font-size:64px;line-height:1.08;filter:drop-shadow(0 6px 8px rgba(60,110,80,.2));transform-origin:50% 85%;animation:treeSwayCenter 5s ease-in-out infinite}
+@keyframes treeSwayCenter{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+.tree-emoji.grow,.ov-tree-emoji.grow{animation:treeGrow .6s cubic-bezier(.22,1.35,.4,1), treeSwayCenter 5s ease-in-out .6s infinite}
+@keyframes treeGrow{0%{transform:scale(.4) translateY(12px);opacity:.3}55%{transform:scale(1.22) translateY(-6px);opacity:1}100%{transform:scale(1) translateY(0)}}
+.time-text{font-size:40px;font-weight:800;color:#2a4c3c;letter-spacing:.04em;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.1}
+.ring-sub{font-size:11.5px;color:var(--ink-3);letter-spacing:.14em;margin-top:4px}
+.ring-leaf{position:absolute;font-size:17px;pointer-events:none;opacity:.85;animation:leafFloat 5.4s ease-in-out infinite}
+.ring-leaf.lf1{left:4%;top:18%}
+.ring-leaf.lf2{right:4%;top:26%;animation-delay:1.6s;font-size:14px}
+@keyframes leafFloat{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-10px) rotate(10deg)}}
+.stage-hint{font-size:13.5px;color:var(--ink-2);text-align:center;min-height:22px;margin-top:2px}
+.stage-steps{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.step{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:999px;font-size:11.5px;color:#93a89b;
+  background:rgba(255,255,255,.55);border:1px solid #e6eee4;transition:.28s}
+.step i{font-style:normal;filter:grayscale(.85);opacity:.6;font-size:13px;line-height:1}
+.step em{font-style:normal}
+.step.done{color:#4f8b69;background:#eef8ef;border-color:#cfe7d3}
+.step.done i{filter:none;opacity:.92}
+.step.on{color:#fff;background:linear-gradient(135deg,var(--leaf),var(--leaf-2));border-color:transparent;box-shadow:0 4px 12px rgba(63,145,103,.3);font-weight:700}
+.step.on i{filter:none;opacity:1}
+.timer-btns{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:12px}
+.focus-note{text-align:center;font-size:11.5px;color:var(--ink-4);margin-top:11px;letter-spacing:.02em}
 
-.side-col{display:flex;flex-direction:column;gap:18px}
-.noise-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 12px}
-.noise-btn{
-  border:1.5px solid #dce9e2;background:#fff;color:#476356;padding:10px;border-radius:14px;
-  font-size:13.5px;cursor:pointer;font-family:inherit;transition:all .15s;
-}
-.noise-btn.on{background:#e7f6ee;border-color:#53aa7d;color:#266646;font-weight:600}
-.vol-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#627d70}
-.vol-row input{flex:1;accent-color:#47a474}
+.room-side{display:flex;flex-direction:column;gap:16px}
+.side-card{padding:17px 18px;border-radius:24px;width:100%;text-align:left;font-family:inherit}
+button.sound-now{cursor:pointer;transition:transform .22s,box-shadow .22s,border-color .22s;display:block;color:inherit}
+button.sound-now:hover{transform:translateY(-3px);border-color:#a3d1b5;box-shadow:0 16px 34px rgba(62,102,80,.14)}
+.side-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.side-kicker{font-size:12.5px;font-weight:800;color:#43735b;letter-spacing:.04em}
+.side-link{font-size:11.5px;color:#7f9a8a;background:none;border:0;padding:0;cursor:pointer;font-family:inherit;transition:.15s}
+.sound-now:hover .side-link,button.side-link:hover{color:var(--leaf)}
+.sound-now-row{display:flex;align-items:center;gap:12px}
+.sound-now-ico{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;background:linear-gradient(140deg,#e8f4ff,#dcefe6);flex:none;box-shadow:inset 0 1px 2px rgba(255,255,255,.8)}
+.sound-now-name{font-size:14.5px;font-weight:800;color:#2f5140}
+.sound-now-desc{font-size:12px;color:var(--ink-3);line-height:1.5}
+.eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:16px;margin-left:auto;flex:none}
+.eq i{width:3px;height:4px;border-radius:2px;background:#7fb99a;opacity:.3;transition:.2s}
+.eq.live i{opacity:1;animation:eqBounce .9s ease-in-out infinite}
+.eq i:nth-child(1){animation-delay:0s}.eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}
+.eq i:nth-child(4){animation-delay:.54s}.eq i:nth-child(5){animation-delay:.72s}
+@keyframes eqBounce{0%,100%{height:4px}50%{height:15px}}
+.eq.big{height:24px;gap:3.5px;margin-left:0}
+.eq.big i{width:4px;height:5px}
+@keyframes eqBounceBig{0%,100%{height:5px}50%{height:22px}}
+.eq.big.live i{animation-name:eqBounceBig}
+.pet-cheer-row{display:flex;gap:11px;align-items:flex-start}
+.pet-ava{flex:none;width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;
+  background:radial-gradient(circle at 32% 28%,#ffffff,#d8efe0 45%,#9ed2b2);box-shadow:inset 0 -3px 6px rgba(60,120,90,.2),0 5px 10px rgba(70,130,95,.18)}
+.pet-cheer-row p{margin:0;font-size:13px;line-height:1.75;color:var(--ink-2)}
+.recent-trees{display:flex;flex-direction:column;gap:8px}
+.recent-row{display:flex;align-items:center;gap:10px;font-size:13px;color:#375a49}
+.recent-row .rc-ico{width:32px;height:32px;border-radius:11px;background:#e9f5ea;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.recent-row b{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:130px}
+.recent-row span{font-size:11.5px;color:var(--ink-3);margin-left:auto;flex:none}
+.recent-empty{font-size:12.5px;color:var(--ink-3);line-height:1.75}
 
-.forest-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.f-stat{background:#f5fbf7;border:1px solid #dfeee5;border-radius:14px;padding:10px;text-align:center}
-.f-stat b{display:block;font-size:20px;color:#2f6f4e}
-.f-stat span{font-size:11.5px;color:#688276}
-.forest-grid{
-  min-height:110px;background:linear-gradient(180deg,#f5fbf7,#e7f4ec);border:1px solid #d9ebe0;
-  border-radius:16px;padding:12px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;
+/* ===== 声景小屋 ===== */
+.turntable{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(150px,200px);gap:24px;align-items:center;padding:24px 26px;border-radius:30px;margin-bottom:18px}
+.disc{position:relative;width:124px;height:124px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+  background:repeating-radial-gradient(circle at 50% 50%, #f5faf4 0 3px, #e2efe4 3px 4.5px);
+  border:5px solid #fff;box-shadow:0 12px 26px rgba(60,100,80,.18), inset 0 0 0 1.5px #d5e7d9}
+.disc.playing{animation:discSpin 9s linear infinite}
+@keyframes discSpin{to{transform:rotate(360deg)}}
+.disc-ico{width:58px;height:58px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:0 4px 10px rgba(60,100,80,.15)}
+.disc.playing .disc-ico{animation:discSpin 9s linear infinite reverse}
+.tt-kicker{font-size:11.5px;letter-spacing:.14em;color:#5a8c6f;font-weight:700;margin-bottom:3px}
+.tt-name{font-size:21px;font-weight:800;color:#28503c;letter-spacing:.03em}
+.tt-desc{font-size:13px;color:var(--ink-3);line-height:1.65;margin:4px 0 8px;min-height:21px}
+.tt-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#4c7a60}
+.vol-box{background:rgba(255,255,255,.75);border:1px solid #dceadd;border-radius:18px;padding:12px 16px}
+.vol-title{font-size:12px;font-weight:700;color:#4c7a60;margin-bottom:6px}
+.vol-box input{width:100%;accent-color:#3f9167;cursor:pointer}
+.vol-val{font-size:13px;font-weight:800;color:#2f6f4e;text-align:right;font-variant-numeric:tabular-nums}
+.scene-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.scene-card{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:0 0 15px;
+  border-radius:24px;border:1.5px solid rgba(210,226,214,.85);background:#fffdf8;overflow:hidden;cursor:pointer;font-family:inherit;color:var(--ink);
+  transition:transform .25s,box-shadow .25s,border-color .25s;box-shadow:0 8px 20px rgba(62,102,80,.06);
 }
-.tree-item{
-  background:#fff;border:1px solid #dcebe2;border-radius:12px;padding:6px 10px;font-size:12.5px;
-  display:inline-flex;align-items:center;gap:5px;color:#3d5c4e;box-shadow:0 3px 8px rgba(60,100,80,.06);
+.scene-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(62,102,80,.13);border-color:var(--tone)}
+.scene-card.on{border-color:var(--tone);box-shadow:0 0 0 3px rgba(63,145,103,.15),0 16px 32px rgba(62,102,80,.14);transform:translateY(-4px)}
+.scene-art{position:relative;width:100%;height:96px;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(160deg,var(--sc1),var(--sc2));overflow:hidden}
+.scene-art::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 24%, rgba(255,255,255,.55) 0 3px, transparent 4px),radial-gradient(circle at 78% 68%, rgba(255,255,255,.4) 0 2px, transparent 3px),radial-gradient(circle at 58% 18%, rgba(255,255,255,.45) 0 2px, transparent 3px)}
+.scene-emoji{font-size:42px;line-height:1;filter:drop-shadow(0 8px 10px rgba(40,70,90,.2));transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.scene-card:hover .scene-emoji{transform:scale(1.12) rotate(-5deg)}
+.scene-card.playing .scene-emoji{animation:leafFloat 3.4s ease-in-out infinite}
+.scene-live{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:5px;font-size:10.5px;font-weight:700;color:#2f7a55;background:rgba(255,255,255,.9);border-radius:999px;padding:3px 9px;box-shadow:0 3px 8px rgba(60,100,80,.12)}
+.scene-card.on .scene-live{display:inline-flex}
+.scene-live .eq{height:11px;margin-left:0}
+.scene-live .eq i{width:2.5px;height:3px;background:#4fa878}
+.scene-live .eq,.scene-live .live-play{display:none}
+.scene-card.playing .scene-live .eq{display:inline-flex}
+.scene-card.playing .scene-live .live-play{display:inline}
+.scene-card.playing .scene-live .live-sel{display:none}
+.scene-name{margin:11px 16px 0;font-size:15px;font-weight:800;color:#2c5540}
+.scene-desc{margin:0 16px;font-size:12px;color:var(--ink-3);line-height:1.6}
+.scene-tag{margin:8px 16px 0;font-size:11px;font-weight:700;color:var(--tone);background:var(--soft,#eef7ef);border-radius:999px;padding:2px 9px}
+.sound-tip{margin:18px 4px 0;font-size:12.5px;color:var(--ink-3);line-height:1.7;text-align:center}
+
+/* ===== 小森林 ===== */
+.f-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.f-stat{padding:16px 18px;border-radius:22px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+.fs-ico{font-size:18px;margin-bottom:2px}
+.f-stat b{font-size:27px;font-weight:800;color:#2a5540;line-height:1.25;font-variant-numeric:tabular-nums}
+.f-stat span{font-size:12px;color:var(--ink-3)}
+.forest-card{padding:20px 22px 22px;border-radius:28px}
+.card-title{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.card-title h3{margin:0;font-size:15.5px;color:#33573f;letter-spacing:.02em}
+.card-title span{font-size:12px;color:var(--ink-3)}
+.card-title span b{color:#2f7a55;font-size:14px}
+.forest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:10px;min-height:76px}
+.forest-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 10px;color:var(--ink-3);font-size:13px;text-align:center}
+.forest-empty .fe-ico{font-size:38px;opacity:.85}
+.tree-cell{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;border:1px solid #e2ede2;background:#fbfdf9;transition:.2s;min-width:0}
+.tree-cell:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(60,100,80,.11);border-color:#bfdcc8}
+.tc-ico{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:21px;flex:none;background:#e9f5ea}
+.tree-cell.tier-m .tc-ico{background:#dcf0e0}
+.tree-cell.tier-l .tc-ico{background:linear-gradient(140deg,#fdf0d5,#fbe0b0)}
+.tc-main{min-width:0}
+.tc-main b{display:block;font-size:13px;color:#33573f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-main span{font-size:11.5px;color:var(--ink-3);white-space:nowrap}
+.forest-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.chart-card,.task-card{padding:20px 22px 22px;border-radius:28px}
+.week-chart{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;height:128px;padding-top:2px}
+.week-day{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%}
+.week-val{font-size:10.5px;color:#6f8f7c;font-variant-numeric:tabular-nums;min-height:14px;font-weight:700}
+.week-bar{width:100%;max-width:26px;border-radius:8px 8px 4px 4px;background:linear-gradient(180deg,#8fd3a8,#4aa675);min-height:4px;
+  transition:height .55s cubic-bezier(.2,.9,.3,1);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.week-bar.today{background:linear-gradient(180deg,#ffd58f,#efa63c);box-shadow:0 0 0 3px rgba(239,166,60,.2)}
+.week-label{font-size:11px;color:#8ba295}
+.week-label.today{color:#2f6f4e;font-weight:800}
+.task-stat-row{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#3d5c4e;margin-bottom:9px}
+.task-stat-row:last-child{margin-bottom:0}
+.task-stat-name{flex:0 0 auto;min-width:56px;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700;color:#2f5443}
+.task-stat-track{flex:1;height:9px;border-radius:999px;background:#edf4ef;overflow:hidden}
+.task-stat-track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#9bd8b0,#3e9468);transition:width .5s cubic-bezier(.2,.9,.3,1)}
+.task-stat-val{flex:0 0 auto;color:#2f6f4e;font-weight:700;font-variant-numeric:tabular-nums}
+.empty-tip{font-size:12.5px;color:var(--ink-3);line-height:1.7}
+
+/* ===== 百宝箱 ===== */
+.tool-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.tool-door{
+  position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:5px;text-align:left;padding:20px;
+  border-radius:24px;border:1.5px solid rgba(212,226,214,.85);background:linear-gradient(160deg,#fffefb,var(--soft,#f3f8f2));
+  cursor:pointer;font-family:inherit;color:var(--ink);box-shadow:0 8px 20px rgba(62,102,80,.06);transition:transform .25s,box-shadow .25s,border-color .25s;
 }
-.pet-cheer{
-  display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fffdf5,#eef8ff);
-  border:1.5px solid #e1ebf5;border-radius:18px;padding:14px;font-size:13px;color:#48617a;line-height:1.6;
+.tool-door:hover{transform:translateY(-4px);border-color:var(--tone);box-shadow:0 16px 34px rgba(62,102,80,.14)}
+.tool-door.on{border-color:var(--tone);box-shadow:0 0 0 3px rgba(63,145,103,.13),0 16px 34px rgba(62,102,80,.13)}
+.td-ico{width:46px;height:46px;border-radius:15px;display:flex;align-items:center;justify-content:center;font-size:23px;background:#fff;border:1px solid rgba(255,255,255,.9);box-shadow:0 6px 14px rgba(90,110,90,.12);margin-bottom:5px}
+.td-name{font-size:16.5px;font-weight:800;color:#2c5540}
+.td-desc{font-size:12.5px;color:var(--ink-3);line-height:1.65;min-height:42px}
+.td-go{margin-top:4px;font-size:12.5px;font-weight:800;color:var(--tone)}
+.tool-stage{display:none;padding:22px 24px 24px;border-radius:28px;margin-top:4px}
+.tool-stage.show{display:block;animation:riseIn .5s cubic-bezier(.2,.8,.25,1) backwards}
+.tool-stage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.tool-stage-head h3{margin:0 0 3px;font-size:17px;color:#2c5540}
+.tool-stage-head p{margin:0;font-size:12.5px;color:var(--ink-3);line-height:1.6}
+
+/* 共享工具面板 #toolKit */
+.tool-panel{display:none}
+.tool-panel.on{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.calc-box{max-width:400px;margin:0 auto}
+.calc-display{background:#f4faf5;border:1.5px solid #d6e7da;border-radius:16px;padding:12px 16px;text-align:right;font-size:28px;font-weight:800;color:#28503c;font-variant-numeric:tabular-nums;min-height:58px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.calc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.calc-grid button{border:1.5px solid #d8e8db;background:#fff;color:#37604c;padding:13px 0;border-radius:14px;font-size:17px;cursor:pointer;font-family:inherit;transition:.12s;font-weight:600}
+.calc-grid button:hover{background:#f1faf4;transform:translateY(-1px)}
+.calc-grid button:active{transform:scale(.96)}
+.calc-grid button.op{background:#ecf7ef;color:#2f6f4e;font-weight:800}
+.calc-grid button.eq{background:linear-gradient(135deg,#4fa878,#2f8a5d);color:#fff;border-color:transparent;font-weight:800;grid-column:span 2;box-shadow:0 8px 16px rgba(47,138,93,.25)}
+.tool-search{display:flex;gap:8px;margin-bottom:10px}
+.tool-search input{flex:1;min-width:0;border:1.5px solid #d3e4d6;border-radius:14px;padding:10px 14px;font-size:14px;color:#2f5140;outline:none;font-family:inherit;background:#fffefb;transition:.16s}
+.tool-search input:focus{border-color:#6db98e;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
+.tool-search button{border:1.5px solid #4fa878;background:linear-gradient(135deg,#4fa878,#2f8a5d);color:#fff;padding:10px 20px;border-radius:14px;font-size:13.5px;cursor:pointer;font-family:inherit;font-weight:700;white-space:nowrap;transition:.15s}
+.tool-search button:hover{filter:brightness(1.06)}
+.tool-result{background:#f7fbf7;border:1px solid #e0ece2;border-radius:16px;padding:14px 16px;font-size:13.5px;color:#33573f;line-height:1.75;min-height:52px}
+.tool-result .w{font-size:22px;font-weight:800;color:#2c5a44}
+.tool-result .ph{color:#6f8a7b;font-size:13px;margin-left:8px}
+.tool-result .def{margin-top:5px}
+.tool-result .ex{margin-top:6px;color:#6f8a7b;font-style:italic}
+.tool-result .empty,.tool-result .loading{color:#8aa098}
+.idiom-item{padding:9px 0;border-bottom:1px dashed #dceae0}
+.idiom-item:last-child{border-bottom:none}
+.idiom-item b{color:#2f6f4e;font-size:15.5px}
+.idiom-item .p{color:#8aa098;font-size:12px;margin-left:7px}
+.idiom-item .d{color:#4c6659;font-size:12.8px;margin-top:3px;line-height:1.7}
+.tool-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tool-chips button{border:1px solid #d6e6da;background:#fff;color:#55725f;font-size:12px;padding:4px 11px;border-radius:999px;cursor:pointer;font-family:inherit;transition:.15s}
+.tool-chips button:hover{background:#eef8f0;border-color:#a7d2b8;color:#2f7a55}
+
+/* ===== 沉浸专注屏（夜色小森林） ===== */
+.ov-screen{
+  position:fixed;inset:0;z-index:80;display:none;flex-direction:column;overflow:auto;color:#eef6f1;
+  background:
+    radial-gradient(900px 620px at 50% 10%, rgba(126,170,214,.34) 0%, rgba(126,170,214,0) 62%),
+    radial-gradient(860px 640px at 86% 92%, rgba(96,160,132,.28) 0%, rgba(96,160,132,0) 60%),
+    radial-gradient(700px 520px at 8% 88%, rgba(140,130,200,.2) 0%, rgba(140,130,200,0) 60%),
+    linear-gradient(172deg,#132644 0%,#1b3456 46%,#234a5b 100%);
+  padding:14px 22px 22px;
+}
+.ov-screen.show{display:flex;animation:ovIn .55s ease}
+@keyframes ovIn{from{opacity:0;transform:scale(1.02)}to{opacity:1;transform:none}}
+body.ov-open{overflow:hidden}
+.ov-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.ov-head{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:1040px;width:100%;margin:0 auto}
+.ov-brand{font-size:13px;letter-spacing:.14em;color:rgba(232,244,240,.82);display:flex;align-items:center;gap:8px}
+.ov-head-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ov-pill{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.1);color:#eef6f1;padding:8px 16px;border-radius:999px;font-size:13px;cursor:pointer;font-family:inherit;backdrop-filter:blur(8px);transition:.2s}
+.ov-pill:hover{background:rgba(255,255,255,.2)}
+.ov-pill.danger{border-color:rgba(255,190,180,.42);color:#ffd9d2}
+.ov-main{position:relative;z-index:2;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 0 14px;width:100%}
+.ov-ring-wrap{position:relative;width:min(56vw,380px);min-width:250px;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+.ov-moon{position:absolute;inset:-14%;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 46%, rgba(255,246,214,.3) 0%, rgba(255,246,214,.1) 42%, rgba(255,246,214,0) 70%)}
+.ov-ring-svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ov-ring-bg{fill:none;stroke:rgba(255,255,255,.16);stroke-width:7}
+.ov-ring-fg{fill:none;stroke:url(#ovRingGrad);stroke-width:7;stroke-linecap:round;filter:drop-shadow(0 0 10px rgba(140,220,170,.55));transition:stroke-dashoffset .55s linear}
+.ov-arc{position:absolute;left:-15%;top:-15%;width:130%;height:130%;pointer-events:none;overflow:visible}
+.ov-arc text{fill:#f3f8e8;font-size:19px;font-weight:700;letter-spacing:1.5px}
+.ov-tree-stage{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center}
+.ov-tree-emoji{font-size:clamp(62px,10vw,92px);line-height:1.05;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35)) drop-shadow(0 0 22px rgba(180,240,190,.28));transform-origin:50% 85%}
+.ov-time{font-size:clamp(44px,8.4vw,76px);font-weight:800;letter-spacing:.05em;margin-top:2px;color:#f6fbf3;font-variant-numeric:tabular-nums;text-shadow:0 2px 24px rgba(130,210,180,.45);line-height:1.1}
+.ov-hint{font-size:14px;color:rgba(226,240,236,.86);text-align:center;min-height:22px;letter-spacing:.02em}
+.ov-steps{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.ov-steps .step{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:rgba(230,242,238,.62)}
+.ov-steps .step.done{background:rgba(110,190,140,.22);border-color:rgba(140,220,170,.4);color:#bfe7cf}
+.ov-steps .step.on{background:linear-gradient(135deg,#57b381,#3d9668);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(60,160,110,.4);font-weight:700}
+.ov-dock{
+  position:relative;z-index:2;max-width:980px;width:100%;margin:0 auto;display:grid;grid-template-columns:1.05fr .95fr;gap:18px;
+  background:rgba(13,30,48,.55);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:16px 18px;
+  backdrop-filter:blur(14px);box-shadow:0 18px 44px rgba(0,10,25,.35);
+}
+.ov-dock-title{font-size:12.5px;color:rgba(224,240,236,.8);margin-bottom:9px;font-weight:700;letter-spacing:.06em}
+.ov-noise-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ov-noise{border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e6f2ee;padding:9px 4px;border-radius:14px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.18s}
+.ov-noise:hover{background:rgba(255,255,255,.15)}
+.ov-noise.on{background:rgba(110,200,150,.28);border-color:rgba(150,230,180,.65);color:#fff;font-weight:700}
+.vol-row{display:flex;align-items:center;gap:10px;font-size:12.5px;color:inherit}
+.vol-row input{flex:1;accent-color:#6fc493;cursor:pointer}
+.ov-tools-row{display:flex;gap:8px;flex-wrap:wrap}
+.tool-btn{flex:1;min-width:96px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.07);color:#e6f2ee;padding:10px 8px;border-radius:14px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s}
+.tool-btn:hover{background:rgba(255,255,255,.15)}
+.tool-btn.on{background:linear-gradient(135deg,#efbc68,#dd9a44);border-color:transparent;color:#2e2412;box-shadow:0 8px 18px rgba(220,150,70,.3);font-weight:800}
+.ov-tool-holder{display:none;margin-top:12px}
+.ov-tool-holder.show{display:block;animation:fadeIn .3s ease}
+.ov-tool-holder .tool-result{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#e9f3ef}
+.ov-tool-holder .tool-result .w{color:#fff}
+.ov-tool-holder .tool-result .ph,.ov-tool-holder .tool-result .ex{color:rgba(226,240,236,.7)}
+.ov-tool-holder .tool-result .empty,.ov-tool-holder .tool-result .loading{color:rgba(226,240,236,.65)}
+.ov-tool-holder .idiom-item{border-bottom-color:rgba(255,255,255,.14)}
+.ov-tool-holder .idiom-item b{color:#ffe2a8}
+.ov-tool-holder .idiom-item .p{color:rgba(226,240,236,.6)}
+.ov-tool-holder .idiom-item .d{color:rgba(236,245,241,.9)}
+.ov-tool-holder .tool-search input{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#fff}
+.ov-tool-holder .tool-search input::placeholder{color:rgba(226,240,236,.5)}
+.ov-tool-holder .tool-search button{background:linear-gradient(135deg,#5fbb8a,#3f9a6c);border-color:transparent}
+.ov-tool-holder .tool-chips button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#dcece6}
+.ov-tool-holder .tool-chips button:hover{background:rgba(255,255,255,.18);color:#fff}
+.ov-tool-holder .calc-display{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+.ov-tool-holder .calc-grid button{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.14);color:#e9f3ef}
+.ov-tool-holder .calc-grid button:hover{background:rgba(255,255,255,.18)}
+.ov-tool-holder .calc-grid button.op{background:rgba(120,200,160,.2);color:#c9f0da}
+.ov-tool-holder .calc-grid button.eq{background:linear-gradient(135deg,#5fbb8a,#3f9a6c);color:#fff}
+
+/* ===== 完成庆祝弹窗 ===== */
+.modal-mask{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(22,42,38,.4);backdrop-filter:blur(5px)}
+.modal-mask.show{display:flex;animation:fadeIn .25s ease}
+.modal-card{position:relative;width:min(440px,100%);background:linear-gradient(170deg,#fffdf7,#edf8ef);border:1.5px solid #d2e7d6;border-radius:32px;padding:32px 26px 24px;text-align:center;box-shadow:0 34px 80px rgba(18,58,48,.32);animation:popIn .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes popIn{from{opacity:0;transform:scale(.86) translateY(16px)}to{opacity:1;transform:none}}
+.done-ico{font-size:76px;line-height:1;animation:treeGrow .75s cubic-bezier(.22,1.35,.4,1)}
+.modal-card h3{margin:10px 0 5px;font-size:20px;color:#2c5941;letter-spacing:.03em}
+.done-sub{margin:0;font-size:13px;color:#6b8a78;line-height:1.7}
+.done-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 18px}
+.done-stats div{background:rgba(255,255,255,.82);border:1px solid #d9eadd;border-radius:15px;padding:9px 4px}
+.done-stats b{display:block;font-size:18px;color:#2c7a55;font-variant-numeric:tabular-nums}
+.done-stats span{font-size:11px;color:#7f9a8b}
+.done-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.done-burst span{position:absolute;font-size:18px;opacity:0;pointer-events:none;animation:burstPop 1.2s ease forwards}
+.done-burst span:nth-child(1){left:13%;top:12%;animation-delay:.08s}
+.done-burst span:nth-child(2){right:15%;top:15%;animation-delay:.2s}
+.done-burst span:nth-child(3){left:22%;top:40%;animation-delay:.32s}
+.done-burst span:nth-child(4){right:20%;top:44%;animation-delay:.14s}
+.done-burst span:nth-child(5){left:50%;top:5%;animation-delay:.26s}
+@keyframes burstPop{0%{opacity:0;transform:scale(.4) rotate(-10deg)}45%{opacity:1;transform:scale(1.25) rotate(4deg)}100%{opacity:0;transform:scale(1.5) translateY(-12px) rotate(10deg)}}
+
+/* ===== 响应式 ===== */
+@media (max-width:1040px){
+  .portals{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scene-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .portal-desc{min-height:0}
+}
+@media (max-width:920px){
+  .room-grid{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;padding:28px 24px 26px}
+  .hero-art{order:-1}
+  .snowglobe{width:200px;height:200px}
+  .globe-tree{font-size:68px}
+  .forest-cols{grid-template-columns:1fr}
+  .tool-picker{grid-template-columns:1fr}
+  .td-desc{min-height:0}
+  .turntable{grid-template-columns:auto 1fr;gap:18px}
+  .vol-box{grid-column:1/-1}
+  .ov-dock{grid-template-columns:1fr}
+}
+@media (max-width:680px){
+  .topbar{padding:10px 14px;gap:8px}
+  .brand-tag{display:none}
+  .nav-actions .pill{padding:6px 10px;font-size:12px}
+  .wrap{padding:18px 14px 52px}
+  .f-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{padding:24px 18px 22px;border-radius:26px}
+  .hero h1{font-size:26px}
+  .howto-arrow{display:none}
+  .focus-card{padding:20px 16px 18px}
+  .turntable{padding:18px 16px}
+  .disc{width:96px;height:96px}
+  .disc-ico{width:46px;height:46px;font-size:23px}
+  .scene-grid{grid-template-columns:1fr}
+  .ov-screen{padding:10px 12px 16px}
+  .ov-head{padding:2px 4px}
+  .ov-dock{padding:14px 14px}
+  .ov-noise-grid{grid-template-columns:repeat(2,1fr)}
+  .timer-btns .btn{flex:1;min-width:120px}
+  .portal{padding:18px 16px 15px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
-<body>
+<body data-view="home">
+
+<!-- ===== 背景：薄雾远山 + 漂浮光尘 ===== -->
+<div class="fx-hills" aria-hidden="true">
+  <svg viewBox="0 0 1440 320" preserveAspectRatio="none">
+    <path d="M0,215 C180,180 330,238 520,205 C720,170 860,232 1060,200 C1240,172 1360,208 1440,193 L1440,320 L0,320 Z" fill="rgba(150,196,186,.26)"/>
+    <path d="M0,252 C200,224 360,268 560,244 C780,218 940,266 1140,240 C1290,221 1380,247 1440,239 L1440,320 L0,320 Z" fill="rgba(140,186,214,.24)"/>
+    <path d="M0,284 C220,262 420,296 640,278 C860,261 1060,296 1260,279 C1350,271 1410,280 1440,277 L1440,320 L0,320 Z" fill="rgba(174,214,184,.4)"/>
+  </svg>
+</div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+
+<div class="page">
 <header class="topbar">
-  <div class="brand"><span>🌱 专注模式</span><span class="brand-tag">番茄钟 · 治愈小森林</span></div>
-  <div class="nav-actions">
+  <a class="brand" href="#home" aria-label="回到专注大厅">
+    <span class="brand-orb">🌱</span>
+    <span>专注模式</span>
+    <span class="brand-tag">番茄钟 · 治愈小森林</span>
+  </a>
+  <div class="crumbs" id="crumbs" aria-label="当前位置"></div>
+  <nav class="nav-actions">
     <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
     <a class="pill" href="写日记.html">📝 写日记</a>
     <a class="pill" href="探险模式.html">🧭 探险模式</a>
-  </div>
+  </nav>
 </header>
 
-<main class="wrap">
-  <section class="card timer-card">
-    <input id="taskInput" class="task-input" maxlength="24" placeholder="写下此刻要专注的事（如：高数复习）" value="沉下心学习一会儿">
-    <div class="presets" id="presets">
-      <button type="button" class="preset-btn on" data-min="25">🍅 25分钟专注</button>
-      <button type="button" class="preset-btn" data-min="15">🌿 15分钟轻学</button>
-      <button type="button" class="preset-btn" data-min="45">🌳 45分钟心流</button>
-      <button type="button" class="preset-btn" data-min="5">☕ 5分钟休息</button>
-      <button type="button" class="preset-btn" data-min="1">⚡ 1分钟体验</button>
-    </div>
+<main id="app">
 
-    <div class="ring-wrap">
-      <svg class="ring-svg" viewBox="0 0 248 248">
-        <circle class="ring-bg" cx="124" cy="124" r="110"></circle>
-        <circle class="ring-fg" id="ringFg" cx="124" cy="124" r="110" stroke-dasharray="691.15" stroke-dashoffset="0"></circle>
-      </svg>
-      <div class="tree-stage">
-        <div class="tree-emoji" id="treeEmoji">🌰</div>
-        <div class="time-text" id="timeText">25:00</div>
+  <!-- ==================== 视图 0：大厅 ==================== -->
+  <section class="view" data-view="home" id="view-home">
+    <div class="wrap">
+      <div class="hero rise" style="--i:0">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-dot"></span>FOCUS GARDEN · 小球的小森林</div>
+          <h1>把一段专注，<br>种成一棵<span class="hl">会长大的小树</span></h1>
+          <p class="lead">选一段不被打扰的时间，小球会安静地陪着你。每完成一次专注，小森林里就会多一棵只属于你的树。</p>
+          <div class="hero-cta">
+            <button class="btn primary big" type="button" data-go="room">🌱 开始一次专注 <span>→</span></button>
+            <button class="btn ghost big" type="button" data-go="forest">🌲 看看我的小森林</button>
+          </div>
+          <div class="hero-mini" id="heroMini"></div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="snowglobe">
+            <div class="g-moon"></div>
+            <i class="g-star s1"></i><i class="g-star s2"></i><i class="g-star s3"></i><i class="g-star s4"></i>
+            <div class="g-cloud c1"></div><div class="g-cloud c2"></div>
+            <div class="globe-hill"></div>
+            <div class="globe-sprout">🌿</div>
+            <div class="globe-tree">🌳</div>
+            <div class="globe-shine"></div>
+          </div>
+          <div class="hero-art-cap">今天的小树苗 · <b id="globeTip">正在等你来浇水</b></div>
+        </div>
       </div>
-    </div>
 
-    <div class="stage-hint" id="stageHint">种下一颗小种子，专注期间它会慢慢长成大树～</div>
-    <div class="timer-btns">
-      <button type="button" class="pill primary" id="btnStart">▶ 开始专注</button>
-      <button type="button" class="pill" id="btnPause" disabled>⏸ 暂停</button>
-      <button type="button" class="pill" id="btnGiveUp" disabled>🥀 放弃本次</button>
+      <div class="section-head rise" style="--i:1">
+        <h2>🏡 推开一扇门，开始今天的小森林时光</h2>
+        <p>四个小房间各司其职——想做什么，一眼就能找到。</p>
+      </div>
+
+      <div class="portals">
+        <button class="portal rise" style="--i:2;--tone:#3f9167;--tone-2:#7dc79a;--soft:#e8f6ec" type="button" data-go="room">
+          <span class="portal-no">01</span>
+          <span class="portal-ico">🍅</span>
+          <span class="portal-kicker">番茄钟 · 专注计时</span>
+          <span class="portal-title">专注室</span>
+          <span class="portal-desc">选一个时长、写下要做的事，看小树苗从种子长成大树，还能进入全屏沉浸屏。</span>
+          <span class="portal-meta" id="metaRoom">今天还没开始 · 选个时长试试</span>
+          <span class="portal-go">推门进去 <i>→</i></span>
+        </button>
+
+        <button class="portal rise" style="--i:3;--tone:#5286c4;--tone-2:#8db8ea;--soft:#e8f2fc" type="button" data-go="sound">
+          <span class="portal-no">02</span>
+          <span class="portal-ico">🌧️</span>
+          <span class="portal-kicker">环境声景 · 离线合成</span>
+          <span class="portal-title">声景小屋</span>
+          <span class="portal-desc">窗外细雨、林间微风、暖炉轻响，四种离线合成的自然声，可随时切换与调音量。</span>
+          <span class="portal-meta" id="metaSound">当前：保持安静 · 音量 35%</span>
+          <span class="portal-go">戴上耳机听听 <i>→</i></span>
+        </button>
+
+        <button class="portal rise" style="--i:4;--tone:#2f8a72;--tone-2:#6cc4ae;--soft:#e4f6f1" type="button" data-go="forest">
+          <span class="portal-no">03</span>
+          <span class="portal-ico">🌲</span>
+          <span class="portal-kicker">成长档案 · 数据回顾</span>
+          <span class="portal-title">小森林</span>
+          <span class="portal-desc">收藏你种下的每一棵小树，看本周专注柱状图、连续天数与各事项累计时长。</span>
+          <span class="portal-meta" id="metaForest">已种下 0 棵小树 · 累计 0 分钟</span>
+          <span class="portal-go">翻翻小树林 <i>→</i></span>
+        </button>
+
+        <button class="portal rise" style="--i:5;--tone:#c58a3a;--tone-2:#eec27c;--soft:#fdf3e2" type="button" data-go="tools">
+          <span class="portal-no">04</span>
+          <span class="portal-ico">🧰</span>
+          <span class="portal-kicker">伴学工具 · 随手可用</span>
+          <span class="portal-title">百宝箱</span>
+          <span class="portal-desc">计算器、英语单词、成语词典三件小工具，专注时遇到问题随时打开。</span>
+          <span class="portal-meta" id="metaTools">3 件小工具 · 离线可用</span>
+          <span class="portal-go">打开百宝箱 <i>→</i></span>
+        </button>
+      </div>
+
+      <div class="howto rise" style="--i:6">
+        <div class="howto-step"><b>1</b><span><strong>选时长、写目标</strong>进入专注室，挑一个适合自己的番茄时长</span></div>
+        <div class="howto-arrow">→</div>
+        <div class="howto-step"><b>2</b><span><strong>全屏沉浸种树</strong>小树经历 播种→发芽→舒展→枝繁→开花 五个阶段</span></div>
+        <div class="howto-arrow">→</div>
+        <div class="howto-step"><b>3</b><span><strong>收获小森林</strong>完成后小树自动收藏，可回看统计或去写日记</span></div>
+      </div>
     </div>
   </section>
 
-  <section class="side-col">
-    <div class="card">
-      <div style="font-weight:700;font-size:15px;color:#2f5443">🎧 沉浸白噪音（离线合成）</div>
-      <div class="noise-grid" id="noiseGrid">
-        <button type="button" class="noise-btn on" data-noise="none">🔇 保持安静</button>
-        <button type="button" class="noise-btn" data-noise="rain">🌧️ 窗外细雨</button>
-        <button type="button" class="noise-btn" data-noise="wind">🍃 林间微风</button>
-        <button type="button" class="noise-btn" data-noise="fire">🔥 暖炉轻响</button>
+  <!-- ==================== 视图 1：专注室 ==================== -->
+  <section class="view" data-view="room" id="view-room">
+    <div class="wrap">
+      <div class="view-head rise" style="--i:0">
+        <button class="back-btn" type="button" data-go="home">← 返回大厅</button>
+        <div>
+          <h2>🍅 专注室</h2>
+          <p>先写下这次要专注的事、选好时长，点「开始专注」就会进入全屏沉浸屏，小树会陪你慢慢长大。</p>
+        </div>
+      </div>
+
+      <div class="room-grid">
+        <div class="card focus-card rise" style="--i:1">
+          <label class="field-lbl" for="taskInput">✏️ 这次要专注的事</label>
+          <input id="taskInput" class="task-input" maxlength="24" placeholder="如：高数复习 / 背单词 / 读完一章书" value="沉下心学习一会儿">
+          <div class="task-quick" id="taskQuick">
+            <button type="button" data-task="高数复习">高数复习</button>
+            <button type="button" data-task="背英语单词">背英语单词</button>
+            <button type="button" data-task="读一章书">读一章书</button>
+            <button type="button" data-task="整理笔记">整理笔记</button>
+            <button type="button" data-task="写作业">写作业</button>
+          </div>
+
+          <div class="pick-row">
+            <div>
+              <div class="field-lbl">⏱ 选一个专注时长</div>
+              <div class="presets" id="presets">
+                <button type="button" class="preset-btn on" data-min="25">🍅 25分钟专注</button>
+                <button type="button" class="preset-btn" data-min="15">🌿 15分钟轻学</button>
+                <button type="button" class="preset-btn" data-min="45">🌳 45分钟心流</button>
+                <button type="button" class="preset-btn" data-min="5">☕ 5分钟休息</button>
+                <button type="button" class="preset-btn" data-min="1">⚡ 1分钟体验</button>
+              </div>
+            </div>
+            <div class="custom-row">
+              <span>自定义</span>
+              <input type="number" id="customMin" min="1" max="180" step="1" value="25" aria-label="自定义专注分钟数">
+              <span>分钟</span>
+              <button type="button" class="custom-btn" id="btnCustom">使用此时长</button>
+            </div>
+          </div>
+
+          <div class="ring-stage">
+            <div class="ring-halo"></div>
+            <svg class="ring-svg" viewBox="0 0 280 280" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" class="ring-stop-a" style="stop-color:var(--ring-a)"/>
+                  <stop offset="1" class="ring-stop-b" style="stop-color:var(--ring-b)"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-track" cx="140" cy="140" r="118"></circle>
+              <circle class="ring-orbit" cx="140" cy="140" r="130"></circle>
+              <circle class="ring-fg" id="ringFg" cx="140" cy="140" r="118" stroke-dasharray="741.42" stroke-dashoffset="0"></circle>
+            </svg>
+            <span class="ring-leaf lf1" aria-hidden="true">🍃</span>
+            <span class="ring-leaf lf2" aria-hidden="true">✨</span>
+            <div class="ring-center">
+              <div class="tree-emoji" id="treeEmoji">🌰</div>
+              <div class="time-text" id="timeText">25:00</div>
+              <div class="ring-sub" id="ringSub">准备开始</div>
+            </div>
+          </div>
+
+          <div class="stage-hint" id="stageHint">种下一颗小种子，专注期间它会慢慢长成大树～</div>
+          <div class="stage-steps" id="stageSteps" aria-label="小树生长阶段"></div>
+
+          <div class="timer-btns">
+            <button type="button" class="btn primary big" id="btnStart">▶ 开始专注</button>
+            <button type="button" class="btn ghost" id="btnPause" disabled>⏸ 暂停</button>
+            <button type="button" class="btn ghost danger" id="btnGiveUp" disabled>🥀 放弃本次</button>
+          </div>
+          <div class="focus-note">开始后会进入全屏沉浸屏 · 结束时自动把小树收藏进「小森林」</div>
+        </div>
+
+        <aside class="room-side">
+          <button class="card side-card sound-now rise" style="--i:2" type="button" data-go="sound">
+            <span class="side-head"><span class="side-kicker">🎧 本次声景</span><span class="side-link">去声景小屋换一个 →</span></span>
+            <span class="sound-now-row">
+              <span class="sound-now-ico" id="roomNoiseIco">🔇</span>
+              <span><span class="sound-now-name" id="roomNoiseName">保持安静</span><br><span class="sound-now-desc" id="roomNoiseDesc">只听见自己的呼吸和笔尖</span></span>
+              <span class="eq" id="roomNoiseEq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </span>
+          </button>
+
+          <div class="card side-card rise" style="--i:3">
+            <div class="side-head"><span class="side-kicker">🌍 小球陪学中</span></div>
+            <div class="pet-cheer-row">
+              <span class="pet-ava" aria-hidden="true">🌱</span>
+              <p id="petMsg">别着急，我们一起把注意力慢慢收回来。专注结束后可以去写一篇日记哦！</p>
+            </div>
+          </div>
+
+          <div class="card side-card rise" style="--i:4">
+            <div class="side-head"><span class="side-kicker">🌲 最近的小树</span><button class="side-link" type="button" data-go="forest">查看全部 →</button></div>
+            <div id="recentTrees" class="recent-trees"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 2：声景小屋 ==================== -->
+  <section class="view" data-view="sound" id="view-sound">
+    <div class="wrap">
+      <div class="view-head rise" style="--i:0">
+        <button class="back-btn" type="button" data-go="home">← 返回大厅</button>
+        <div>
+          <h2>🌧️ 声景小屋</h2>
+          <p>四种离线合成的自然环境声，不联网也能播放；音量会自动记住，切换房间也不会中断。</p>
+        </div>
+      </div>
+
+      <div class="card turntable rise" style="--i:1">
+        <div class="disc" id="soundDisc" aria-hidden="true"><span class="disc-ico" id="soundDiscIco">🔇</span></div>
+        <div class="tt-info">
+          <div class="tt-kicker">当前声景</div>
+          <div class="tt-name" id="soundNowName">保持安静</div>
+          <div class="tt-desc" id="soundNowDesc">还没有开启环境声，点下面任意一张声景卡，小屋就会响起对应的声音～</div>
+          <div class="tt-row"><span class="eq big" id="soundEq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="soundState">静音中</span></div>
+        </div>
+        <div class="vol-box">
+          <div class="vol-title">🔊 音量调节</div>
+          <input type="range" id="volRange" min="0" max="100" value="35" aria-label="音量">
+          <div class="vol-val" id="volVal">35%</div>
+        </div>
+      </div>
+
+      <div class="scene-grid" id="sceneGrid">
+        <button type="button" class="scene-card noise-btn" data-noise="none" style="--sc1:#eef5ef;--sc2:#fbf7ea;--tone:#5e8672;--soft:#e8f3ec">
+          <span class="scene-art"><span class="scene-emoji">🔇</span><span class="scene-live"><span class="eq live"><i></i><i></i><i></i><i></i></span><span class="live-play">播放中</span><span class="live-sel">已选好</span></span></span>
+          <span class="scene-name">保持安静</span>
+          <span class="scene-desc">关掉环境声，只留下自己的呼吸和笔尖声</span>
+          <span class="scene-tag">离线合成 · 随时可切</span>
+        </button>
+        <button type="button" class="scene-card noise-btn" data-noise="rain" style="--sc1:#dcebfa;--sc2:#c8ddf3;--tone:#4a7db5;--soft:#e7f1fc">
+          <span class="scene-art"><span class="scene-emoji">🌧️</span><span class="scene-live"><span class="eq live"><i></i><i></i><i></i><i></i></span><span class="live-play">播放中</span><span class="live-sel">已选好</span></span></span>
+          <span class="scene-name">窗外细雨</span>
+          <span class="scene-desc">温柔的雨声，适合阅读与静心</span>
+          <span class="scene-tag">离线合成 · 点击播放</span>
+        </button>
+        <button type="button" class="scene-card noise-btn" data-noise="wind" style="--sc1:#e2f2e2;--sc2:#cbe7d1;--tone:#3e8b64;--soft:#e6f5ea">
+          <span class="scene-art"><span class="scene-emoji">🍃</span><span class="scene-live"><span class="eq live"><i></i><i></i><i></i><i></i></span><span class="live-play">播放中</span><span class="live-sel">已选好</span></span></span>
+          <span class="scene-name">林间微风</span>
+          <span class="scene-desc">树叶沙沙，像坐在小森林的树下</span>
+          <span class="scene-tag">离线合成 · 点击播放</span>
+        </button>
+        <button type="button" class="scene-card noise-btn" data-noise="fire" style="--sc1:#fde9cf;--sc2:#f7d4ac;--tone:#c07a3a;--soft:#fdf0e0">
+          <span class="scene-art"><span class="scene-emoji">🔥</span><span class="scene-live"><span class="eq live"><i></i><i></i><i></i><i></i></span><span class="live-play">播放中</span><span class="live-sel">已选好</span></span></span>
+          <span class="scene-name">暖炉轻响</span>
+          <span class="scene-desc">炉火噼啪，冬夜里最安心的声音</span>
+          <span class="scene-tag">离线合成 · 点击播放</span>
+        </button>
+      </div>
+
+      <div class="sound-tip">💡 小提示：这些声景是用浏览器 Web Audio 实时合成的，不需要下载任何音频文件；关掉页面后会自动停止。</div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 3：小森林 ==================== -->
+  <section class="view" data-view="forest" id="view-forest">
+    <div class="wrap">
+      <div class="view-head rise" style="--i:0">
+        <button class="back-btn" type="button" data-go="home">← 返回大厅</button>
+        <div>
+          <h2>🌲 我的小森林</h2>
+          <p>每一棵小树，都是一段认真度过的时光。完成一次专注，小森林里就会多一棵树。</p>
+        </div>
+        <div class="view-head-right"><button class="pill danger" id="btnClearForest" type="button">🗑 清空记录</button></div>
+      </div>
+
+      <div class="f-stats">
+        <div class="f-stat card rise" style="--i:1"><span class="fs-ico">🌳</span><b id="stTrees">0</b><span>棵小树</span></div>
+        <div class="f-stat card rise" style="--i:2"><span class="fs-ico">⏱</span><b id="stMins">0</b><span>累计分钟</span></div>
+        <div class="f-stat card rise" style="--i:3"><span class="fs-ico">☀️</span><b id="stToday">0</b><span>今日完成</span></div>
+        <div class="f-stat card rise" style="--i:4"><span class="fs-ico">🔥</span><b id="stStreak">0</b><span>连续天数</span></div>
+      </div>
+
+      <div class="card forest-card rise" style="--i:4">
+        <div class="card-title"><h3>🌲 小树画廊</h3><span id="forestCountTip">按完成时间倒序 · 展示最近 60 棵</span></div>
+        <div class="forest-grid" id="forestGrid"></div>
+      </div>
+
+      <div class="forest-cols">
+        <div class="card chart-card rise" style="--i:5">
+          <div class="card-title"><h3>📅 本周专注（分钟）</h3><span>合计 <b id="weekTotal">0</b> 分钟</span></div>
+          <div class="week-chart" id="weekChart"></div>
+        </div>
+        <div class="card task-card rise" style="--i:6">
+          <div class="card-title"><h3>📚 各事项累计时长</h3><span>按累计时长排序</span></div>
+          <div id="taskStatsList"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 视图 4：百宝箱 ==================== -->
+  <section class="view" data-view="tools" id="view-tools">
+    <div class="wrap">
+      <div class="view-head rise" style="--i:0">
+        <button class="back-btn" type="button" data-go="home">← 返回大厅</button>
+        <div>
+          <h2>🧰 伴学百宝箱</h2>
+          <p>专注时需要的小工具都在这里：算一算、查个词、翻个成语。点开一张工具卡就能用，专注屏里也能随时打开。</p>
+        </div>
+      </div>
+
+      <div class="tool-picker rise" style="--i:1" id="toolsPicker">
+        <button class="tool-door" type="button" data-tool-open="calc" style="--tone:#c58a3a;--soft:#fdf3e2">
+          <span class="td-ico">🧮</span>
+          <span class="td-name">计算器</span>
+          <span class="td-desc">四则运算与百分比，点按即算，适合验算题目</span>
+          <span class="td-go">打开工具 →</span>
+        </button>
+        <button class="tool-door" type="button" data-tool-open="en" style="--tone:#4a7db5;--soft:#e8f2fc">
+          <span class="td-ico">🔤</span>
+          <span class="td-name">查英语单词</span>
+          <span class="td-desc">内置常用学习单词；联网时还会去在线词典查更多释义和例句</span>
+          <span class="td-go">打开工具 →</span>
+        </button>
+        <button class="tool-door" type="button" data-tool-open="idiom" style="--tone:#2f8a72;--soft:#e4f6f1">
+          <span class="td-ico">📖</span>
+          <span class="td-name">查成语</span>
+          <span class="td-desc">输入成语或关键词，查读音与释义（内置 28 个常用成语）</span>
+          <span class="td-go">打开工具 →</span>
+        </button>
+      </div>
+
+      <div class="card tool-stage" id="toolsStage">
+        <div class="tool-stage-head">
+          <div>
+            <h3><span id="toolStageIco">🧮</span> <span id="toolStageTitle">计算器</span></h3>
+            <p id="toolStageDesc"></p>
+          </div>
+          <button class="pill" id="toolsPickBack" type="button">← 换一个工具</button>
+        </div>
+        <div id="toolsHost"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div><!-- /.page -->
+
+<!-- ===== 共享工具面板（在「百宝箱」和「沉浸屏」之间复用同一份） ===== -->
+<div id="toolKit" class="tool-kit" hidden>
+  <div class="tool-panel" data-panel="calc">
+    <div class="calc-box">
+      <div class="calc-display" id="calcDisp">0</div>
+      <div class="calc-grid" id="calcGrid">
+        <button type="button" data-c="C">C</button>
+        <button type="button" data-c="⌫">⌫</button>
+        <button type="button" data-c="%" class="op">%</button>
+        <button type="button" data-c="÷" class="op">÷</button>
+        <button type="button" data-c="7">7</button>
+        <button type="button" data-c="8">8</button>
+        <button type="button" data-c="9">9</button>
+        <button type="button" data-c="×" class="op">×</button>
+        <button type="button" data-c="4">4</button>
+        <button type="button" data-c="5">5</button>
+        <button type="button" data-c="6">6</button>
+        <button type="button" data-c="−" class="op">−</button>
+        <button type="button" data-c="1">1</button>
+        <button type="button" data-c="2">2</button>
+        <button type="button" data-c="3">3</button>
+        <button type="button" data-c="+" class="op">+</button>
+        <button type="button" data-c="0">0</button>
+        <button type="button" data-c=".">.</button>
+        <button type="button" data-c="=" class="eq">=</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tool-panel" data-panel="en">
+    <div class="tool-search">
+      <input type="text" id="enInput" placeholder="输入英文单词，如 study" autocomplete="off">
+      <button type="button" id="enGo">查词</button>
+    </div>
+    <div class="tool-result" id="enResult"><span class="empty">输入单词后点击「查词」。离线时可用内置常用词，联网可查更多。</span></div>
+    <div class="tool-chips" id="enChips">
+      <button type="button" data-word="study">study</button>
+      <button type="button" data-word="focus">focus</button>
+      <button type="button" data-word="calm">calm</button>
+      <button type="button" data-word="happy">happy</button>
+      <button type="button" data-word="diary">diary</button>
+      <button type="button" data-word="relax">relax</button>
+      <button type="button" data-word="dream">dream</button>
+      <button type="button" data-word="memory">memory</button>
+    </div>
+  </div>
+
+  <div class="tool-panel" data-panel="idiom">
+    <div class="tool-search">
+      <input type="text" id="idiomInput" placeholder="输入成语或关键词，如 一心一意" autocomplete="off">
+      <button type="button" id="idiomGo">查询</button>
+    </div>
+    <div class="tool-result" id="idiomResult"><span class="empty">输入成语或关键词后点击「查询」。</span></div>
+    <div class="tool-chips" id="idiomChips">
+      <button type="button" data-q="专心">专心</button>
+      <button type="button" data-q="坚持">坚持</button>
+      <button type="button" data-q="学习">学习</button>
+      <button type="button" data-q="勤奋">勤奋</button>
+      <button type="button" data-q="平静">平静</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 沉浸专注屏 ===== -->
+<div class="ov-screen" id="ovScreen" aria-hidden="true">
+  <canvas class="ov-fx" id="ovFx" aria-hidden="true"></canvas>
+  <div class="ov-head">
+    <div class="ov-brand">🌙 沉浸专注中 · 小球的小森林</div>
+    <div class="ov-head-actions">
+      <button type="button" class="ov-pill" id="ovPause">⏸ 暂停</button>
+      <button type="button" class="ov-pill danger" id="ovExit">⏹ 结束专注</button>
+    </div>
+  </div>
+
+  <div class="ov-main">
+    <div class="ov-ring-wrap">
+      <div class="ov-moon" aria-hidden="true"></div>
+      <svg class="ov-ring-svg" viewBox="0 0 248 248" aria-hidden="true">
+        <defs>
+          <linearGradient id="ovRingGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" style="stop-color:var(--ring-a)"/>
+            <stop offset="1" style="stop-color:var(--ring-b)"/>
+          </linearGradient>
+        </defs>
+        <circle class="ov-ring-bg" cx="124" cy="124" r="110"></circle>
+        <circle class="ov-ring-fg" id="ovRingFg" cx="124" cy="124" r="110" stroke-dasharray="691.15" stroke-dashoffset="0"></circle>
+      </svg>
+      <svg class="ov-arc" viewBox="0 0 400 400" aria-hidden="true">
+        <defs><path id="arcTop" d="M 61,149 A 148,148 0 0 1 339,149" fill="none"></path></defs>
+        <text><textPath href="#arcTop" startOffset="50%" text-anchor="middle" id="ovArcName">沉下心学习一会儿</textPath></text>
+      </svg>
+      <div class="ov-tree-stage">
+        <div class="ov-tree-emoji" id="ovTreeEmoji">🌰</div>
+        <div class="ov-time" id="ovTime">25:00</div>
+      </div>
+    </div>
+    <div class="ov-hint" id="ovHint">保持专注，小球正安静地陪着你～</div>
+    <div class="ov-steps" id="ovSteps" aria-label="小树生长阶段"></div>
+  </div>
+
+  <div class="ov-dock">
+    <div class="ov-dock-col">
+      <div class="ov-dock-title">🎧 背景声景 · 随时切换</div>
+      <div class="ov-noise-grid" id="ovNoiseGrid">
+        <button type="button" class="ov-noise noise-btn" data-noise="none">🔇 安静</button>
+        <button type="button" class="ov-noise noise-btn" data-noise="rain">🌧️ 细雨</button>
+        <button type="button" class="ov-noise noise-btn" data-noise="wind">🍃 微风</button>
+        <button type="button" class="ov-noise noise-btn" data-noise="fire">🔥 暖炉</button>
       </div>
       <div class="vol-row">
         <span>音量</span>
-        <input type="range" id="volRange" min="0" max="100" value="35">
-        <span id="volVal">35%</span>
+        <input type="range" id="ovVolRange" min="0" max="100" value="35" aria-label="音量">
+        <span id="ovVolVal">35%</span>
       </div>
     </div>
-
-    <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-weight:700;font-size:15px;color:#2f5443">🌲 我的专注森林</span>
-        <button type="button" class="pill" id="btnClearForest" style="padding:4px 10px;font-size:12px">清空记录</button>
+    <div class="ov-dock-col">
+      <div class="ov-dock-title">🧰 伴学小工具 · 点一下展开</div>
+      <div class="ov-tools-row">
+        <button type="button" class="tool-btn" data-tool="calc">🧮 计算器</button>
+        <button type="button" class="tool-btn" data-tool="en">🔤 查单词</button>
+        <button type="button" class="tool-btn" data-tool="idiom">📖 查成语</button>
       </div>
-      <div class="forest-stats">
-        <div class="f-stat"><b id="stTrees">0</b><span>棵小树</span></div>
-        <div class="f-stat"><b id="stMins">0</b><span>累计分钟</span></div>
-        <div class="f-stat"><b id="stToday">0</b><span>今日完成</span></div>
-      </div>
-      <div class="forest-grid" id="forestGrid"></div>
+      <div class="ov-tool-holder" id="ovToolHolder"></div>
     </div>
+  </div>
+</div>
 
-    <div class="pet-cheer">
-      <span style="font-size:32px">🌍</span>
-      <div>
-        <b>小球陪学中：</b><span id="petMsg">别着急，我们一起把注意力慢慢收回来。专注结束后可以去写一篇日记哦！</span>
-      </div>
+<!-- ===== 完成庆祝弹窗 ===== -->
+<div class="modal-mask" id="doneModal" aria-hidden="true">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+    <div class="done-burst" aria-hidden="true"><span>✨</span><span>🌿</span><span>🌸</span><span>✨</span><span>🌟</span></div>
+    <div class="done-ico" id="doneIco">🌲</div>
+    <h3 id="doneTitle">太棒了，又种下一棵小树！</h3>
+    <p class="done-sub" id="doneSub"></p>
+    <div class="done-stats">
+      <div><b id="doneMins">25</b><span>本次分钟</span></div>
+      <div><b id="doneToday">1</b><span>今日完成</span></div>
+      <div><b id="doneTotal">1</b><span>森林总数</span></div>
     </div>
-  </section>
-</main>
+    <div class="done-btns">
+      <button type="button" class="btn primary" id="doneForest">🌲 去小森林看看</button>
+      <button type="button" class="btn ghost" id="doneAgain">🔁 再来一轮</button>
+      <a class="btn ghost" href="写日记.html">📔 去写日记</a>
+    </div>
+  </div>
+</div>
 
-<script src="鼠标特效.js"></script>
 <script>
 (function () {
   'use strict';
+
+  /* ================= 存储（键名与团队约定一致：xq.focus.v1） ================= */
   var KEY = 'xq.focus.v1';
-  var CIRC = 2 * Math.PI * 110;
-  var data = { trees: [] };
+  var CIRC = 2 * Math.PI * 118;      /* 专注室主环 r=118 */
+  var ovCIRC = 2 * Math.PI * 110;    /* 沉浸屏环 r=110 */
+
+  var SCENES = {
+    none: { name: '保持安静', ico: '🔇', desc: '关掉环境声，只留下自己的呼吸和笔尖声', roomDesc: '只听见自己的呼吸和笔尖', state: '静音中 · 没有开启环境声' },
+    rain: { name: '窗外细雨', ico: '🌧️', desc: '温柔的雨声，适合阅读与静心', roomDesc: '沙沙细雨，适合静心阅读', state: '正在播放 · 窗外细雨' },
+    wind: { name: '林间微风', ico: '🍃', desc: '树叶沙沙，像坐在小森林的树下', roomDesc: '树叶沙沙，像坐在树下', state: '正在播放 · 林间微风' },
+    fire: { name: '暖炉轻响', ico: '🔥', desc: '炉火噼啪，冬夜里最安心的声音', roomDesc: '炉火噼啪，冬夜里的安心声', state: '正在播放 · 暖炉轻响' }
+  };
+
+  var STAGES = [
+    { emoji: '🌰', name: '播种', hint: '种下一颗小种子，专注期间它会慢慢长成大树～', c1: '#86bf93', c2: '#c7e2a4' },
+    { emoji: '🌱', name: '发芽', hint: '嫩芽破土而出啦，保持专注！', c1: '#5cb87e', c2: '#a9dd90' },
+    { emoji: '🌿', name: '舒展', hint: '小树苗正在舒展叶片～', c1: '#43a773', c2: '#8fd489' },
+    { emoji: '🌳', name: '枝繁', hint: '枝繁叶茂！再坚持一下就要开花啦', c1: '#2f9464', c2: '#e0b56a' },
+    { emoji: '🌸', name: '开花', hint: '即将开出治愈花朵，加油！', c1: '#3fa673', c2: '#f0a4b6' },
+    { emoji: '🌲', name: '成树', hint: '🎉 太棒了！你种下了一棵新树苗！', c1: '#2f8f5b', c2: '#7fc99b' }
+  ];
+
+  var data = { trees: [], vol: 35, noise: 'none' };
   try {
     var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (raw && Array.isArray(raw.trees)) data.trees = raw.trees;
-  } catch (e) {}
+    if (raw && Array.isArray(raw.trees)) {
+      data.trees = raw.trees.filter(function (t) { return t && typeof t.ts === 'number'; });
+      if (typeof raw.vol === 'number' && raw.vol >= 0 && raw.vol <= 100) data.vol = raw.vol;
+      if (typeof raw.noise === 'string' && SCENES[raw.noise]) data.noise = raw.noise;
+    }
+  } catch (e) { }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) { }
   }
 
-  var totalSec = 25 * 60, leftSec = totalSec, running = false, timer = null;
-  var ringFg = document.getElementById('ringFg');
-  var timeText = document.getElementById('timeText');
-  var treeEmoji = document.getElementById('treeEmoji');
-  var stageHint = document.getElementById('stageHint');
-  var petMsg = document.getElementById('petMsg');
-  var btnStart = document.getElementById('btnStart');
-  var btnPause = document.getElementById('btnPause');
-  var btnGiveUp = document.getElementById('btnGiveUp');
+  var $ = function (id) { return document.getElementById(id); };
 
+  /* ================= 元素引用 ================= */
+  var ringFg = $('ringFg'), timeText = $('timeText'), treeEmoji = $('treeEmoji'), stageHint = $('stageHint'), ringSub = $('ringSub');
+  var petMsg = $('petMsg'), taskInput = $('taskInput');
+  var btnStart = $('btnStart'), btnPause = $('btnPause'), btnGiveUp = $('btnGiveUp');
+  var customMinInput = $('customMin'), btnCustom = $('btnCustom');
+  var ovScreen = $('ovScreen'), ovArcName = $('ovArcName'), ovPause = $('ovPause'), ovExit = $('ovExit');
+  var ovRingFg = $('ovRingFg'), ovTime = $('ovTime'), ovTreeEmoji = $('ovTreeEmoji'), ovHint = $('ovHint');
+  var volRange = $('volRange'), ovVolRange = $('ovVolRange'), volVal = $('volVal'), ovVolVal = $('ovVolVal');
+  var doneModal = $('doneModal');
+
+  /* ================= 小工具函数 ================= */
   function fmt(sec) {
     var m = Math.floor(sec / 60), s = sec % 60;
     return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
   }
-  function updateVisual() {
-    timeText.textContent = fmt(leftSec);
-    var p = totalSec > 0 ? (totalSec - leftSec) / totalSec : 0;
-    ringFg.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
-    if (p === 0) { treeEmoji.textContent = '🌰'; stageHint.textContent = '种下一颗小种子，专注期间它会慢慢长成大树～'; }
-    else if (p < 0.25) { treeEmoji.textContent = '🌱'; stageHint.textContent = '嫩芽破土而出啦，保持专注！'; }
-    else if (p < 0.55) { treeEmoji.textContent = '🌿'; stageHint.textContent = '小树苗正在舒展叶片～'; }
-    else if (p < 0.9) { treeEmoji.textContent = '🌳'; stageHint.textContent = '枝繁叶茂！再坚持一下就要结果啦'; }
-    else { treeEmoji.textContent = '🌸'; stageHint.textContent = '即将开出治愈花朵，加油！'; }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function sameDay(a, b) {
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function dayKey(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+  }
+  function fmtWhen(ts) {
+    var d = new Date(ts), n = new Date();
+    var hm = (d.getHours() < 10 ? '0' : '') + d.getHours() + ':' + (d.getMinutes() < 10 ? '0' : '') + d.getMinutes();
+    var d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+    var n0 = new Date(n.getFullYear(), n.getMonth(), n.getDate()).getTime();
+    var diff = Math.round((n0 - d0) / 86400000);
+    if (diff === 0) return '今天 ' + hm;
+    if (diff === 1) return '昨天 ' + hm;
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日 ' + hm;
+  }
+  function calcStreak(trees) {
+    if (!trees.length) return 0;
+    var set = {};
+    trees.forEach(function (t) { set[dayKey(t.ts)] = true; });
+    var d = new Date(); d.setHours(0, 0, 0, 0);
+    if (!set[dayKey(d.getTime())]) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (set[dayKey(d.getTime())]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function treeStats() {
+    var totalMins = 0, todayN = 0, todayMins = 0, now = new Date();
+    data.trees.forEach(function (t) {
+      var m = t.mins || 0;
+      totalMins += m;
+      if (sameDay(new Date(t.ts), now)) { todayN++; todayMins += m; }
+    });
+    return { count: data.trees.length, totalMins: totalMins, todayN: todayN, todayMins: todayMins, streak: calcStreak(data.trees) };
   }
 
-  function stopTimer() {
-    running = false;
-    if (timer) { clearInterval(timer); timer = null; }
+  /* ================= 阶段指示 ================= */
+  function renderSteps() {
+    var html = STAGES.map(function (s, i) {
+      return '<span class="step" data-step="' + i + '"><i>' + s.emoji + '</i><em>' + s.name + '</em></span>';
+    }).join('');
+    $('stageSteps').innerHTML = html;
+    $('ovSteps').innerHTML = html;
+  }
+  function markSteps(stage) {
+    Array.prototype.forEach.call(document.querySelectorAll('#stageSteps .step, #ovSteps .step'), function (el) {
+      var i = parseInt(el.getAttribute('data-step'), 10);
+      el.classList.toggle('done', stage >= 0 && i < stage);
+      el.classList.toggle('on', i === stage);
+    });
+  }
+
+  /* ================= 计时状态 ================= */
+  var totalSec = 25 * 60, leftSec = totalSec, running = false, paused = false, completed = false, timer = null, lastStage = -2;
+
+  function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
+
+  function syncButtons() {
+    btnStart.disabled = running || paused;
+    btnPause.disabled = !running;
+    btnGiveUp.disabled = !running;
+    btnStart.textContent = completed ? '▶ 再来一轮' : '▶ 开始专注';
+    ovPause.textContent = running ? '⏸ 暂停' : '▶ 继续';
+  }
+
+  function updateVisual() {
+    var p = completed ? 1 : (totalSec > 0 ? (totalSec - leftSec) / totalSec : 0);
+    var showSec = completed ? 0 : Math.max(0, leftSec);
+    var ts = fmt(showSec);
+    timeText.textContent = ts;
+    ovTime.textContent = ts;
+    ringFg.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
+    ovRingFg.style.strokeDashoffset = (ovCIRC * (1 - p)).toFixed(2);
+
+    var stage;
+    if (completed) stage = 5;
+    else if (p <= 0) stage = 0;
+    else if (p < 0.25) stage = 1;
+    else if (p < 0.55) stage = 2;
+    else if (p < 0.9) stage = 3;
+    else stage = 4;
+
+    if (stage !== lastStage) {
+      lastStage = stage;
+      var s = STAGES[stage];
+      treeEmoji.textContent = s.emoji;
+      ovTreeEmoji.textContent = s.emoji;
+      [treeEmoji, ovTreeEmoji].forEach(function (el) {
+        el.classList.remove('grow'); void el.offsetWidth; el.classList.add('grow');
+      });
+      stageHint.textContent = s.hint;
+      if (!paused) ovHint.textContent = running ? s.hint : '保持专注，小球正安静地陪着你～';
+      document.documentElement.style.setProperty('--ring-a', s.c1);
+      document.documentElement.style.setProperty('--ring-b', s.c2);
+      markSteps(stage);
+    }
+    ringSub.textContent = completed ? '已完成 · 收获小树' : running ? '专注中…' : paused ? '已暂停' : '准备开始';
+    document.title = running ? (ts + ' · 专注中 | 专注模式 · 小球的小森林') : '专注模式 · 番茄钟与治愈小森林';
+  }
+
+  function tick() {
+    leftSec--;
+    if (leftSec <= 0) { leftSec = 0; finishFocus(); }
+    else updateVisual();
+  }
+
+  function startFocus() {
+    if (running || paused) return;
+    if (leftSec <= 0 || completed) { leftSec = totalSec; completed = false; }
+    var taskName = (taskInput.value || '').trim() || '专注学习';
+    ovArcName.textContent = taskName;
+    showOv(true);
+    running = true; paused = false; lastStage = -2;
+    syncButtons();
+    petMsg.textContent = '小球正安静地坐在桌角陪你一起学习，不打扰你哦～';
+    updateVisual();
+    stopTimer();
+    timer = setInterval(tick, 1000);
+    startOvFx();
+  }
+
+  function pauseFocus() {
+    if (!running) return;
+    stopTimer(); running = false; paused = true;
+    syncButtons();
+    ovHint.textContent = '已暂停，喘口气也没关系，准备好就继续～';
+    petMsg.textContent = '稍微歇一口气也没关系，准备好再点继续～';
+    ringSub.textContent = '已暂停';
+    document.title = '已暂停 | 专注模式 · 小球的小森林';
+  }
+
+  function resumeFocus() {
+    if (running || !paused) return;
+    if (leftSec <= 0) { leftSec = totalSec; completed = false; }
+    paused = false; running = true; lastStage = -2;
+    syncButtons();
+    petMsg.textContent = '小球继续陪着你，慢慢来～';
+    updateVisual();
+    stopTimer();
+    timer = setInterval(tick, 1000);
+  }
+
+  function giveUpFocus() {
+    stopTimer(); running = false; paused = false; completed = false;
+    leftSec = totalSec; lastStage = -2;
+    closeOv();
+    syncButtons(); updateVisual();
+    /* 刚起步就被放弃：把提示改成「小树先休息」 */
+    treeEmoji.textContent = '🥀'; ovTreeEmoji.textContent = '🥀';
+    stageHint.textContent = '🌱 这次小树苗先休息了，没关系，下次再来！';
+    ringSub.textContent = '准备开始';
+    petMsg.textContent = '偶尔走神很正常，不要责怪自己，调整好状态再出发～';
+    markSteps(-1);
+    document.title = '专注模式 · 番茄钟与治愈小森林';
   }
 
   function finishFocus() {
-    stopTimer();
-    treeEmoji.textContent = '🌲';
-    stageHint.textContent = '🎉 太棒了！你种下了一棵新树苗！';
-    petMsg.textContent = '专注完成！真为你骄傲～要不要去「写日记」记下刚刚的收获？';
-    btnStart.disabled = false; btnStart.textContent = '▶ 再来一轮';
-    btnPause.disabled = true; btnGiveUp.disabled = true;
+    stopTimer(); running = false; paused = false; completed = true;
+    var taskName = (taskInput.value || '').trim() || '专注学习';
     var mins = Math.max(1, Math.round(totalSec / 60));
-    data.trees.unshift({
-      task: (document.getElementById('taskInput').value || '专注学习').trim(),
-      mins: mins,
-      ts: Date.now(),
-      ico: mins >= 45 ? '🌳' : (mins >= 20 ? '🌲' : '🌿')
-    });
+    var rec = { task: taskName, mins: mins, ts: Date.now(), ico: mins >= 45 ? '🌳' : (mins >= 20 ? '🌲' : '🌿') };
+    data.trees.unshift(rec);
     save();
-    renderForest();
-    leftSec = totalSec;
+    leftSec = totalSec; lastStage = -2;
+    closeOv();
+    syncButtons(); updateVisual();
+    petMsg.textContent = '「' + taskName + '」专注 ' + mins + ' 分钟完成！真为你骄傲～要不要去「写日记」记下刚刚的收获？';
+    renderAll();
+    openDone(rec);
   }
 
-  btnStart.addEventListener('click', function () {
-    if (running) return;
-    if (leftSec <= 0) leftSec = totalSec;
-    running = true;
-    btnStart.disabled = true;
-    btnPause.disabled = false;
-    btnGiveUp.disabled = false;
-    petMsg.textContent = '小球正安静地坐在桌角陪你一起学习，不打扰你哦～';
-    updateVisual();
-    timer = setInterval(function () {
-      leftSec--;
-      if (leftSec <= 0) {
-        leftSec = 0;
-        updateVisual();
-        finishFocus();
-      } else {
-        updateVisual();
-      }
-    }, 1000);
-  });
+  /* ================= 沉浸屏开关 ================= */
+  function showOv(on) {
+    ovScreen.classList.toggle('show', on);
+    ovScreen.setAttribute('aria-hidden', on ? 'false' : 'true');
+    document.body.classList.toggle('ov-open', on);
+    if (on) { setTimeout(resizeOvFx, 30); }
+  }
+  function closeOv() {
+    showOv(false);
+    stopOvFx();
+    ovToolKey = null;
+    syncToolUI();
+  }
 
-  btnPause.addEventListener('click', function () {
-    if (!running) return;
-    stopTimer();
-    btnStart.disabled = false; btnStart.textContent = '▶ 继续专注';
-    btnPause.disabled = true;
-    petMsg.textContent = '稍微歇一口气也没关系，准备好再点继续～';
-  });
+  /* ================= 完成弹窗 ================= */
+  function openDone(rec) {
+    var st = treeStats();
+    $('doneIco').textContent = rec.ico;
+    $('doneSub').textContent = '「' + rec.task + '」· ' + rec.mins + ' 分钟 · 今天已专注 ' + st.todayMins + ' 分钟';
+    $('doneMins').textContent = rec.mins;
+    $('doneToday').textContent = st.todayN;
+    $('doneTotal').textContent = st.count;
+    doneModal.classList.add('show');
+    doneModal.setAttribute('aria-hidden', 'false');
+  }
+  function closeDone() {
+    doneModal.classList.remove('show');
+    doneModal.setAttribute('aria-hidden', 'true');
+  }
 
-  btnGiveUp.addEventListener('click', function () {
-    stopTimer();
-    leftSec = totalSec;
-    treeEmoji.textContent = '🥀';
-    stageHint.textContent = '这次小树苗先休息了，没关系，下次再来！';
-    petMsg.textContent = '偶尔走神很正常，不要责怪自己，调整好状态再出发～';
-    btnStart.disabled = false; btnStart.textContent = '▶ 重新开始';
-    btnPause.disabled = true; btnGiveUp.disabled = true;
-    ringFg.style.strokeDashoffset = '0';
-    timeText.textContent = fmt(totalSec);
-  });
-
-  document.getElementById('presets').addEventListener('click', function (e) {
-    var b = e.target.closest('.preset-btn'); if (!b) return;
-    stopTimer();
+  /* ================= 时长 / 目标 选择 ================= */
+  function clearPresetOn() {
     Array.prototype.forEach.call(document.querySelectorAll('.preset-btn'), function (x) { x.classList.remove('on'); });
+    btnCustom.classList.remove('on');
+  }
+  function setDuration(m, keepPreset) {
+    if (running || paused) return;
+    stopTimer();
+    totalSec = m * 60; leftSec = totalSec; completed = false; lastStage = -2;
+    if (!keepPreset) clearPresetOn();
+    syncButtons(); updateVisual();
+    document.title = '专注模式 · 番茄钟与治愈小森林';
+  }
+  $('presets').addEventListener('click', function (e) {
+    var b = e.target.closest('.preset-btn'); if (!b) return;
+    clearPresetOn();
     b.classList.add('on');
-    totalSec = parseInt(b.getAttribute('data-min'), 10) * 60;
-    leftSec = totalSec;
-    btnStart.disabled = false; btnStart.textContent = '▶ 开始专注';
-    btnPause.disabled = true; btnGiveUp.disabled = true;
-    updateVisual();
+    var m = parseInt(b.getAttribute('data-min'), 10);
+    customMinInput.value = m;
+    setDuration(m, true);
+    petMsg.textContent = '已选好 ' + m + ' 分钟，写下要做的事，准备好就出发吧～';
+  });
+  btnCustom.addEventListener('click', function () {
+    var m = parseInt(customMinInput.value, 10);
+    if (!isFinite(m) || m < 1 || m > 180) { window.alert('请输入 1 到 180 之间的分钟数～'); customMinInput.focus(); return; }
+    clearPresetOn();
+    btnCustom.classList.add('on');
+    setDuration(m, true);
+    petMsg.textContent = '已设为 ' + m + ' 分钟，准备好就开始吧～';
+  });
+  $('taskQuick').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-task]'); if (!b) return;
+    taskInput.value = b.getAttribute('data-task');
+    taskInput.focus();
   });
 
-  /* ---------- Web Audio API 离线白噪音 ---------- */
+  btnStart.addEventListener('click', startFocus);
+  btnPause.addEventListener('click', pauseFocus);
+  btnGiveUp.addEventListener('click', giveUpFocus);
+  ovPause.addEventListener('click', function () { if (running) pauseFocus(); else resumeFocus(); });
+  ovExit.addEventListener('click', giveUpFocus);
+
+  /* 完成弹窗按钮 */
+  $('doneForest').addEventListener('click', function () { closeDone(); go('forest'); });
+  $('doneAgain').addEventListener('click', function () { closeDone(); });
+  doneModal.addEventListener('click', function (e) { if (e.target === doneModal) closeDone(); });
+
+  /* ================= Web Audio 离线白噪音 ================= */
   var actx = null, noiseNode = null, gainNode = null, filterNode = null, curNoise = 'none';
   function stopNoise() {
-    if (noiseNode) { try { noiseNode.stop(); } catch (e) {} noiseNode.disconnect(); noiseNode = null; }
+    if (noiseNode) { try { noiseNode.stop(); } catch (e) { } noiseNode.disconnect(); noiseNode = null; }
   }
+  function targetGain() { return (parseInt(volRange.value, 10) / 100) * 0.45; }
   function startNoise(type) {
-    stopNoise();
-    curNoise = type;
+    stopNoise(); curNoise = type;
     if (type === 'none') return;
     var AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
@@ -297,71 +1401,609 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     var lastOut = 0;
     for (var i = 0; i < bufSize; i++) {
       var white = Math.random() * 2 - 1;
-      if (type === 'rain') {
-        out[i] = white * 0.25;
-      } else if (type === 'wind') {
-        lastOut = (lastOut + 0.02 * white) / 1.02;
-        out[i] = lastOut * 1.8;
-      } else {
-        lastOut = (lastOut + 0.05 * white) / 1.05;
-        out[i] = lastOut * 1.4 + (Math.random() < 0.0008 ? (Math.random() * 0.5) : 0);
-      }
+      if (type === 'rain') { lastOut = (lastOut + 0.12 * white) / 1.12; out[i] = white * 0.22 + lastOut * 0.55; }
+      else if (type === 'wind') { lastOut = (lastOut + 0.018 * white) / 1.018; out[i] = lastOut * 2.2; }
+      else { lastOut = (lastOut + 0.045 * white) / 1.045; out[i] = lastOut * 1.5 + (Math.random() < 0.0012 ? (Math.random() * 0.6) : 0); }
     }
-    noiseNode = actx.createBufferSource();
-    noiseNode.buffer = buf;
-    noiseNode.loop = true;
-    filterNode = actx.createBiquadFilter();
-    filterNode.type = 'lowpass';
-    filterNode.frequency.value = type === 'rain' ? 1400 : (type === 'wind' ? 520 : 760);
+    noiseNode = actx.createBufferSource(); noiseNode.buffer = buf; noiseNode.loop = true;
+    filterNode = actx.createBiquadFilter(); filterNode.type = 'lowpass';
+    filterNode.frequency.value = type === 'rain' ? 1600 : (type === 'wind' ? 560 : 820);
     gainNode = actx.createGain();
-    gainNode.gain.value = (parseInt(document.getElementById('volRange').value, 10) / 100) * 0.45;
-    noiseNode.connect(filterNode);
-    filterNode.connect(gainNode);
-    gainNode.connect(actx.destination);
+    gainNode.gain.setValueAtTime(0.0001, actx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(targetGain(), actx.currentTime + 0.35);
+    noiseNode.connect(filterNode); filterNode.connect(gainNode); gainNode.connect(actx.destination);
     noiseNode.start();
   }
+  function syncNoiseUI(type, playing) {
+    var sc = SCENES[type] || SCENES.none;
+    var live = playing !== false && type !== 'none';
+    Array.prototype.forEach.call(document.querySelectorAll('.noise-btn'), function (x) {
+      var isOn = x.getAttribute('data-noise') === type;
+      x.classList.toggle('on', isOn);
+      if (x.classList.contains('scene-card')) x.classList.toggle('playing', isOn && live);
+    });
+    $('roomNoiseIco').textContent = sc.ico;
+    $('roomNoiseName').textContent = sc.name;
+    $('roomNoiseDesc').textContent = sc.roomDesc;
+    $('roomNoiseEq').classList.toggle('live', live);
+    $('soundDiscIco').textContent = sc.ico;
+    $('soundDisc').classList.toggle('playing', live);
+    $('soundNowName').textContent = sc.name;
+    $('soundNowDesc').textContent = sc.desc;
+    $('soundState').textContent = type === 'none' ? sc.state
+      : (live ? sc.state : '已选好「' + sc.name + '」· 点击声景卡开始播放');
+    $('soundEq').classList.toggle('live', live);
+  }
+  function setNoise(type) {
+    if (!SCENES[type]) type = 'none';
+    startNoise(type);
+    syncNoiseUI(type);
+    data.noise = type; save();
+    renderHomeMeta();
+  }
+  function onVol(v) {
+    v = Math.max(0, Math.min(100, v));
+    volVal.textContent = v + '%'; ovVolVal.textContent = v + '%';
+    volRange.value = v; ovVolRange.value = v;
+    data.vol = v; save();
+    if (gainNode && actx) gainNode.gain.setTargetAtTime((v / 100) * 0.45, actx.currentTime, 0.05);
+    renderHomeMeta();
+  }
+  volRange.addEventListener('input', function () { onVol(parseInt(this.value, 10)); });
+  ovVolRange.addEventListener('input', function () { onVol(parseInt(this.value, 10)); });
 
-  document.getElementById('noiseGrid').addEventListener('click', function (e) {
-    var b = e.target.closest('.noise-btn'); if (!b) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.noise-btn'), function (x) { x.classList.remove('on'); });
-    b.classList.add('on');
-    startNoise(b.getAttribute('data-noise'));
-  });
-  document.getElementById('volRange').addEventListener('input', function () {
-    document.getElementById('volVal').textContent = this.value + '%';
-    if (gainNode) gainNode.gain.value = (parseInt(this.value, 10) / 100) * 0.45;
-  });
+  /* ================= 渲染：大厅 / 小森林 / 专注室侧栏 ================= */
+  var lastMeta = '';
+  function renderHomeMeta() {
+    var st = treeStats();
+    var last = data.trees[0];
+    $('heroMini').innerHTML =
+      '<span><b>' + st.count + '</b> 棵小树</span><i>·</i>' +
+      '<span><b>' + st.totalMins + '</b> 分钟</span><i>·</i>' +
+      '<span>连续 <b>' + st.streak + '</b> 天</span>';
+    $('globeTip').textContent = st.todayN
+      ? ('今天已专注 ' + st.todayMins + ' 分钟')
+      : (st.count ? '今天还没浇水，来专注一次吧' : '正在等你来浇第一滴水');
+    $('metaRoom').textContent = st.todayN
+      ? ('今日已完成 ' + st.todayN + ' 次 · 最近：' + (last ? last.task : '专注学习'))
+      : '今天还没开始 · 选个时长试试';
+    $('metaSound').textContent = '当前：' + SCENES[curNoise].name + ' · 音量 ' + data.vol + '%';
+    $('metaForest').textContent = '已种下 ' + st.count + ' 棵小树 · 累计 ' + st.totalMins + ' 分钟';
+    $('metaTools').textContent = '3 件小工具 · 离线可用';
+  }
+
+  function renderRecentTrees() {
+    var box = $('recentTrees');
+    if (!data.trees.length) {
+      box.innerHTML = '<div class="recent-empty">还没有小树，完成第一次专注就能收获第一棵 🌱</div>';
+      return;
+    }
+    box.innerHTML = data.trees.slice(0, 3).map(function (t) {
+      return '<div class="recent-row"><span class="rc-ico">' + (t.ico || '🌲') + '</span><b title="' + esc(t.task || '专注学习') + '">' +
+        esc(t.task || '专注学习') + '</b><span>' + (t.mins || 0) + ' 分钟 · ' + fmtWhen(t.ts) + '</span></div>';
+    }).join('');
+  }
 
   function renderForest() {
-    var totalMins = 0, todayN = 0;
-    var now = new Date();
-    data.trees.forEach(function (t) {
-      totalMins += t.mins || 0;
-      var d = new Date(t.ts);
-      if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth() && d.getDate() === now.getDate()) todayN++;
-    });
-    document.getElementById('stTrees').textContent = data.trees.length;
-    document.getElementById('stMins').textContent = totalMins;
-    document.getElementById('stToday').textContent = todayN;
-    var grid = document.getElementById('forestGrid');
+    var st = treeStats();
+    $('stTrees').textContent = st.count;
+    $('stMins').textContent = st.totalMins;
+    $('stToday').textContent = st.todayN;
+    $('stStreak').textContent = st.streak;
+    var grid = $('forestGrid');
     if (!data.trees.length) {
-      grid.innerHTML = '<span style="font-size:12.5px;color:#738c7e;margin:auto">还没有种下小树，完成一次番茄钟就能收获第一棵树～</span>';
-    } else {
-      grid.innerHTML = data.trees.slice(0, 18).map(function (t) {
-        return '<span class="tree-item">' + (t.ico || '🌲') + ' ' + t.task + ' (' + t.mins + 'm)</span>';
-      }).join('');
+      grid.innerHTML = '<div class="forest-empty"><div class="fe-ico">🌱</div><div>小森林里还空空的～<br>去专注室完成一次专注，就能收获第一棵小树。</div>' +
+        '<button type="button" class="btn primary" data-go="room">🌱 去种第一棵树</button></div>';
+      return;
     }
+    grid.innerHTML = data.trees.slice(0, 60).map(function (t) {
+      var tier = (t.mins || 0) >= 45 ? 'tier-l' : ((t.mins || 0) >= 20 ? 'tier-m' : 'tier-s');
+      return '<div class="tree-cell ' + tier + '" title="' + esc(t.task || '专注学习') + ' · ' + (t.mins || 0) + ' 分钟 · ' + fmtWhen(t.ts) + '">' +
+        '<span class="tc-ico">' + (t.ico || '🌲') + '</span>' +
+        '<div class="tc-main"><b>' + esc(t.task || '专注学习') + '</b>' +
+        '<span>' + (t.mins || 0) + ' 分钟 · ' + fmtWhen(t.ts) + '</span></div></div>';
+    }).join('');
+    $('forestCountTip').textContent = data.trees.length > 60
+      ? '按完成时间倒序 · 共 ' + data.trees.length + ' 棵，展示最近 60 棵'
+      : '按完成时间倒序 · 共 ' + data.trees.length + ' 棵';
   }
-  document.getElementById('btnClearForest').addEventListener('click', function () {
-    if (!window.confirm('确定清空专注森林记录吗？')) return;
-    data.trees = [];
-    save();
-    renderForest();
+
+  function renderWeek() {
+    var now = new Date(), dayIdx = now.getDay() || 7;
+    var monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - dayIdx + 1);
+    var mins = [0, 0, 0, 0, 0, 0, 0];
+    data.trees.forEach(function (t) {
+      var d = new Date(t.ts), d0 = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      var diff = Math.round((d0 - monday) / 86400000);
+      if (diff >= 0 && diff < 7) mins[diff] += (t.mins || 0);
+    });
+    var max = Math.max.apply(null, mins.concat([1])), labels = ['一', '二', '三', '四', '五', '六', '日'], total = 0;
+    $('weekChart').innerHTML = mins.map(function (m, i) {
+      total += m;
+      var h = Math.max(4, Math.round(m / max * 62)), isToday = i === dayIdx - 1;
+      return '<div class="week-day"><span class="week-val">' + (m > 0 ? m : '') + '</span>' +
+        '<div class="week-bar' + (isToday ? ' today' : '') + '" style="height:' + h + 'px" title="周' + labels[i] + '：' + m + ' 分钟"></div>' +
+        '<span class="week-label' + (isToday ? ' today' : '') + '">' + labels[i] + '</span></div>';
+    }).join('');
+    $('weekTotal').textContent = total;
+  }
+
+  function renderTaskStats() {
+    var map = {};
+    data.trees.forEach(function (t) {
+      var name = (t.task || '专注学习').trim() || '专注学习';
+      if (!map[name]) map[name] = { mins: 0, times: 0 };
+      map[name].mins += (t.mins || 0); map[name].times += 1;
+    });
+    var names = Object.keys(map).sort(function (a, b) { return map[b].mins - map[a].mins; });
+    var box = $('taskStatsList');
+    if (!names.length) { box.innerHTML = '<div class="empty-tip">完成专注后，这里会按事项名称累计学习时长～</div>'; return; }
+    var max = Math.max.apply(null, names.map(function (n) { return map[n].mins; }).concat([1]));
+    box.innerHTML = names.slice(0, 8).map(function (n) {
+      var it = map[n], pct = Math.max(4, Math.round(it.mins / max * 100));
+      return '<div class="task-stat-row"><span class="task-stat-name" title="' + esc(n) + '">' + esc(n) + '</span>' +
+        '<span class="task-stat-track"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="task-stat-val">' + it.mins + '分 · ' + it.times + '次</span></div>';
+    }).join('');
+  }
+
+  function renderAll() {
+    renderHomeMeta(); renderRecentTrees(); renderForest(); renderWeek(); renderTaskStats();
+  }
+
+  $('btnClearForest').addEventListener('click', function () {
+    if (!data.trees.length) { window.alert('小森林里还没有小树，先去种一棵吧～'); return; }
+    if (!window.confirm('确定清空小森林里的全部记录吗？清空后无法恢复。')) return;
+    data.trees = []; save(); renderAll();
   });
 
+  /* ================= 伴学工具（百宝箱 & 沉浸屏共用同一份面板） ================= */
+  var toolKit = $('toolKit'), toolsHost = $('toolsHost'), toolsStage = $('toolsStage'), ovToolHolder = $('ovToolHolder');
+  var TOOL_META = {
+    calc: { ico: '🧮', name: '计算器', desc: '四则运算与百分比，点按即可计算，适合专注间隙验算题目。' },
+    en: { ico: '🔤', name: '查英语单词', desc: '内置常用学习单词；联网时还会去在线词典查更多释义与例句。' },
+    idiom: { ico: '📖', name: '查成语', desc: '输入成语或关键词（也可按释义、拼音搜），内置 28 个常用成语。' }
+  };
+  var pageToolKey = null, ovToolKey = null;
+
+  function showToolPanel(key) {
+    Array.prototype.forEach.call(toolKit.querySelectorAll('.tool-panel'), function (p) {
+      p.classList.toggle('on', p.getAttribute('data-panel') === key);
+    });
+  }
+  function syncToolUI() {
+    /* 工具面板此刻该待在哪儿、显示哪一个 */
+    var inOv = !!ovToolKey;
+    var key = inOv ? ovToolKey : pageToolKey;
+    toolKit.hidden = !key;
+    if (inOv) {
+      if (toolKit.parentNode !== ovToolHolder) ovToolHolder.appendChild(toolKit);
+      ovToolHolder.classList.add('show');
+    } else {
+      if (toolKit.parentNode !== toolsHost) toolsHost.appendChild(toolKit);
+      ovToolHolder.classList.remove('show');
+    }
+    showToolPanel(key || '');
+    toolsStage.classList.toggle('show', !!pageToolKey);
+    if (pageToolKey) {
+      var m = TOOL_META[pageToolKey];
+      $('toolStageIco').textContent = m.ico;
+      $('toolStageTitle').textContent = m.name;
+      $('toolStageDesc').textContent = m.desc;
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.tool-door'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tool-open') === pageToolKey);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.tool-btn'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-tool') === key);
+    });
+  }
+  function openToolInPage(key) {
+    if (!TOOL_META[key]) return;
+    pageToolKey = key;
+    syncToolUI();
+    setTimeout(function () {
+      try { toolsStage.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+    }, 30);
+  }
+  function toggleOvTool(key) {
+    if (!TOOL_META[key]) return;
+    ovToolKey = (ovToolKey === key) ? null : key;
+    syncToolUI();
+    if (ovToolKey) {
+      setTimeout(function () {
+        try { ovToolHolder.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+      }, 30);
+    }
+  }
+  $('toolsPickBack').addEventListener('click', function () {
+    pageToolKey = null;
+    syncToolUI();
+    try { $('toolsPicker').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+  });
+
+  /* ---------- 计算器 ---------- */
+  var calcExpr = '0', calcDone = false;
+  function calcSafe(expr) {
+    var s = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+    if (!/^[0-9+\-*/.() %]+$/.test(s)) throw new Error('bad');
+    s = s.replace(/(\d+(?:\.\d+)?)%/g, '($1/100)');
+    if (!/^[0-9+\-*/.() ]+$/.test(s)) throw new Error('bad');
+    return Function('"use strict";return (' + s + ')')();
+  }
+  function calcInput(c) {
+    if (c === 'C') { calcExpr = '0'; calcDone = false; }
+    else if (c === '⌫') { calcExpr = calcExpr.length > 1 ? calcExpr.slice(0, -1) : '0'; calcDone = false; }
+    else if (c === '=') {
+      try {
+        var v = calcSafe(calcExpr);
+        calcExpr = isFinite(v) ? String(Math.round(v * 1e6) / 1e6) : '错误';
+      } catch (e) { calcExpr = '错误'; }
+      calcDone = true;
+    } else {
+      if (calcExpr.length > 28 && calcDone === false && c !== 'C') return;
+      if (calcDone || calcExpr === '0' || calcExpr === '错误') { calcExpr = (c === '.' ? '0.' : c); calcDone = false; }
+      else calcExpr += c;
+    }
+    $('calcDisp').textContent = calcExpr;
+  }
+  $('calcGrid').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (b) calcInput(b.getAttribute('data-c'));
+  });
+
+  /* ---------- 查英语单词（本地常用词 + 在线兜底） ---------- */
+  var EN_LOCAL = {
+    study: { ph: '/ˈstʌdi/', def: '学习；研究', ex: 'I study English every day.' },
+    focus: { ph: '/ˈfoʊkəs/', def: '专注；焦点', ex: 'Focus on one thing at a time.' },
+    learn: { ph: '/lɜːrn/', def: '学习；学会', ex: 'We learn something new every day.' },
+    hello: { ph: '/həˈloʊ/', def: '你好；问候语', ex: 'Hello, how are you?' },
+    happy: { ph: '/ˈhæpi/', def: '快乐的；幸福的', ex: 'She feels happy today.' },
+    calm: { ph: '/kɑːm/', def: '平静的；镇定的', ex: 'Take a deep breath and stay calm.' },
+    tree: { ph: '/triː/', def: '树；树木', ex: 'A little tree grows in the forest.' },
+    forest: { ph: '/ˈfɔːrɪst/', def: '森林；树林', ex: 'The forest is quiet and green.' },
+    diary: { ph: '/ˈdaɪəri/', def: '日记；日志', ex: 'She writes in her diary every night.' },
+    mood: { ph: '/muːd/', def: '心情；情绪', ex: 'Music can change your mood.' },
+    relax: { ph: '/rɪˈlæks/', def: '放松；使轻松', ex: 'Relax and enjoy the moment.' },
+    dream: { ph: '/driːm/', def: '梦想；梦', ex: 'Never give up on your dream.' },
+    time: { ph: '/taɪm/', def: '时间；时刻', ex: 'Time flies when you are focused.' },
+    book: { ph: '/bʊk/', def: '书；书籍', ex: 'This book is very interesting.' },
+    word: { ph: '/wɜːrd/', def: '单词；词', ex: 'Look up the new word.' },
+    peace: { ph: '/piːs/', def: '平静；和平', ex: 'I enjoy the peace of the morning.' },
+    grow: { ph: '/ɡroʊ/', def: '生长；成长', ex: 'Plants grow with sunlight.' },
+    note: { ph: '/noʊt/', def: '笔记；记录', ex: 'Take notes while you study.' },
+    memory: { ph: '/ˈmeməri/', def: '记忆；回忆', ex: 'This song brings back memories.' },
+    beginner: { ph: '/bɪˈɡɪnər/', def: '初学者；新手', ex: 'Everyone was a beginner once.' }
+  };
+  function renderEn(w, info) {
+    return '<span class="w">' + esc(w) + '</span><span class="ph">' + esc(info.ph || '') + '</span>' +
+      '<div class="def">' + esc(info.def || '暂无释义') + '</div>' +
+      (info.ex ? '<div class="ex">' + esc(info.ex) + '</div>' : '');
+  }
+  function lookupEn() {
+    var w = ($('enInput').value || '').trim().toLowerCase();
+    if (!w) return;
+    var box = $('enResult');
+    if (EN_LOCAL[w]) { box.innerHTML = renderEn(w, EN_LOCAL[w]); return; }
+    box.innerHTML = '<span class="loading">查询中…</span>';
+    if (!window.fetch) { box.innerHTML = '<span class="empty">离线状态，内置词库暂无此词。可试试：study / focus / calm / dream / memory</span>'; return; }
+    window.fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(w))
+      .then(function (r) { if (!r.ok) throw new Error('not found'); return r.json(); })
+      .then(function (j) {
+        var e = j && j[0], ph = (e && e.phonetic) || '', def = '', ex = '';
+        if (e && e.meanings) for (var i = 0; i < e.meanings.length; i++) {
+          var ds = e.meanings[i].definitions || [];
+          if (ds.length) { def = ds[0].definition; ex = ds[0].example || ''; break; }
+        }
+        box.innerHTML = renderEn(w, { ph: ph, def: def || '暂无释义', ex: ex });
+      })
+      .catch(function () { box.innerHTML = '<span class="empty">离线或查无此词。内置词可试：study / focus / calm / dream / memory</span>'; });
+  }
+  $('enGo').addEventListener('click', lookupEn);
+  $('enInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookupEn(); });
+  $('enChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $('enInput').value = b.getAttribute('data-word'); lookupEn();
+  });
+
+  /* ---------- 查成语（本地词库） ---------- */
+  var IDIOMS = [
+    { w: '一心一意', p: 'yī xīn yī yì', d: '心思、意念专一，形容做事专心致志。' },
+    { w: '专心致志', p: 'zhuān xīn zhì zhì', d: '把心思全放在一件事上，形容非常认真地去做某件事。' },
+    { w: '全神贯注', p: 'quán shén guàn zhù', d: '全部精神集中在一点上，形容注意力高度集中。' },
+    { w: '聚精会神', p: 'jù jīng huì shén', d: '形容专心致志，注意力高度集中。' },
+    { w: '持之以恒', p: 'chí zhī yǐ héng', d: '长久坚持下去，不半途而废。' },
+    { w: '坚持不懈', p: 'jiān chí bù xiè', d: '坚持到底，一点不松懈。' },
+    { w: '循序渐进', p: 'xún xù jiàn jìn', d: '按照顺序或步骤逐渐深入或提高。' },
+    { w: '温故知新', p: 'wēn gù zhī xīn', d: '温习旧的知识，得到新的理解和体会。' },
+    { w: '学而不厌', p: 'xué ér bù yàn', d: '学习总感到不满足，形容勤奋好学。' },
+    { w: '不耻下问', p: 'bù chǐ xià wèn', d: '不以向地位、学问比自己低的人请教为耻。' },
+    { w: '废寝忘食', p: 'fèi qǐn wàng shí', d: '顾不得睡觉和吃饭，形容非常专心努力。' },
+    { w: '手不释卷', p: 'shǒu bù shì juàn', d: '手里的书舍不得放下，形容勤奋好学。' },
+    { w: '一丝不苟', p: 'yī sī bù gǒu', d: '做事认真细致，一点不马虎。' },
+    { w: '精益求精', p: 'jīng yì qiú jīng', d: '已经很好了，还求更好。' },
+    { w: '心平气和', p: 'xīn píng qì hé', d: '心情平静，态度温和，不急躁。' },
+    { w: '宁静致远', p: 'níng jìng zhì yuǎn', d: '只有心境平稳沉着，才能实现远大的目标。' },
+    { w: '厚积薄发', p: 'hòu jī bó fā', d: '多多积累，慢慢地放出，形容准备充分后有所作为。' },
+    { w: '水到渠成', p: 'shuǐ dào qú chéng', d: '条件成熟，事情自然成功。' },
+    { w: '熟能生巧', p: 'shú néng shēng qiǎo', d: '熟练了就能找到窍门。' },
+    { w: '事半功倍', p: 'shì bàn gōng bèi', d: '花费少而成效大。' },
+    { w: '一举两得', p: 'yī jǔ liǎng dé', d: '做一件事得到两方面的好处。' },
+    { w: '融会贯通', p: 'róng huì guàn tōng', d: '把知识或道理融合起来，全面透彻地理解。' },
+    { w: '举一反三', p: 'jǔ yī fǎn sān', d: '从一件事类推知道其他类似的事。' },
+    { w: '业精于勤', p: 'yè jīng yú qín', d: '学业的精进在于勤奋。' },
+    { w: '脚踏实地', p: 'jiǎo tà shí dì', d: '做事踏实认真，不浮躁。' },
+    { w: '勤能补拙', p: 'qín néng bǔ zhuō', d: '勤奋能弥补笨拙和不足。' },
+    { w: '再接再厉', p: 'zài jiē zài lì', d: '一次又一次地继续努力。' },
+    { w: '锲而不舍', p: 'qiè ér bù shě', d: '不断地镂刻，比喻有恒心、有毅力。' }
+  ];
+  function lookupIdiom() {
+    var q = ($('idiomInput').value || '').trim(), box = $('idiomResult');
+    if (!q) return;
+    var hits = IDIOMS.filter(function (x) { return x.w.indexOf(q) >= 0 || x.d.indexOf(q) >= 0 || x.p.indexOf(q) >= 0; });
+    if (!hits.length) { box.innerHTML = '<span class="empty">没找到相关成语，换个词试试（如：专心、坚持、学习）。</span>'; return; }
+    box.innerHTML = hits.slice(0, 8).map(function (x) {
+      return '<div class="idiom-item"><b>' + esc(x.w) + '</b><span class="p">' + esc(x.p) + '</span><div class="d">' + esc(x.d) + '</div></div>';
+    }).join('');
+  }
+  $('idiomGo').addEventListener('click', lookupIdiom);
+  $('idiomInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') lookupIdiom(); });
+  $('idiomChips').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    $('idiomInput').value = b.getAttribute('data-q'); lookupIdiom();
+  });
+
+  /* ================= 全局点击委托 ================= */
+  document.addEventListener('click', function (e) {
+    var noise = e.target.closest('.noise-btn');
+    if (noise) { setNoise(noise.getAttribute('data-noise')); return; }
+    var toolBtn = e.target.closest('.tool-btn');
+    if (toolBtn) { toggleOvTool(toolBtn.getAttribute('data-tool')); return; }
+    var door = e.target.closest('.tool-door');
+    if (door) { openToolInPage(door.getAttribute('data-tool-open')); return; }
+    var goEl = e.target.closest('[data-go]');
+    if (goEl) { go(goEl.getAttribute('data-go')); return; }
+  });
+
+  /* ================= 视图路由（location.hash：大厅 / 专注室 / 声景小屋 / 小森林 / 百宝箱） ================= */
+  var VIEWS = ['home', 'room', 'sound', 'forest', 'tools'];
+  var VIEW_TITLE = { home: '大厅', room: '专注室', sound: '声景小屋', forest: '小森林', tools: '百宝箱' };
+  function viewFromHash() {
+    var h = (location.hash || '').replace(/^#\/?/, '');
+    return VIEWS.indexOf(h) >= 0 ? h : 'home';
+  }
+  function applyView(v, first) {
+    if (VIEWS.indexOf(v) < 0) v = 'home';
+    document.body.setAttribute('data-view', v);
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (sec) {
+      sec.classList.toggle('active', sec.getAttribute('data-view') === v);
+    });
+    var cr = $('crumbs');
+    if (v === 'home') { cr.innerHTML = ''; cr.classList.remove('show'); }
+    else {
+      cr.innerHTML = '<button type="button" class="crumb-link" data-go="home">🏡 大厅</button><span class="crumb-sep">›</span><span class="crumb-cur">' + VIEW_TITLE[v] + '</span>';
+      cr.classList.add('show');
+    }
+    if (v === 'forest') { renderForest(); renderWeek(); renderTaskStats(); }
+    if (v === 'home') renderHomeMeta();
+    if (v === 'room') { renderRecentTrees(); }
+    if (!first) {
+      try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+    }
+  }
+  function go(view) {
+    if (VIEWS.indexOf(view) < 0) view = 'home';
+    var target = '#' + view;
+    if (location.hash === target || (view === 'home' && !location.hash)) { applyView(view); return; }
+    location.hash = view;
+  }
+  window.addEventListener('hashchange', function () { applyView(viewFromHash()); });
+
+  /* ================= 环境特效 1：页面漂浮的嫩叶与光尘 ================= */
+  var fxCanvas = $('fxCanvas');
+  var meadow = (function () {
+    var ctx = fxCanvas.getContext('2d');
+    var w = 0, h = 0, dpr = 1, ps = [], raf = 0, lastTs = 0, on = false, reduced = false;
+    try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth; h = window.innerHeight;
+      fxCanvas.width = Math.round(w * dpr); fxCanvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    function seed() {
+      ps = [];
+      var n = Math.max(10, Math.min(20, Math.round(w / 70)));
+      for (var i = 0; i < n; i++) ps.push(newMote());
+      for (var j = 0; j < 5; j++) ps.push(newLeaf());
+    }
+    function newMote() {
+      return { kind: 'mote', x: Math.random() * w, y: Math.random() * h, r: 1.4 + Math.random() * 2.4,
+        vy: -(0.06 + Math.random() * 0.12), ph: Math.random() * 6.28, sp: 0.5 + Math.random() * 0.8, a: 0.25 + Math.random() * 0.35,
+        hue: Math.random() < 0.5 ? '255,226,150' : '170,225,180' };
+    }
+    function newLeaf() {
+      return { kind: 'leaf', x: Math.random() * w, y: -20 - Math.random() * h * 0.5, s: 5 + Math.random() * 5,
+        vy: 0.16 + Math.random() * 0.2, vx: -0.1 + Math.random() * 0.2, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.012,
+        ph: Math.random() * 6.28, a: 0.32 + Math.random() * 0.3 };
+    }
+    function drawLeaf(p) {
+      ctx.save();
+      ctx.translate(p.x + Math.sin(p.ph) * 14, p.y);
+      ctx.rotate(p.rot + Math.sin(p.ph) * 0.5);
+      ctx.fillStyle = 'rgba(118,180,132,' + p.a + ')';
+      ctx.beginPath();
+      ctx.moveTo(-p.s, 0);
+      ctx.quadraticCurveTo(0, -p.s * 0.85, p.s, 0);
+      ctx.quadraticCurveTo(0, p.s * 0.85, -p.s, 0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(-p.s * 0.8, 0); ctx.lineTo(p.s * 0.8, 0); ctx.stroke();
+      ctx.restore();
+    }
+    function frame(ts) {
+      if (!on) return;
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(48, ts - lastTs) || 16; lastTs = ts;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i];
+        p.ph += dt * 0.001 * (p.sp || 1);
+        if (p.kind === 'mote') {
+          p.y += p.vy * dt * 0.06; p.x += Math.sin(p.ph) * 0.25;
+          if (p.y < -12) { p.y = h + 10; p.x = Math.random() * w; }
+          var tw = 0.55 + 0.45 * Math.sin(p.ph * 2.2);
+          var g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
+          g.addColorStop(0, 'rgba(' + p.hue + ',' + (p.a * tw) + ')');
+          g.addColorStop(1, 'rgba(' + p.hue + ',0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 4.5, 0, 6.2832); ctx.fill();
+        } else {
+          p.y += p.vy * dt * 0.06; p.x += p.vx * dt * 0.06 + Math.sin(p.ph) * 0.3; p.rot += p.vr * dt * 0.06;
+          if (p.y > h + 24) { p.y = -20; p.x = Math.random() * w; }
+          drawLeaf(p);
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (reduced || on) return;
+      resize(); seed(); on = true; lastTs = 0; raf = requestAnimationFrame(frame);
+    }
+    function stop() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; ctx.clearRect(0, 0, w, h); }
+    function bind() {
+      window.addEventListener('resize', function () { resize(); seed(); });
+      document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else start(); });
+    }
+    return { start: start, stop: stop, bind: bind };
+  })();
+
+  /* ================= 环境特效 2：沉浸屏的星空、流萤与流星 ================= */
+  var ovFx = $('ovFx');
+  var nightFx = (function () {
+    var ctx = ovFx.getContext('2d');
+    var w = 0, h = 0, dpr = 1, raf = 0, lastTs = 0, on = false, reduced = false;
+    var stars = [], flies = [], shoot = null, nextShoot = 0, T0 = 0;
+    try { reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = ovScreen.clientWidth || window.innerWidth;
+      h = ovScreen.clientHeight || window.innerHeight;
+      ovFx.width = Math.round(w * dpr); ovFx.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stars = [];
+      var n = Math.round(Math.min(90, Math.max(40, w * h / 16000)));
+      for (var i = 0; i < n; i++) stars.push({ x: Math.random() * w, y: Math.random() * h * 0.82, r: rand(0.5, 1.7), ph: rand(0, 6.28), sp: rand(0.4, 1.4) });
+      flies = [];
+      for (var j = 0; j < 15; j++) flies.push(newFly());
+    }
+    function newFly() {
+      return { x: Math.random() * w, y: h * 0.25 + Math.random() * h * 0.7, vx: rand(-0.018, 0.018), vy: rand(-0.014, 0.008),
+        ph: rand(0, 6.28), sp: rand(0.0012, 0.0026), r: rand(2.2, 4) };
+    }
+    function drawStars(ts) {
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var a = reduced ? 0.7 : (0.35 + 0.5 * (0.5 + 0.5 * Math.sin(s.ph + ts * 0.001 * s.sp)));
+        ctx.fillStyle = 'rgba(236,244,255,' + a.toFixed(3) + ')';
+        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.2832); ctx.fill();
+        if (s.r > 1.25) {
+          ctx.strokeStyle = 'rgba(236,244,255,' + (a * 0.5).toFixed(3) + ')'; ctx.lineWidth = 0.7;
+          ctx.beginPath(); ctx.moveTo(s.x - s.r * 3, s.y); ctx.lineTo(s.x + s.r * 3, s.y);
+          ctx.moveTo(s.x, s.y - s.r * 3); ctx.lineTo(s.x, s.y + s.r * 3); ctx.stroke();
+        }
+      }
+    }
+    function drawFly(f, ts) {
+      var pulse = 0.55 + 0.45 * Math.sin(f.ph + ts * f.sp);
+      var r = f.r * 5;
+      var g = ctx.createRadialGradient(f.x, f.y, 0, f.x, f.y, r);
+      g.addColorStop(0, 'rgba(255,250,205,' + (0.85 * pulse).toFixed(3) + ')');
+      g.addColorStop(0.3, 'rgba(222,245,165,' + (0.5 * pulse).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(200,240,160,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 6.2832); ctx.fill();
+    }
+    function frame(ts) {
+      if (!on) return;
+      if (!T0) T0 = ts;
+      if (!lastTs) lastTs = ts;
+      var dt = Math.min(48, ts - lastTs) || 16; lastTs = ts;
+      ctx.clearRect(0, 0, w, h);
+      drawStars(ts);
+      if (!reduced) {
+        for (var i = 0; i < flies.length; i++) {
+          var f = flies[i];
+          f.x += (f.vx + Math.sin(f.ph + ts * 0.0006) * 0.02) * dt;
+          f.y += (f.vy + Math.cos(f.ph * 1.3 + ts * 0.0005) * 0.015) * dt;
+          if (f.x < -20) f.x = w + 20; if (f.x > w + 20) f.x = -20;
+          if (f.y < h * 0.12) f.y = h * 0.92; if (f.y > h * 0.98) f.y = h * 0.2;
+          drawFly(f, ts);
+        }
+        /* 偶尔划过的流星 */
+        if (!shoot && ts > nextShoot) {
+          shoot = { x: rand(w * 0.15, w * 0.8), y: rand(h * 0.06, h * 0.3), vx: rand(0.34, 0.5), vy: rand(0.14, 0.22), life: 760, age: 0 };
+        }
+        if (shoot) {
+          shoot.age += dt;
+          var px = shoot.x, py = shoot.y;
+          shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt;
+          var k = shoot.age / shoot.life;
+          if (k >= 1) { shoot = null; nextShoot = ts + rand(5200, 10500); }
+          else {
+            var a = Math.sin(k * Math.PI) * 0.85;
+            var tail = 16;
+            var grad = ctx.createLinearGradient(shoot.x, shoot.y, shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail);
+            grad.addColorStop(0, 'rgba(255,252,235,' + a + ')');
+            grad.addColorStop(1, 'rgba(255,252,235,0)');
+            ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(shoot.x - shoot.vx * tail, shoot.y - shoot.vy * tail); ctx.stroke();
+          }
+        }
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function start() {
+      if (on) return;
+      resize();
+      on = true; lastTs = 0; T0 = 0;
+      nextShoot = 2600 + Math.random() * 3000;
+      if (reduced) { drawStars(0); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function stop() { on = false; if (raf) cancelAnimationFrame(raf); raf = 0; try { ctx.clearRect(0, 0, w, h); } catch (e) { } }
+    return { start: start, stop: stop, resize: function () { if (on) { resize(); if (reduced) drawStars(0); } } };
+  })();
+  function startOvFx() { nightFx.start(); }
+  function stopOvFx() { nightFx.stop(); }
+  function resizeOvFx() { nightFx.resize(); }
+
+  /* ================= 键盘 ================= */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (doneModal.classList.contains('show')) { closeDone(); return; }
+    if (ovScreen.classList.contains('show')) {
+      /* 专注中按 Esc：先暂停/继续，避免误触结束 */
+      if (running) pauseFocus(); else if (paused) resumeFocus();
+    }
+  });
+
+  /* ================= 启动 ================= */
+  volRange.value = data.vol; ovVolRange.value = data.vol;
+  volVal.textContent = data.vol + '%'; ovVolVal.textContent = data.vol + '%';
+  curNoise = data.noise;
+  syncNoiseUI(curNoise, false);
+  renderSteps();
+  renderAll();
+  syncToolUI();
+  syncButtons();
+  lastStage = -2;
   updateVisual();
-  renderForest();
+  applyView(viewFromHash(), true);
+  meadow.bind();
+  meadow.start();
 })();
 </script>
+<script src="鼠标特效.js"></script>
 </body>
 </html>
