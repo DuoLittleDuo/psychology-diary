@@ -129,6 +129,16 @@ button{font-family:inherit;cursor:pointer}
 .feed-tabs button:hover{color:#4f7bb0;background:#f5faff}
 .feed-tabs button.on{color:#42699a;font-weight:700;border-bottom-color:#6f9fd8}
 .feed-hint{margin-left:auto;font-size:11.5px;color:#9aabbb;padding:0 4px 8px;text-align:right}
+.feed-filter{display:flex;gap:8px;padding:10px 14px 4px}
+.feed-search{flex:1;min-width:0;border:1.5px solid #e3ecf6;background:#f9fcff;border-radius:10px;padding:8px 12px;font-size:13px;color:#42566e;outline:none;transition:border-color .15s}
+.feed-search:focus{border-color:#8fb6e0;background:#fff}
+.feed-search::placeholder{color:#a6b7c9}
+.feed-sort{border:1.5px solid #e3ecf6;background:#f9fcff;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#5b6f84;outline:none;cursor:pointer}
+.feed-moods{display:flex;gap:6px;flex-wrap:wrap;padding:6px 14px 2px}
+.feed-mood-chip{border:1.5px solid #e3ecf6;background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;color:#6b7f94;cursor:pointer;transition:.15s;display:inline-flex;align-items:center;gap:5px}
+.feed-mood-chip:hover{border-color:#bcd4ee}
+.feed-mood-chip.on{border-color:#6f9fd8;background:#eef6ff;color:#3f6a9c;font-weight:700}
+.feed-mood-chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
 .feed-list{padding:14px;display:flex;flex-direction:column;gap:14px}
 .diary{border:1px solid #e4eef8;border-radius:16px;padding:14px 15px 12px;background:#fff;transition:.18s}
 .diary:hover{box-shadow:0 8px 22px rgba(111,159,216,.12);border-color:#cfe1f4}
@@ -315,10 +325,20 @@ button{font-family:inherit;cursor:pointer}
 @media (max-width:680px){.gacha-layout{grid-template-columns:1fr}}
 .gacha-machine{background:linear-gradient(180deg,#f5faff 0%,#e9f3ff 100%);border:2px solid #d5e5f6;border-radius:24px;padding:16px;text-align:center;position:relative}
 .gacha-dome{height:220px;border-radius:110px 110px 28px 28px;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.95),rgba(232,244,255,.72) 65%,rgba(209,229,249,.85));border:2px solid #c9dff4;position:relative;overflow:hidden;display:flex;flex-wrap:wrap;align-content:flex-end;justify-content:center;gap:8px;padding:16px}
-.gacha-dome.spinning .gacha-sphere{animation:gachaShake .45s ease-in-out infinite}
-@keyframes gachaShake{0%,100%{transform:translateY(0) rotate(0)}33%{transform:translateY(-10px) rotate(-12deg)}66%{transform:translateY(-4px) rotate(12deg)}}
-.gacha-sphere{width:34px;height:34px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;box-shadow:inset -4px -5px 8px rgba(0,0,0,.22),inset 3px 3px 6px rgba(255,255,255,.75),0 4px 10px rgba(60,90,120,.16);transition:transform .18s}
-.gacha-sphere:hover{transform:scale(1.18)}
+.gacha-dome.spinning{animation:gachaRattle .5s ease-in-out infinite}
+.gacha-dome.spinning .gacha-sphere{animation:gachaShake .42s ease-in-out infinite}
+.gacha-dome.spinning .gacha-sphere:nth-child(2n){animation-delay:.08s}
+.gacha-dome.spinning .gacha-sphere:nth-child(3n){animation-delay:.16s}
+@keyframes gachaRattle{0%,100%{transform:translateX(0) rotate(0)}25%{transform:translateX(-3px) rotate(-.8deg)}75%{transform:translateX(3px) rotate(.8deg)}}
+@keyframes gachaShake{0%,100%{transform:translateY(0) rotate(0)}25%{transform:translateY(-14px) rotate(-16deg)}50%{transform:translateY(-3px) rotate(6deg)}75%{transform:translateY(-9px) rotate(14deg)}}
+.gacha-sphere{width:36px;height:36px;border-radius:50%;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;background-image:radial-gradient(circle at 30% 26%,rgba(255,255,255,.85),rgba(255,255,255,.05) 42%,rgba(0,0,0,.12) 100%);box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 5px 12px rgba(60,90,120,.2);transition:transform .18s,box-shadow .18s}
+.gacha-sphere:hover{transform:scale(1.2) translateY(-2px);box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 10px 18px rgba(60,90,120,.3)}
+.gacha-sphere.pop{animation:gachaPop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes gachaPop{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.3);opacity:1}100%{transform:scale(1)}}
+.gacha-drop-ball{position:absolute;left:50%;top:-40px;width:40px;height:40px;margin-left:-20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;z-index:5;box-shadow:inset -5px -6px 10px rgba(0,0,0,.26),inset 4px 4px 8px rgba(255,255,255,.8),0 8px 16px rgba(60,90,120,.3);animation:gachaDrop .62s cubic-bezier(.35,.02,.68,.99) forwards}
+@keyframes gachaDrop{0%{top:-40px;transform:scale(.6) rotate(-30deg)}70%{top:150px;transform:scale(1.1) rotate(12deg)}85%{top:130px;transform:scale(1) rotate(-4deg)}100%{top:150px;transform:scale(1) rotate(0)}}
+.gacha-base .btn.primary.spin-pulse{animation:spinPulse .7s ease}
+@keyframes spinPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(79,131,189,.18)}}
 .gacha-base{margin-top:12px;background:#fff;border:1.5px solid #d8e7f6;border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .gacha-stats-box{display:flex;flex-direction:column;gap:10px}
 .gacha-bar-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#475d73}
@@ -326,6 +346,8 @@ button{font-family:inherit;cursor:pointer}
 .gacha-bar-track{flex:1;height:10px;border-radius:999px;background:#eef4fa;overflow:hidden}
 .gacha-bar-track i{display:block;height:100%;border-radius:999px}
 .monthly-report{margin-top:12px;background:linear-gradient(145deg,#fffaf0,#f3f9ff);border:1.5px solid #e4edf8;border-radius:16px;padding:14px;font-size:13.5px;line-height:1.7;color:#425870}
+.report-ops{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.report-ops .btn{flex:1;min-width:120px;padding:9px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -428,6 +450,15 @@ button{font-family:inherit;cursor:pointer}
           <button type="button" data-tab="public">公开广场</button>
           <span class="feed-hint" id="feedHint"></span>
         </div>
+        <div class="feed-filter" id="feedFilter">
+          <input type="text" id="feedSearch" class="feed-search" placeholder="🔍 搜索标题 / 内容 / 作者…" autocomplete="off">
+          <select id="feedSort" class="feed-sort" aria-label="排序方式">
+            <option value="new">🕒 最新发布</option>
+            <option value="hot">🔥 最多点赞</option>
+            <option value="discussed">💬 最多评论</option>
+          </select>
+        </div>
+        <div class="feed-moods" id="feedMoods"></div>
         <div id="feedList" class="feed-list"></div>
       </div>
     </section>
@@ -483,6 +514,7 @@ button{font-family:inherit;cursor:pointer}
     <div id="comicStage" class="comic-stage theme-gold">
       <div class="comic-top">
         <span id="comicBallTag" class="ball-chip"></span>
+        <span id="comicSrc" class="ai-badge" title="分镜来源">本地模拟</span>
         <div class="comic-dots" id="comicDots"></div>
         <span id="comicStepText">1 / 4</span>
       </div>
@@ -497,6 +529,7 @@ button{font-family:inherit;cursor:pointer}
         <button class="btn ghost" id="comicPrev" type="button">‹ 上一幕</button>
         <button class="btn primary" id="comicPlay" type="button">⏸ 暂停播放</button>
         <button class="btn ghost" id="comicNext" type="button">下一幕 ›</button>
+        <button class="btn ghost" id="comicRegen" type="button" title="让大模型重新生成本篇分镜">🔄 AI 重生成</button>
       </div>
       <button class="btn ghost" id="comicOpenGacha" type="button">🫧 查看我的情绪扭蛋机</button>
     </div>
@@ -528,6 +561,10 @@ button{font-family:inherit;cursor:pointer}
         <div id="gachaColorBars"></div>
         <button class="btn ghost" id="gachaSummaryBtn" type="button">📊 生成本月月底总结</button>
         <div id="gachaReport" class="monthly-report hidden"></div>
+        <div id="gachaReportOps" class="report-ops hidden">
+          <button class="btn primary" id="gachaSaveImg" type="button">🖼 保存长图</button>
+          <button class="btn ghost" id="gachaShareImg" type="button">📤 分享</button>
+        </div>
       </div>
     </div>
   </div>
@@ -950,7 +987,7 @@ button{font-family:inherit;cursor:pointer}
   var composeImgs = [], imgBusy = 0;
   var MAX_IMGS = 4, IMG_MAX_SIDE = 1080, IMG_QUALITY = 0.78;
   var calY = null, calM = null;
-  var ui = { tab: 'mine', editId: null, replyTo: null, openComments: {}, aiOpen: {}, aiCache: {}, emotionBusy: {} };
+  var ui = { tab: 'mine', editId: null, replyTo: null, openComments: {}, aiOpen: {}, aiCache: {}, emotionBusy: {}, feedQuery: '', feedSort: 'new', feedMood: '' };
   var loginMode = 'login', regAvatar = AVATARS[0];
 
   /* ================= 登录 / 注册 ================= */
@@ -1278,12 +1315,21 @@ button{font-family:inherit;cursor:pointer}
     if (tab === 'friends') return '好友的「仅好友可见」与「公开」日记';
     return '所有人公开的日记 · 不包含你自己的';
   }
+  function renderFeedMoods() {
+    var box = $('#feedMoods'); if (!box) return;
+    var all = '<button type="button" class="feed-mood-chip' + (ui.feedMood ? '' : ' on') + '" data-mood="">🌈 全部心情</button>';
+    var chips = BALL_TYPES.map(function (b) {
+      return '<button type="button" class="feed-mood-chip' + (ui.feedMood === b.key ? ' on' : '') + '" data-mood="' + b.key + '"><i style="background:' + b.color + '"></i>' + b.label + '</button>';
+    }).join('');
+    box.innerHTML = all + chips;
+  }
   function renderFeed() {
     var u = me(); if (!u) return;
     Array.prototype.forEach.call(document.querySelectorAll('#feedTabs button[data-tab]'), function (b) {
       b.classList.toggle('on', b.getAttribute('data-tab') === ui.tab);
     });
     $('#feedHint').textContent = feedHint(ui.tab);
+    renderFeedMoods();
     var list;
     if (ui.tab === 'mine') {
       list = DB.diaries.filter(function (d) { return d.authorId === u.id; });
@@ -1296,11 +1342,37 @@ button{font-family:inherit;cursor:pointer}
         return d.authorId !== u.id && d.visibility === 'public' && canView(u, d);
       });
     }
-    list.sort(function (a, b) { return b.ts - a.ts; });
+    // 心情筛选（按 AI/手动判断对应的情绪球颜色）
+    if (ui.feedMood) {
+      list = list.filter(function (d) { return ballMeta(d).key === ui.feedMood; });
+    }
+    // 关键词搜索：标题 / 正文 / 作者昵称
+    var q = (ui.feedQuery || '').trim().toLowerCase();
+    if (q) {
+      list = list.filter(function (d) {
+        var au = userById(d.authorId) || {};
+        return ((d.title || '') + ' ' + (d.body || '') + ' ' + (au.name || '')).toLowerCase().indexOf(q) >= 0;
+      });
+    }
+    // 排序
+    var sortFn = {
+      new: function (a, b) { return b.ts - a.ts; },
+      hot: function (a, b) { return (b.likes || []).length - (a.likes || []).length || b.ts - a.ts; },
+      discussed: function (a, b) { return (b.comments || []).length - (a.comments || []).length || b.ts - a.ts; }
+    };
+    list.sort(sortFn[ui.feedSort] || sortFn.new);
     if (!list.length) {
-      if (ui.tab === 'mine') $('#feedList').innerHTML = '<div class="empty"><b>还没有日记</b>在左边写下第一篇吧，小球会认真读的 🌱</div>';
-      else if (ui.tab === 'friends') $('#feedList').innerHTML = '<div class="empty"><b>好友动态是空的</b>还没有好友，或者好友只把日记设为了「仅自己可见」<br><button class="btn ghost sm" type="button" data-act="open-friends">去添加好友</button></div>';
-      else $('#feedList').innerHTML = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开发布日记，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
+      var emptyMsg;
+      if (ui.feedQuery || ui.feedMood || ui.feedSort !== 'new') {
+        emptyMsg = '<div class="empty"><b>没有符合条件的日记</b>试试换个关键词或清除筛选条件 🍃</div>';
+      } else if (ui.tab === 'mine') {
+        emptyMsg = '<div class="empty"><b>还没有日记</b>在左边写下第一篇吧，小球会认真读的 🌱</div>';
+      } else if (ui.tab === 'friends') {
+        emptyMsg = '<div class="empty"><b>好友动态是空的</b>还没有好友，或者好友只把日记设为了「仅自己可见」<br><button class="btn ghost sm" type="button" data-act="open-friends">去添加好友</button></div>';
+      } else {
+        emptyMsg = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开发布日记，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
+      }
+      $('#feedList').innerHTML = emptyMsg;
       return;
     }
     $('#feedList').innerHTML = list.map(function (d) { return diaryCard(d, u); }).join('');
@@ -1822,6 +1894,17 @@ button{font-family:inherit;cursor:pointer}
     if (!b) return;
     switchTab(b.getAttribute('data-tab'));
   });
+  // 广场筛选：关键词搜索 / 排序 / 心情
+  $('#feedSearch').addEventListener('input', function () {
+    ui.feedQuery = this.value; renderFeed();
+  });
+  $('#feedSort').addEventListener('change', function () {
+    ui.feedSort = this.value; renderFeed();
+  });
+  $('#feedMoods').addEventListener('click', function (e) {
+    var b = e.target.closest('.feed-mood-chip'); if (!b) return;
+    ui.feedMood = b.getAttribute('data-mood') || ''; renderFeed();
+  });
 
   // 消息收件箱：点「查看」跳到对应日记
   $('#inboxModal').addEventListener('click', function (e) {
@@ -1962,6 +2045,66 @@ button{font-family:inherit;cursor:pointer}
       { actor: '🌍', bubble: lines[1], cap: '第四幕 · 封存记忆：已生成「' + b.label + '」并收入扭蛋机' }
     ];
   }
+  /* 让大模型按日记内容生成 4 幕分镜剧本；无配置或失败时回退到本地模板 */
+  function buildComicScenesAI(d) {
+    var cfg = getAIConfig();
+    if (!cfg) return Promise.resolve({ scenes: buildComicScenes(d), mock: true });
+    var b = ballMeta(d);
+    var a = userById(d.authorId) || { name: '我' };
+    var raw = (d.body || '').replace(/\s+/g, ' ').trim().slice(0, 1600);
+    var prompt = '日记作者：' + a.name + '\n标题：' + (d.title || '无题') +
+      '\n正文：' + (raw || '（无正文）') +
+      '\n情绪球：' + b.label + '（' + b.emoji + '）';
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 25000) : null;
+    return fetch(cfg.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + cfg.key },
+      body: JSON.stringify({
+        model: cfg.model,
+        temperature: 0.9,
+        messages: [
+          { role: 'system', content: '你是“小球心事簿”的漫剧编剧。把这篇日记改编成 4 幕治愈系漫剧短片分镜。只输出 JSON 数组，不要任何多余文字或代码块标记，数组恰好 4 个对象，每个对象含三个字符串字段：actor（一个 emoji 角色，如 🌱🫧🌍✨）、bubble（该幕台词，20-45 字，温柔具体、贴合日记内容、不说教）、cap（该幕画面说明，以“第X幕 · ”开头，30-55 字，含场景插画、角色动作或字幕节奏的描述）。四幕依次为：故事开场、画面定格、情绪共鸣、封存记忆。全程中文，温暖不评判，不做医学诊断。' },
+          { role: 'user', content: prompt }
+        ]
+      }),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      var msg = data && data.choices && data.choices[0] && data.choices[0].message;
+      var text = msg && (typeof msg.content === 'string' ? msg.content : '');
+      var scenes = parseComicJSON(text);
+      if (!scenes) throw new Error('分镜格式无法解析');
+      return { scenes: scenes, mock: false };
+    }).catch(function (err) {
+      var why = (err && err.name === 'AbortError') ? '请求超时' : (err && err.message) || '网络或跨域错误';
+      return { scenes: buildComicScenes(d), mock: true, note: why };
+    }).then(function (r) {
+      if (timer) clearTimeout(timer);
+      return r;
+    });
+  }
+  /* 从大模型文本里稳健解析出 4 幕分镜（兼容 ```json``` 包裹与前后杂物） */
+  function parseComicJSON(text) {
+    var s = String(text || '').trim();
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+    var a = s.indexOf('['), b = s.lastIndexOf(']');
+    if (a < 0 || b <= a) return null;
+    var arr;
+    try { arr = JSON.parse(s.slice(a, b + 1)); } catch (e) { return null; }
+    if (!Array.isArray(arr) || arr.length < 4) return null;
+    var scenes = arr.slice(0, 4).map(function (o) {
+      o = o || {};
+      return {
+        actor: typeof o.actor === 'string' && o.actor.trim() ? o.actor.trim().slice(0, 8) : '🌱',
+        bubble: typeof o.bubble === 'string' && o.bubble.trim() ? o.bubble.trim().slice(0, 120) : '……',
+        cap: typeof o.cap === 'string' && o.cap.trim() ? o.cap.trim().slice(0, 160) : '画面继续'
+      };
+    });
+    return scenes;
+  }
   function renderComicStep() {
     var s = comicState.scenes[comicState.idx]; if (!s) return;
     $('#comicActor').textContent = s.actor;
@@ -1994,7 +2137,7 @@ button{font-family:inherit;cursor:pointer}
   function openComicModal(d) {
     var b = ballMeta(d);
     comicState.diary = d;
-    comicState.scenes = buildComicScenes(d);
+    comicState.scenes = buildComicScenes(d);   // 先用本地模板即时出画面
     comicState.idx = 0;
     $('#comicTitle').textContent = '🎬 AI 漫剧短片 · ' + (d.title || '今日心事');
     var stage = $('#comicStage');
@@ -2002,10 +2145,39 @@ button{font-family:inherit;cursor:pointer}
     var tag = $('#comicBallTag');
     tag.style.background = b.color;
     tag.innerHTML = '<i class="ball-dot"></i>' + b.label;
+    var src = $('#comicSrc');
+    src.textContent = '生成中…'; src.className = 'ai-badge'; src.title = '';
     renderComicStep();
     openModal('comicModal');
     setComicPlaying(true);
+    // 再异步请求大模型生成更贴合内容的分镜
+    buildComicScenesAI(d).then(function (r) {
+      if (!comicState.diary || comicState.diary.id !== d.id) return; // 已经切到别的短片
+      comicState.scenes = r.scenes; comicState.idx = 0;
+      renderComicStep();
+      src.textContent = r.mock ? '本地模拟' : '大模型';
+      src.className = r.mock ? 'ai-badge' : 'ai-badge real';
+      src.title = r.mock ? (r.note ? '大模型调用失败：' + r.note + '，已回退本地模拟' : '未配置大模型，使用本地模拟') : '由大模型根据日记内容生成';
+    });
   }
+  $('#comicRegen').addEventListener('click', function () {
+    var d = comicState.diary; if (!d) return;
+    var cfg = getAIConfig();
+    var src = $('#comicSrc');
+    if (!cfg) { toast('还没配置大模型，请点右上角「AI」设置后再试'); return; }
+    setComicPlaying(false);
+    src.textContent = '生成中…'; src.className = 'ai-badge'; src.title = '';
+    toast('小球正在重新构思分镜…');
+    buildComicScenesAI(d).then(function (r) {
+      if (!comicState.diary || comicState.diary.id !== d.id) return;
+      comicState.scenes = r.scenes; comicState.idx = 0;
+      renderComicStep();
+      src.textContent = r.mock ? '本地模拟' : '大模型';
+      src.className = r.mock ? 'ai-badge' : 'ai-badge real';
+      src.title = r.mock ? (r.note ? '大模型调用失败：' + r.note : '回退本地模拟') : '由大模型根据日记内容生成';
+      if (!r.mock) toast('✨ 分镜已由大模型重新生成');
+    });
+  });
   $('#comicPrev').addEventListener('click', function () {
     setComicPlaying(false);
     comicState.idx = (comicState.idx - 1 + comicState.scenes.length) % comicState.scenes.length;
@@ -2038,9 +2210,9 @@ button{font-family:inherit;cursor:pointer}
     if (!list.length) {
       dome.innerHTML = '<div style="margin:auto;font-size:13px;color:#6e859e;padding:16px">这个月还没有记忆球哦，去写一篇日记装进来吧～</div>';
     } else {
-      dome.innerHTML = list.map(function (d) {
+      dome.innerHTML = list.map(function (d, i) {
         var b = ballMeta(d);
-        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '">' + b.emoji + '</button>';
+        return '<button type="button" class="gacha-sphere pop" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + ';animation-delay:' + (i * 45) + 'ms">' + b.emoji + '</button>';
       }).join('');
     }
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
@@ -2056,6 +2228,8 @@ button{font-family:inherit;cursor:pointer}
         '<span style="width:52px;text-align:right"><b>' + c + '</b> 颗</span></div>';
     }).join('');
     $('#gachaReport').classList.add('hidden');
+    var ops = $('#gachaReportOps'); if (ops) ops.classList.add('hidden');
+    reportPoster = null;
   }
   function openGachaModal() {
     renderGacha();
@@ -2087,33 +2261,161 @@ button{font-family:inherit;cursor:pointer}
     var u = me(); if (!u) return;
     var list = monthDiaries(u, gachaY, gachaM);
     if (!list.length) { toast('这个月还没有记忆球，先去写一篇日记吧～'); return; }
-    var dome = $('#gachaDome');
+    var picked = pick(list);
+    var pb = ballMeta(picked);
+    var dome = $('#gachaDome'), spinBtn = $('#gachaSpinBtn');
+    if (spinBtn.disabled) return;
+    spinBtn.disabled = true;
     dome.classList.add('spinning');
+    spinBtn.classList.add('spin-pulse');
+    // 掉落中的球
+    var drop = document.createElement('div');
+    drop.className = 'gacha-drop-ball';
+    drop.style.background = pb.color;
+    drop.textContent = pb.emoji;
+    dome.appendChild(drop);
     setTimeout(function () {
       dome.classList.remove('spinning');
-      var picked = pick(list);
+      spinBtn.classList.remove('spin-pulse');
+      if (drop.parentNode) drop.parentNode.removeChild(drop);
+      spinBtn.disabled = false;
       closeModal('gachaModal');
       openComicModal(picked);
-    }, 680);
+    }, 720);
   });
-  $('#gachaSummaryBtn').addEventListener('click', function () {
-    var u = me(); if (!u) return;
-    var list = monthDiaries(u, gachaY, gachaM);
-    var rep = $('#gachaReport');
-    if (!list.length) {
-      rep.innerHTML = '本月还没有记录，写下第一篇日记，月末就能收到专属总结啦 🌱';
-      rep.classList.remove('hidden');
-      return;
-    }
+  var reportPoster = null; // 缓存当前总结长图 canvas
+  function monthReportData(u, y, m) {
+    var list = monthDiaries(u, y, m);
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
     list.forEach(function (d) { counts[ballMeta(d).key]++; });
     var topBall = BALL_TYPES.slice().sort(function (a, b) { return counts[b.key] - counts[a.key]; })[0];
-    var goldN = counts.gold, releaseN = counts.red + counts.blue + counts.purple;
-    rep.innerHTML = '<b>📅 ' + gachaY + '年' + (gachaM + 1) + '月 · 月底情绪总结</b><br>' +
-      '这个月你一共在扭蛋机里封存了 <b>' + list.length + '</b> 颗回忆球，主色调是 <b style="color:' + topBall.color + '">' + topBall.emoji + ' ' + topBall.label + '</b>。<br>' +
-      '其中有 <b>' + goldN + '</b> 次闪耀开心的金色时刻，也有 <b>' + releaseN + '</b> 次勇敢面对与释放的瞬间。<br>' +
-      '🐾 小球想对你说：无论金色还是红色、蓝色，每一颗球都是你认真生活的证据，下个月也要继续好好爱自己呀！';
+    return {
+      list: list, counts: counts, topBall: topBall,
+      goldN: counts.gold, releaseN: counts.red + counts.blue + counts.purple,
+      y: y, m: m, name: u.name || '我'
+    };
+  }
+  /* 用 canvas 绘制月底总结长图（适合保存 / 分享），不依赖任何外部库 */
+  function drawReportPoster(info) {
+    var W = 750, H = 1180, cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    var g = cv.getContext('2d');
+    // 背景
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#fff7e6'); bg.addColorStop(0.5, '#f3f9ff'); bg.addColorStop(1, '#eef7f2');
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    // 装饰圆点
+    var dots = ['#f5be3d', '#e8635f', '#5b8fdc', '#b07ade', '#4fb3a9'];
+    for (var i = 0; i < 26; i++) {
+      g.globalAlpha = 0.16; g.fillStyle = dots[i % dots.length];
+      g.beginPath(); g.arc((i * 97) % W, (i * 173) % H, 12 + (i % 4) * 9, 0, Math.PI * 2); g.fill();
+    }
+    g.globalAlpha = 1;
+    // 主卡片
+    g.fillStyle = 'rgba(255,255,255,.9)';
+    roundRect(g, 40, 40, W - 80, H - 80, 28); g.fill();
+    g.strokeStyle = '#dce9f6'; g.lineWidth = 2; g.stroke();
+    var cx = W / 2;
+    g.textAlign = 'center';
+    // 标题
+    g.fillStyle = '#354e6b'; g.font = 'bold 40px "Microsoft YaHei", sans-serif';
+    g.fillText('🌍 小球心事簿', cx, 128);
+    g.fillStyle = '#7d90a5'; g.font = '24px "Microsoft YaHei", sans-serif';
+    g.fillText(info.y + ' 年 ' + (info.m + 1) + ' 月 · 月底情绪总结', cx, 178);
+    g.fillStyle = '#9aabbc'; g.font = '20px "Microsoft YaHei", sans-serif';
+    g.fillText('致 ' + info.name + ' · 由小球用心整理', cx, 214);
+    // 分隔线
+    g.strokeStyle = '#e8eef5'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(90, 240); g.lineTo(W - 90, 240); g.stroke();
+    // 大数字
+    g.fillStyle = info.topBall.color; g.font = 'bold 108px "Microsoft YaHei", sans-serif';
+    g.fillText(String(info.list.length), cx, 360);
+    g.fillStyle = '#5b6f84'; g.font = '23px "Microsoft YaHei", sans-serif';
+    g.fillText('颗记忆球 · 本月封存', cx, 400);
+    // 主色调
+    g.fillStyle = '#3f5871'; g.font = 'bold 27px "Microsoft YaHei", sans-serif';
+    g.fillText('本月主色调：' + info.topBall.emoji + ' ' + info.topBall.label, cx, 462);
+    // 颜色条
+    var barX = 110, barW = W - 220, barY = 500, total = Math.max(1, info.list.length);
+    BALL_TYPES.forEach(function (b, idx) {
+      var c = info.counts[b.key] || 0, pct = info.list.length ? c / total : 0;
+      var y = barY + idx * 46;
+      g.textAlign = 'left'; g.fillStyle = '#5b6f84'; g.font = '20px "Microsoft YaHei", sans-serif';
+      g.fillText(b.label, barX, y + 20);
+      g.fillStyle = '#eef4fa'; roundRect(g, barX + 170, y + 4, barW - 230, 18, 9); g.fill();
+      if (pct > 0) { g.fillStyle = b.color; roundRect(g, barX + 170, y + 4, Math.max(18, (barW - 230) * pct), 18, 9); g.fill(); }
+      g.textAlign = 'right'; g.fillStyle = '#425870'; g.font = 'bold 20px "Microsoft YaHei", sans-serif';
+      g.fillText(c + ' 颗', W - 100, y + 20);
+    });
+    // 文案
+    g.textAlign = 'center'; g.fillStyle = '#465e76'; g.font = '22px "Microsoft YaHei", sans-serif';
+    wrapText(g, '这个月，有 ' + info.goldN + ' 次闪耀开心的金色时刻，也有 ' + info.releaseN + ' 次勇敢面对与释放的瞬间。', cx, 770, W - 180, 34);
+    wrapText(g, '每一颗球，都是你认真生活的证据。下个月，也要继续好好爱自己呀！', cx, 846, W - 180, 34);
+    // 底部小字
+    g.fillStyle = '#a2b2c2'; g.font = '18px "Microsoft YaHei", sans-serif';
+    g.fillText('🌱 小球陪你，把每一天都收进记忆里', cx, H - 100);
+    return cv;
+  }
+  function roundRect(g, x, y, w, h, r) {
+    g.beginPath();
+    g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r);
+    g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r);
+    g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function wrapText(g, text, x, y, maxW, lineH) {
+    var line = '', lines = [];
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (g.measureText(test).width > maxW && line) { lines.push(line); line = text[i]; }
+      else line = test;
+    }
+    if (line) lines.push(line);
+    lines.forEach(function (l, k) { g.fillText(l, x, y + k * lineH); });
+  }
+  $('#gachaSummaryBtn').addEventListener('click', function () {
+    var u = me(); if (!u) return;
+    var info = monthReportData(u, gachaY, gachaM);
+    var rep = $('#gachaReport'), ops = $('#gachaReportOps');
+    if (!info.list.length) {
+      rep.innerHTML = '本月还没有记录，写下第一篇日记，月末就能收到专属总结啦 🌱';
+      rep.classList.remove('hidden'); ops.classList.add('hidden'); reportPoster = null;
+      return;
+    }
+    rep.innerHTML = '<b>📅 ' + info.y + '年' + (info.m + 1) + '月 · 月底情绪总结</b><br>' +
+      '这个月你一共在扭蛋机里封存了 <b>' + info.list.length + '</b> 颗回忆球，主色调是 <b style="color:' + info.topBall.color + '">' + info.topBall.emoji + ' ' + info.topBall.label + '</b>。<br>' +
+      '其中有 <b>' + info.goldN + '</b> 次闪耀开心的金色时刻，也有 <b>' + info.releaseN + '</b> 次勇敢面对与释放的瞬间。<br>' +
+      '🐾 小球想对你说：每一颗球都是你认真生活的证据，下个月也要继续好好爱自己呀！';
     rep.classList.remove('hidden');
+    try { reportPoster = drawReportPoster(info); ops.classList.remove('hidden'); }
+    catch (e) { reportPoster = null; ops.classList.add('hidden'); toast('长图生成失败，文字总结不受影响'); }
+  });
+  $('#gachaSaveImg').addEventListener('click', function () {
+    if (!reportPoster) { toast('请先生成本月月底总结'); return; }
+    try {
+      var url = reportPoster.toDataURL('image/png');
+      var a = document.createElement('a');
+      a.href = url; a.download = '小球心事簿-月底总结-' + gachaY + '-' + (gachaM + 1) + '.png';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      toast('🖼 长图已保存到下载目录');
+    } catch (e) { toast('保存失败，请换个浏览器再试'); }
+  });
+  $('#gachaShareImg').addEventListener('click', function () {
+    if (!reportPoster) { toast('请先生成本月月底总结'); return; }
+    reportPoster.toBlob(function (blob) {
+      if (!blob) { toast('分享失败，请改用保存长图'); return; }
+      var file = new File([blob], '小球心事簿-月底总结.png', { type: 'image/png' });
+      var nav = navigator;
+      if (nav.canShare && nav.canShare({ files: [file] }) && nav.share) {
+        nav.share({ files: [file], title: '我的月底情绪总结', text: '小球心事簿 · 月底情绪总结' })
+          .catch(function () { });
+      } else if (nav.clipboard && window.ClipboardItem) {
+        nav.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+          .then(function () { toast('📋 长图已复制，去聊天框粘贴分享吧'); })
+          .catch(function () { toast('当前浏览器不支持图片分享，请用「保存长图」'); });
+      } else {
+        toast('当前浏览器不支持直接分享，请用「保存长图」');
+      }
+    }, 'image/png');
   });
 
   /* ================= 启动 ================= */
