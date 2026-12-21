@@ -2631,12 +2631,11 @@ button{font-family:inherit;cursor:pointer}
   });
 
   /* ================= 启动 ================= */
-  if (me()) {
-    enterApp();
-    if (window.location.hash === '#gacha') openGachaModal();
-  } else {
-    showLogin();
-  }
+  // 演示模式：点开页面即使用演示账号进入主界面，方便组长/队友直接查看功能。
+  // 如需体验登录流程，可在下方调用 showLogin() 或在控制台执行 DB.session = null 后刷新。
+  if (!me()) loginAs('u_man', true);
+  else enterApp();
+  if (window.location.hash === '#gacha') openGachaModal();
 })();
 </script>
 </body>
