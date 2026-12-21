@@ -7,13 +7,13 @@
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;color:#39516b;
-  background:radial-gradient(900px 620px at 85% 15%,#eaf6ff 0%,rgba(234,246,255,0) 62%),
-             radial-gradient(820px 560px at 10% 88%,#e8f7ee 0%,rgba(232,247,238,0) 60%),
-             linear-gradient(160deg,#f7fbff 0%,#f1f8f5 100%);
-}
+  background:radial-gradient(900px 620px at 85% 12%,#eaf6ff 0%,rgba(234,246,255,0) 62%),
+             radial-gradient(820px 560px at 8% 86%,#e8f7ee 0%,rgba(232,247,238,0) 60%),
+             linear-gradient(160deg,#f7fbff 0%,#f1f8f5 100%);}
+button{font-family:inherit}
 .topbar{
-  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
-  padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7;
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:12px 24px;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7;
 }
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#334e6b}
 .brand-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#e8f6ef;color:#2f855a;font-weight:600}
@@ -23,73 +23,221 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;
 }
 .pill:hover{background:#eef6ff;border-color:#a5c7eb}
-.pill.primary{background:linear-gradient(135deg,#66a3df,#4e89c9);color:#fff;border-color:transparent;font-weight:600}
+.pill.primary{background:linear-gradient(135deg,#6aa8e2,#4e89c9);color:#fff;border-color:transparent;font-weight:600}
 .pill.primary:hover{filter:brightness(1.06)}
+.pill:active{transform:scale(.97)}
 
-.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 44px}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
 .hero{
-  background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(235,248,243,.92));
-  border:1.5px solid #d9eae3;border-radius:22px;padding:20px 24px;
+  background:linear-gradient(135deg,rgba(255,255,255,.94),rgba(235,248,243,.92));
+  border:1.5px solid #d9eae3;border-radius:24px;padding:20px 24px;
   display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;
-  box-shadow:0 12px 30px rgba(70,110,145,.08);margin-bottom:22px;
+  box-shadow:0 12px 30px rgba(70,110,145,.08);margin-bottom:16px;
 }
 .hero h1{margin:0 0 6px;font-size:22px;color:#2d4a66}
-.hero p{margin:0;font-size:13.5px;color:#627b94;line-height:1.6}
-.stamp-bar{display:flex;align-items:center;gap:10px;background:#fff;padding:10px 16px;border-radius:16px;border:1px solid #dce9f5}
+.hero p{margin:0;font-size:13.5px;color:#627b94;line-height:1.65;max-width:620px}
+.hero-stats{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
+.stat-box{background:#fff;border:1px solid #dce9f5;border-radius:16px;padding:10px 16px;min-width:118px;text-align:center}
+.stat-box small{display:block;font-size:11.5px;color:#7d93a8;margin-bottom:2px}
+.stat-box b{font-size:18px;color:#35597c}
+.stat-box.green b{color:#2b8a62}
 
+.section-title{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;color:#314d69}
+.section-title small{font-weight:400;font-size:12.5px;color:#7b91a6}
+
+/* 地球任务簿同步面板 */
+.earth-panel{background:rgba(255,255,255,.9);border:1.5px solid #dfeaf5;border-radius:22px;padding:16px 18px;margin-bottom:16px;box-shadow:0 8px 22px rgba(80,115,155,.06)}
+.earth-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.earth-head p{margin:3px 0 0;font-size:12.5px;color:#7a90a5}
+.earth-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.earth-node{
+  display:flex;flex-direction:column;gap:3px;padding:9px 10px;border-radius:12px;text-decoration:none;
+  border:1.5px solid #e4eef8;background:#f8fbff;color:#496785;transition:all .18s;
+}
+.earth-node:hover{transform:translateY(-2px);border-color:#a9c9e8;background:#fff}
+.earth-node .en-top{display:flex;justify-content:space-between;font-size:10.5px;color:#8ea3b7}
+.earth-node b{font-size:12.5px;font-weight:600;color:#3c5b7a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.earth-node small{font-size:11px;color:#93a6b8;letter-spacing:1px}
+.earth-node.done{background:#eaf8f0;border-color:#a8dcc0}
+.earth-node.done b{color:#236b4c}
+.earth-node.done small{color:#e0a52e}
+.earth-node .en-dot{width:7px;height:7px;border-radius:50%;background:#d7e3ef;display:inline-block}
+.earth-node.done .en-dot{background:#3fb27d}
+
+/* 旅行印章册 */
+.passport{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.stamp{
+  border:1.5px dashed #d5e2ef;background:rgba(255,255,255,.72);border-radius:16px;padding:9px 4px 8px;
+  display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:#8a9eb2;transition:all .2s;
+}
+.stamp:hover{border-color:#a8c6e5;background:#fff;transform:translateY(-2px)}
+.stamp .stamp-ico{
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;
+  background:#eef4fa;filter:grayscale(1);opacity:.55;transition:all .2s;
+}
+.stamp b{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.stamp small{font-size:10px;color:#a6b6c6}
+.stamp.done{border-style:solid;border-color:#f0c97a;background:linear-gradient(160deg,#fffdf5,#fff7e6);color:#8a5f1f}
+.stamp.done .stamp-ico{background:linear-gradient(135deg,#ffe6a8,#ffd27a);filter:none;opacity:1;transform:rotate(-8deg)}
+.stamp.done small{color:#c79a45}
+.stamp.just{animation:stampPop .6s ease}
+@keyframes stampPop{0%{transform:scale(.6) rotate(-12deg);opacity:.2}60%{transform:scale(1.12) rotate(4deg)}100%{transform:scale(1) rotate(0)}}
+
+/* 收藏夹 */
+.fav-panel{display:none;background:rgba(255,255,255,.9);border:1.5px solid #f0e0ea;border-radius:20px;padding:12px 16px;margin-bottom:16px}
+.fav-panel.show{display:block}
+.fav-list{display:flex;gap:8px;flex-wrap:wrap}
+.fav-chip{border:1.5px solid #f0d5e0;background:#fff8fb;color:#8a4c68;border-radius:999px;padding:7px 13px;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.fav-chip:hover{background:#fff0f6;border-color:#e7b7cb}
+
+/* 景区卡片 */
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:16px;margin-bottom:22px}
 .spot-card{
-  background:rgba(255,255,255,.9);border:1.5px solid #dfebf6;border-radius:20px;padding:18px;
-  display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;
+  background:rgba(255,255,255,.92);border:1.5px solid #dfebf6;border-radius:20px;overflow:hidden;
+  display:flex;flex-direction:column;cursor:pointer;transition:transform .2s,box-shadow .2s,border-color .2s;
   box-shadow:0 10px 24px rgba(80,115,155,.08);position:relative;
 }
 .spot-card:hover{transform:translateY(-4px);box-shadow:0 16px 32px rgba(80,115,155,.15);border-color:#9bc0e6}
-.spot-card.active{border-color:#5a95d1;box-shadow:0 0 0 3px rgba(90,149,209,.18)}
-.spot-head{display:flex;align-items:center;justify-content:space-between}
-.spot-ico{font-size:32px}
-.spot-badge{font-size:11.5px;padding:3px 9px;border-radius:999px;background:#eef5fc;color:#4f7399;font-weight:600}
+.spot-card.active{border-color:#5a95d1;box-shadow:0 0 0 3px rgba(90,149,209,.18),0 14px 28px rgba(80,115,155,.14)}
+.spot-thumb{height:96px;position:relative;overflow:hidden}
+.spot-thumb .art-svg{position:absolute;inset:0;width:100%;height:100%}
+.spot-body{padding:12px 15px 15px;display:flex;flex-direction:column;gap:7px;flex:1}
+.spot-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.spot-ico{font-size:20px}
+.spot-badge{font-size:11px;padding:3px 9px;border-radius:999px;background:#eef5fc;color:#4f7399;font-weight:600;white-space:nowrap}
 .spot-badge.done{background:#e3f7ec;color:#2b7a52}
-.spot-card h3{margin:0;font-size:16.5px;color:#314c68}
+.spot-card h3{margin:0;font-size:15.5px;color:#314c68}
 .spot-card p{margin:0;font-size:12.5px;color:#6c8299;line-height:1.55}
+.spot-foot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:2px}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;background:#f2f7fc;color:#6a87a3}
+.tag.warm{background:#fff4e3;color:#a56a18}
+.tag.earth-on{background:#e9f8ef;color:#2b7d58}
+.tag.locked{background:#f0f3f7;color:#8ea2b5}
 
-.stage{
-  background:rgba(255,255,255,.94);border:1.5px solid #dce9f6;border-radius:24px;padding:24px;
-  box-shadow:0 16px 36px rgba(70,105,145,.11);
-}
-.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+/* 舞台 */
+.stage{background:rgba(255,255,255,.95);border:1.5px solid #dce9f6;border-radius:24px;padding:22px;box-shadow:0 16px 36px rgba(70,105,145,.11)}
+.stage-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .stage-head h2{margin:0;font-size:19px;color:#2e4a67}
+.stage-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:#627b94}
 .scene-box{
-  border-radius:18px;padding:20px;min-height:240px;color:#fff;position:relative;overflow:hidden;
-  display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+  border-radius:20px;overflow:hidden;position:relative;height:316px;color:#fff;
+  display:flex;flex-direction:column;justify-content:space-between;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);
 }
-.clues-row{display:flex;flex-wrap:wrap;gap:10px}
+.scene-art{position:absolute;inset:0}
+.scene-art .art-svg{position:absolute;inset:0;width:100%;height:100%}
+.scene-box::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,20,36,.12) 0%,rgba(8,20,36,0) 34%,rgba(8,20,36,.62) 100%);pointer-events:none}
+.scene-top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:14px 16px 0;flex-wrap:wrap}
+.scene-chip{background:rgba(8,22,40,.36);border:1px solid rgba(255,255,255,.3);backdrop-filter:blur(6px);border-radius:999px;padding:5px 12px;font-size:12px;color:#fff;display:inline-flex;align-items:center;gap:5px}
+.scene-bottom{position:relative;z-index:3;padding:0 16px 14px;display:flex;flex-direction:column;gap:8px}
+.clues-head{font-size:12px;color:rgba(255,255,255,.85);display:flex;justify-content:space-between;align-items:center}
+.clues-row{display:flex;flex-wrap:wrap;gap:8px}
 .clue-btn{
-  border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.18);backdrop-filter:blur(6px);
-  color:#fff;padding:8px 14px;border-radius:12px;font-size:13px;cursor:pointer;transition:all .2s;font-family:inherit;
+  border:1.5px solid rgba(255,255,255,.5);background:rgba(12,30,52,.42);backdrop-filter:blur(8px);
+  color:#fff;padding:7px 12px;border-radius:12px;font-size:12.5px;cursor:pointer;transition:all .2s;
 }
-.clue-btn:hover{background:rgba(255,255,255,.32);transform:translateY(-2px)}
-.clue-btn.found{background:rgba(255,255,255,.9);color:#2d4a66;font-weight:600}
+.clue-btn:hover{background:rgba(255,255,255,.3);transform:translateY(-2px)}
+.clue-btn.found{background:rgba(255,255,255,.92);color:#2d4a66;font-weight:600;border-color:#fff}
 .clue-note{
-  background:rgba(255,255,255,.92);color:#3a526c;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.6;
+  background:rgba(255,255,255,.94);color:#3a526c;border-radius:12px;padding:9px 13px;font-size:13px;line-height:1.6;
+  box-shadow:0 6px 18px rgba(8,20,36,.16);
 }
-.puzzle-box{
-  margin-top:16px;background:#f7fbff;border:1.5px solid #dfebf7;border-radius:18px;padding:18px;
-}
-.puzzle-title{font-size:15px;font-weight:700;color:#334e6b;margin-bottom:8px}
-.puzzle-opts{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.clue-note.empty{background:rgba(255,255,255,.72);color:#6e8399;font-style:italic}
+
+.puzzle-box{margin-top:14px;background:#f7fbff;border:1.5px solid #dfebf7;border-radius:18px;padding:16px 18px}
+.stepper{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.step-chip{font-size:12px;padding:4px 11px;border-radius:999px;border:1.5px solid #dbe8f5;background:#fff;color:#7d93a8;display:inline-flex;align-items:center;gap:5px}
+.step-chip.done{background:#eaf8f0;border-color:#a8dcc0;color:#23704e}
+.step-chip.now{background:#edf5ff;border-color:#9cc4ea;color:#2f67a0;font-weight:600}
+.puzzle-title{font-size:15px;font-weight:700;color:#334e6b;margin-bottom:4px}
+.puzzle-prompt{font-size:13.5px;color:#526a82;line-height:1.6}
+.puzzle-opts{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
 .puz-btn{
-  border:1.5px solid #cfe0f2;background:#fff;color:#39526d;padding:9px 16px;border-radius:12px;
-  font-size:14px;cursor:pointer;font-family:inherit;transition:all .15s;
+  border:1.5px solid #cfe0f2;background:#fff;color:#39526d;padding:8px 15px;border-radius:12px;
+  font-size:13.5px;cursor:pointer;transition:all .15s;
 }
-.puz-btn:hover{background:#edf5fd;border-color:#8cb6e3}
-.puz-btn.picked{background:#5c96d4;color:#fff;border-color:#5c96d4}
-.seq-display{font-size:13.5px;color:#5c748d;margin-bottom:10px}
+.puz-btn:hover{background:#edf5fd;border-color:#8cb6e3;transform:translateY(-1px)}
+.puz-btn.picked{background:#5c96d4;color:#fff;border-color:#5c96d4;box-shadow:0 4px 12px rgba(92,150,212,.3)}
+.seq-display{font-size:13px;color:#5c748d;margin:4px 0 10px}
+.seq-display b{color:#2f5f96}
+.puz-feedback{margin-top:10px;font-size:13px;line-height:1.55;border-radius:10px;padding:8px 12px;display:none}
+.puz-feedback.show{display:block}
+.puz-feedback.bad{background:#fff2f0;color:#c0564f;border:1px solid #f6d5d1}
+.puz-feedback.good{background:#edf9f2;color:#23704e;border:1px solid #bfe6d1}
+.puz-feedback.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.done-banner{background:#eef9f2;border:1.5px solid #bfe6d1;color:#23704e;border-radius:14px;padding:12px 15px;font-size:13.5px;line-height:1.6;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+/* 旅人日记 */
 .diary-unlock{
-  margin-top:16px;background:linear-gradient(145deg,#fffbf0,#f2f9ff);
-  border:1.5px solid #e7dfcb;border-radius:18px;padding:18px;line-height:1.7;
+  margin-top:16px;background:linear-gradient(150deg,#fffdf6,#f3f9ff);
+  border:1.5px solid #e9e0ca;border-radius:20px;padding:18px;position:relative;overflow:hidden;
 }
-.diary-unlock h4{margin:0 0 6px;font-size:15.5px;color:#5d4926}
-.hidden{display:none!important}
+.diary-unlock::before{content:"❝";position:absolute;right:18px;top:2px;font-size:76px;color:#f2e6c9;font-family:Georgia,serif;line-height:1}
+.diary-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;position:relative;z-index:1}
+.diary-mood{font-size:11.5px;background:#fff3dd;color:#a56a18;padding:3px 10px;border-radius:999px;border:1px solid #f2dfb8}
+.diary-unlock h4{margin:6px 0 4px;font-size:17px;color:#51401f;position:relative;z-index:1}
+.diary-author{font-size:12.5px;color:#8a7248;margin-bottom:8px}
+.diary-quote{margin:8px 0 10px;padding:9px 12px;border-left:3px solid #f0c97a;background:rgba(255,255,255,.65);border-radius:0 10px 10px 0;color:#6b5734;font-size:13px;line-height:1.7}
+.diary-body{margin:0;color:#4a3f2d;font-size:13.8px;line-height:1.85;position:relative;z-index:1}
+.diary-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.d-act{
+  border:1.5px solid #e6dcc4;background:#fff;color:#7a6236;padding:7px 13px;border-radius:999px;font-size:12.5px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;transition:all .18s;
+}
+.d-act:hover{background:#fffaf0;border-color:#e3c886;transform:translateY(-1px)}
+.d-act.on{background:#fff0f4;border-color:#f0b8ca;color:#c04d76;font-weight:600}
+.d-act.fav.on{background:#fff7e3;border-color:#f0cd88;color:#a56a18}
+.d-act.primary{background:linear-gradient(135deg,#ffd98a,#ffc56b);border-color:transparent;color:#6b4a13;font-weight:600}
+.d-act.primary:hover{filter:brightness(1.04)}
+.diary-locked{margin-top:16px;border:1.5px dashed #dfe9f3;border-radius:18px;padding:15px 18px;color:#8297ab;font-size:13px;display:flex;align-items:center;gap:10px;background:#fbfdff}
+
+/* 灵感弹窗 */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(20,38,58,.36);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px}
+.modal.hidden{display:none}
+.modal-card{width:min(520px,100%);max-height:88vh;overflow:auto;background:#fffdf8;border:1.5px solid #f0e3c6;border-radius:22px;padding:20px 22px;box-shadow:0 24px 60px rgba(30,50,70,.25)}
+.modal-card h3{margin:0 0 4px;font-size:18px;color:#51401f}
+.modal-sub{margin:0 0 12px;font-size:12.5px;color:#8a7a5f;line-height:1.6}
+.modal-field{margin-bottom:10px}
+.modal-field label{display:block;font-size:12px;color:#8a7a5f;margin-bottom:4px}
+.modal-field input,.modal-field textarea{width:100%;border:1.5px solid #eadfc7;border-radius:12px;padding:9px 11px;font-family:inherit;font-size:13px;color:#4a3f2d;background:#fff;line-height:1.6}
+.modal-field textarea{min-height:130px;resize:vertical}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+
+/* 场景氛围粒子 */
+.ambient{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.ambient i{position:absolute;left:var(--x);top:-12%;display:block;width:calc(6px * var(--s));height:calc(6px * var(--s));border-radius:50%;background:#fff;opacity:.75;animation:fall var(--d) linear var(--dl) infinite}
+.scene-snow .ambient i{background:#fff;width:calc(6px * var(--s));height:calc(6px * var(--s));animation-name:fall}
+.scene-lake .ambient i{width:2px;height:calc(14px * var(--s));border-radius:2px;background:#e8fbff;opacity:.5;animation-name:fallFast}
+.scene-city .ambient i{background:#ffd27a;box-shadow:0 0 9px #ffb347;width:calc(5px * var(--s));height:calc(5px * var(--s));top:auto;bottom:-8%;animation-name:floatUp}
+.scene-island .ambient i{width:2px;height:calc(16px * var(--s));border-radius:2px;background:#fff6d8;opacity:.45;top:auto;bottom:10%;animation-name:wave}
+.scene-desert .ambient i{width:calc(10px * var(--s));height:2px;border-radius:2px;background:#ffe2b0;opacity:.55;top:auto;bottom:26%;animation-name:driftRight}
+.scene-forest .ambient i{background:#d9ffb8;box-shadow:0 0 8px #9fe870;width:calc(5px * var(--s));height:calc(5px * var(--s));top:auto;bottom:18%;animation-name:firefly}
+.scene-terrace .ambient i{width:calc(16px * var(--s));height:calc(16px * var(--s));background:rgba(255,255,255,.55);filter:blur(4px);animation-name:driftRight}
+.scene-aurora .ambient i{background:#b6fff0;width:calc(4px * var(--s));height:calc(4px * var(--s));top:auto;bottom:auto;animation-name:twinkle}
+@keyframes fall{0%{transform:translate3d(0,-10px,0);opacity:0}10%{opacity:.8}100%{transform:translate3d(26px,360px,0);opacity:.1}}
+@keyframes fallFast{0%{transform:translate3d(0,-20px,0);opacity:0}15%{opacity:.5}100%{transform:translate3d(-18px,350px,0);opacity:0}}
+@keyframes floatUp{0%{transform:translate3d(0,0,0);opacity:0}20%{opacity:.9}100%{transform:translate3d(-24px,-250px,0);opacity:0}}
+@keyframes wave{0%,100%{transform:translate3d(0,0,0);opacity:.2}50%{transform:translate3d(8px,-6px,0);opacity:.7}}
+@keyframes driftRight{0%{transform:translate3d(-30px,0,0);opacity:0}20%{opacity:.6}100%{transform:translate3d(360px,-30px,0);opacity:0}}
+@keyframes firefly{0%,100%{transform:translate3d(0,0,0);opacity:.15}30%{opacity:.9}50%{transform:translate3d(22px,-24px,0);opacity:.7}75%{transform:translate3d(-14px,-10px,0);opacity:.4}}
+@keyframes twinkle{0%,100%{opacity:.15;transform:scale(.8)}50%{opacity:.95;transform:scale(1.3)}}
+
+@media (max-width:820px){
+  .earth-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .passport{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .scene-box{height:300px}
+}
+@media (max-width:520px){
+  .wrap{padding:16px 14px 44px}
+  .topbar{padding:10px 14px}
+  .hero{padding:16px}
+  .earth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage{padding:15px}
+  .scene-box{height:330px}
+  .scene-bottom{padding:0 12px 12px}
+  .clue-btn{padding:6px 10px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -99,7 +247,7 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
     <a class="pill" href="写日记.html">📝 写日记</a>
     <a class="pill" href="专注模式.html">🌱 专注森林</a>
-    <a class="pill primary" href="../only地球任务簿-环游谜境/earth.html">🌍 进入《地球任务簿》12关完整版</a>
+    <a class="pill primary" href="../only地球任务簿-环游谜境/earth.html" target="_blank">🌍 进入《地球任务簿》12关完整版</a>
   </div>
 </header>
 
@@ -107,220 +255,807 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   <section class="hero">
     <div>
       <h1>🗺️ 环游谜境 · 体验不同景区的旅人日记</h1>
-      <p>挑选一个地区景区开始探险：搜集场景线索、解开机关谜题，就能打开旅人留下的心情日记球，收集专属旅行印章！</p>
+      <p>挑选一个景区出发：看氛围场景、找线索、连解三道机关，就能盖下旅行印章，打开旅人留下的心情日记。喜欢的话可以点赞、收藏，也可以把这份心情带去写自己的日记。</p>
     </div>
-    <div class="stamp-bar">
-      <span>🏅 已收集印章：<b id="stampCount">0</b> / 4</span>
-      <button type="button" class="pill" id="resetAdv">重置进度</button>
+    <div class="hero-stats">
+      <div class="stat-box green"><small>🏅 景区印章</small><b id="stampCount">0 / 8</b></div>
+      <div class="stat-box"><small>🌍 地球任务簿</small><b id="earthMini">0 / 12</b></div>
+      <button type="button" class="pill" id="resetAdv">重置探险进度</button>
     </div>
   </section>
 
-  <section class="grid" id="spotGrid"></section>
+  <section class="earth-panel">
+    <div class="earth-head">
+      <div>
+        <h2 class="section-title" style="margin:0">🌍 地球任务簿 · 12 关同步进度</h2>
+        <p id="earthDesc">正在读取《地球任务簿》的存档……</p>
+      </div>
+      <button type="button" class="pill" id="btnSyncEarth">🔄 刷新同步</button>
+    </div>
+    <div class="earth-grid" id="earthGrid"></div>
+  </section>
 
+  <div class="passport" id="passport" aria-label="旅行印章册"></div>
+  <section class="fav-panel" id="favPanel">
+    <h2 class="section-title" style="margin-bottom:8px">⭐ 我的旅人收藏 <small id="favCount"></small></h2>
+    <div class="fav-list" id="favList"></div>
+  </section>
+
+  <section class="grid" id="spotGrid"></section>
   <section class="stage" id="stageArea"></section>
 </main>
+
+<div class="modal hidden" id="inspireModal" role="dialog" aria-modal="true" aria-labelledby="inspTitleHead">
+  <div class="modal-card">
+    <h3 id="inspTitleHead">✨ 借一缕旅人的灵感</h3>
+    <p class="modal-sub">这是从旅人日记里摘出来的一张「灵感小票」。可以改一改，再带去写自己的日记。</p>
+    <div class="modal-field">
+      <label for="inspTitle">给自己的题目</label>
+      <input id="inspTitle" maxlength="40">
+    </div>
+    <div class="modal-field">
+      <label for="inspBody">开头（可修改）</label>
+      <textarea id="inspBody"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="pill primary" id="inspOpen">📝 复制并去写日记</button>
+      <button type="button" class="pill" id="inspCopy">📋 只复制灵感</button>
+      <button type="button" class="pill" id="inspClose">先不写</button>
+    </div>
+  </div>
+</div>
 
 <script src="鼠标特效.js"></script>
 <script>
 (function () {
   'use strict';
   var KEY = 'xq.adventure.v1';
+  var EARTH_KEY = 'earth-atlas-v1';
+  var INSPIRE_KEY = 'xq.inspiration.v1';
+
+  var EARTH_LEVELS = [
+    { region: '雪境', title: '雪夜灯笼' },
+    { region: '极光带', title: '雪地追光' },
+    { region: '中式庭院', title: '庭院家书' },
+    { region: '摩登城市', title: '城市失物' },
+    { region: '南极', title: '企鹅观察站' },
+    { region: '秘方厨房', title: '一道失传的菜' },
+    { region: '潮汐沙滩', title: '贝壳小铺' },
+    { region: '红岩沙漠', title: '沙漠彩靶' },
+    { region: '终章', title: '地球之夜' },
+    { region: '雾林', title: '森林钟声' },
+    { region: '灯港', title: '港口快递' },
+    { region: '高地', title: '星台校准' }
+  ];
+
   var SPOTS = [
     {
-      id: 'snow',
-      region: '东北 · 长白山雪乡',
-      title: '雪夜古亭',
-      ico: '🏔️',
-      brief: '风雪夜的木亭里留着一盏未亮的灯笼，找到线索点亮它。',
-      bg: 'linear-gradient(145deg,#243b55,#4b6b8f)',
+      id: 'snow', region: '东北 · 长白山雪乡', title: '雪夜古亭', ico: '🏔️', scene: 'snow',
+      weather: '冬夜 · 飘雪 · -18℃', brief: '风雪夜的木亭里留着一盏未亮的灯笼，找到线索点亮它。',
+      earthLevel: 0,
       clues: [
-        { id: 'c1', label: '🍵 石桌上的热茶', text: '茶杯还留有余温，杯底压着半张纸条：第一字是「冬日里最暖的光」。' },
-        { id: 'c2', label: '🌲 亭柱上的松枝', text: '挂着一枚松果铃铛，背面刻着：第二字是「雪中常青的树」。' },
-        { id: 'c3', label: '🌙 檐角冰凌', text: '冰凌折射出微光，上面写着：第三字是「挂在夜空的弯钩」。' }
+        { id: 'c1', label: '🍵 石桌上的热茶', text: '茶杯还留有余温，杯底压着半张纸条：第一盏，是「冬日里最暖的光」。' },
+        { id: 'c2', label: '🌲 亭柱上的松枝', text: '挂着一枚松果铃铛，背面刻着：第二盏，是「雪中常青的树」。' },
+        { id: 'c3', label: '🌙 檐角冰凌', text: '冰凌折射出微光，上面写着：第三盏，是「挂在夜空的弯钩」。' },
+        { id: 'c4', label: '📜 石阶上的旧诗签', text: '半张诗签被雪打湿：「日暮苍山远，____白屋贫。」' }
       ],
-      puzzlePrompt: '请按纸条顺序，依次点击正确符号组合点亮「暖春灯笼」：',
-      options: ['🔥 火', '❄️ 雪', '🌲 松', '🌊 海', '🌙 月'],
-      answer: ['🔥 火', '🌲 松', '🌙 月'],
-      diaryAuthor: '旅人 · 林屿',
-      diaryTitle: '《在长白山雪亭等一场日出》',
+      stages: [
+        { prompt: '按纸条顺序点亮三盏灯笼，让亭子亮起来。', options: ['🔥 火', '❄️ 雪', '🌲 松', '🌊 海', '🌙 月'], answer: ['🔥 火', '🌲 松', '🌙 月'], wrong: '灯笼晃了一下，没有亮。再看看三张纸条的顺序～' },
+        { prompt: '亭匾缺了一个词，补全诗句：「日暮苍山远，____白屋贫」', options: ['天寒', '春暖', '月明', '风轻'], answer: ['天寒'], wrong: '亭匾上的灰簌簌落下来，好像不对……' },
+        { prompt: '最后一步：把三盏灯调成能融雪的颜色。', options: ['🔥 暖橘', '💧 冷蓝', '🌫 灰白'], answer: ['🔥 暖橘'], wrong: '亭子里更冷了，换一种暖一点的光试试。' }
+      ],
+      diaryAuthor: '旅人 · 林屿', diaryTitle: '《在长白山雪亭等一场日出》', diaryMood: '🔥 被点亮', likes: 128,
+      diaryQuote: '当亭子里的暖灯亮起来时，我忽然觉得那些攒在心里的烦恼也跟着融化了。',
       diaryBody: '零下二十度的夜晚，其实并没有想象中那么冷。当亭子里的暖灯亮起来时，我忽然觉得那些攒在心里的烦恼也跟着融化了。把这份金色勇气留给下一位来到这里的人！'
     },
     {
-      id: 'lake',
-      region: '江南 · 西湖苏堤',
-      title: '烟雨画舫',
-      ico: '🌸',
-      brief: '细雨蒙蒙的湖畔画舫，藏着一封带诗句密码的茶香信笺。',
-      bg: 'linear-gradient(145deg,#2d5a52,#5e9387)',
+      id: 'lake', region: '江南 · 西湖苏堤', title: '烟雨画舫', ico: '🌸', scene: 'lake',
+      weather: '春雨 · 薄雾 · 19℃', brief: '细雨蒙蒙的湖畔画舫，藏着一封带诗句密码的茶香信笺。',
+      earthLevel: 2,
       clues: [
         { id: 'c1', label: '🍃 船头龙井茶罐', text: '茶罐上写着：春水初生，堤上柳绿，取字「春」。' },
-        { id: 'c2', label: '🎋 雕花窗棂', text: '窗纸上画着苏东坡的背影，旁注：苏公筑堤，取字「苏」。' },
-        { id: 'c3', label: '🌅 船桨刻痕', text: '清晨第一缕阳光照进画舫，取字「晓」。' }
+        { id: 'c2', label: '🎋 雕花窗棂', text: '窗纸上画着苏东坡的背影，旁注：苏公筑堤，取「苏」「堤」二字。' },
+        { id: 'c3', label: '🌅 船桨刻痕', text: '清晨第一缕阳光照进画舫，取字「晓」。' },
+        { id: 'c4', label: '🖼️ 舱壁上的诗笺', text: '「欲把西湖比西子，淡妆浓抹总相宜。」' }
       ],
-      puzzlePrompt: '将线索字连成「西湖十景」之首的正确顺序：',
-      options: ['苏', '堤', '春', '晓', '雪'],
-      answer: ['苏', '堤', '春', '晓'],
-      diaryAuthor: '旅人 · 晚晴',
-      diaryTitle: '《雨落西湖，心也跟着慢下来》',
+      stages: [
+        { prompt: '把线索字排成画舫舱门的四字密码。', options: ['苏', '堤', '春', '晓', '雪'], answer: ['苏', '堤', '春', '晓'], wrong: '舱门轻轻响了一声又合上了，字的顺序好像不对。' },
+        { prompt: '诗句补全：「欲把西湖比西子，____」', options: ['淡妆浓抹总相宜', '一行白鹭上青天', '万条垂下绿丝绦'], answer: ['淡妆浓抹总相宜'], wrong: '湖上的雾更浓了，诗笺上的字在躲你。' },
+        { prompt: '画舫船头的灯笼该朝哪边挂，才能接住第一缕晨光？', options: ['船头朝东', '船头朝西', '船头朝北'], answer: ['船头朝东'], wrong: '灯笼晃了晃，没有接住光。想想太阳从哪边升起～' }
+      ],
+      diaryAuthor: '旅人 · 晚晴', diaryTitle: '《雨落西湖，心也跟着慢下来》', diaryMood: '🌧️ 慢慢平静', likes: 96,
+      diaryQuote: '原来允许自己慢下来，是一件这么治愈的事。',
       diaryBody: '本来因为工作焦虑得睡不着，结果一走进苏堤的雨雾里，听着船桨划开水面的声音，突然就不慌了。原来允许自己慢下来，是一件这么治愈的事。'
     },
     {
-      id: 'city',
-      region: '西北 · 长安古城夜市',
-      title: '花灯机关坊',
-      ico: '🏮',
-      brief: '灯火通明的古街摊位上，四象花灯需要按古礼顺序点亮。',
-      bg: 'linear-gradient(145deg,#5a2a38,#a64b4b)',
+      id: 'city', region: '西北 · 长安古城夜市', title: '花灯机关坊', ico: '🏮', scene: 'city',
+      weather: '上元夜 · 灯火 · 8℃', brief: '灯火通明的古街摊位上，四象花灯需要按古礼顺序点亮。',
+      earthLevel: 3,
       clues: [
         { id: 'c1', label: '📜 摊主手账', text: '口诀：东方青龙启春，南方朱雀承夏，西方白虎归秋，北方玄武守冬。' },
-        { id: 'c2', label: '🥁 鼓楼报时牌', text: '牌上提示：四季轮转，从春启始，至冬收官。' }
+        { id: 'c2', label: '🥁 鼓楼报时牌', text: '牌上提示：四季轮转，从春启始，至冬收官。' },
+        { id: 'c3', label: '🏮 灯谜花签', text: '「一夜鱼龙舞」打一节日，谜底是「元宵」。' },
+        { id: 'c4', label: '🍬 糖画摊木牌', text: '十二生肖排第一的，是「鼠」。' }
       ],
-      puzzlePrompt: '按「春→夏→秋→冬」的四象顺序点亮花灯：',
-      options: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'],
-      answer: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'],
-      diaryAuthor: '旅人 · 阿哲',
-      diaryTitle: '《长安夜市的糖画与烟火气》',
+      stages: [
+        { prompt: '按「春 → 夏 → 秋 → 冬」的四象顺序点亮花灯。', options: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'], answer: ['🐉 青龙', '🦚 朱雀', '🐅 白虎', '🐢 玄武'], wrong: '花灯忽明忽暗，四季的顺序乱啦。' },
+        { prompt: '灯谜摊主拦住你：「一夜鱼龙舞」，打一节日。', options: ['元宵节', '中秋节', '端午节'], answer: ['元宵节'], wrong: '摊主笑着摇头：「再想想，是一夜灯火的那个节日。」' },
+        { prompt: '最后一盏灯上的小机关：十二生肖排第一的是谁？', options: ['鼠', '牛', '虎'], answer: ['鼠'], wrong: '小机关“咔哒”一声卡住了。' }
+      ],
+      diaryAuthor: '旅人 · 阿哲', diaryTitle: '《长安夜市的糖画与烟火气》', diaryMood: '🏮 暖乎乎的', likes: 74,
+      diaryQuote: '人间烟火最抚凡人心，今天也是很棒的一天！',
       diaryBody: '一个人逛夜市原本有点孤单，但看见街边老爷爷认真画糖画的样子，忍不住买了一只小兔子。人间烟火最抚凡人心，今天也是很棒的一天！'
     },
     {
-      id: 'island',
-      region: '东南 · 鼓浪屿灯塔',
-      title: '潮汐灯塔',
-      ico: '🌊',
-      brief: '海风吹过礁石，灯塔信号台等待你输入正确的光脉冲暗号。',
-      bg: 'linear-gradient(145deg,#1f4c73,#4584b4)',
+      id: 'island', region: '东南 · 鼓浪屿灯塔', title: '潮汐灯塔', ico: '🌊', scene: 'island',
+      weather: '海风 · 退潮 · 23℃', brief: '海风吹过礁石，灯塔信号台等待你输入正确的光脉冲暗号。',
+      earthLevel: 10,
       clues: [
         { id: 'c1', label: '🐚 贝壳风铃', text: '风铃敲出节奏：短响一下，长鸣一下。' },
-        { id: 'c2', label: '📻 航海日志', text: '日志最后一行写着：接着再短响两下，就是「平安归航」的信号。' }
+        { id: 'c2', label: '📻 航海日志', text: '日志最后一行写着：接着再短响两下，就是「平安归航」的信号。' },
+        { id: 'c3', label: '🪵 灯塔铜牌', text: '涨潮时雾灯先亮，退潮时主灯先亮。' },
+        { id: 'c4', label: '🧓 老船长的话', text: '长光代表「平安」，短光代表「我在」。' }
       ],
-      puzzlePrompt: '输入灯塔的四段光脉冲暗号：',
-      options: ['• 短光', '— 长光'],
-      answer: ['• 短光', '— 长光', '• 短光', '• 短光'],
-      allowRepeat: true,
-      diaryAuthor: '旅人 · 小汐',
-      diaryTitle: '《听海风把坏心情吹散》',
+      stages: [
+        { prompt: '输入灯塔的四段光脉冲暗号。', options: ['• 短光', '— 长光'], answer: ['• 短光', '— 长光', '• 短光', '• 短光'], allowRepeat: true, wrong: '海风把灯语吹散了，再对一遍风铃和日志的顺序～' },
+        { prompt: '老船长问：长光代表什么？', options: ['平安', '危险', '涨潮'], answer: ['平安'], wrong: '灯塔闪了一下，老船长摇摇头。' },
+        { prompt: '现在是退潮，应该先点亮哪一盏？', options: ['主灯', '雾灯', '备用灯'], answer: ['主灯'], wrong: '雾气漫上来，灯却没有亮对。' }
+      ],
+      diaryAuthor: '旅人 · 小汐', diaryTitle: '《听海风把坏心情吹散》', diaryMood: '🌊 松一口气', likes: 112,
+      diaryQuote: '如果你此刻也有点难过，就来灯塔下听听风声吧。',
       diaryBody: '把所有的委屈都对着大海喊出来之后，海浪居然轻轻把它们卷走了。如果你此刻也有点难过，就来灯塔下听听风声吧。'
+    },
+    {
+      id: 'desert', region: '西北 · 敦煌鸣沙山', title: '月牙泉', ico: '🏜️', scene: 'desert',
+      weather: '晴 · 风沙 · 26℃', brief: '风沙掠过沙脊，月牙泉边的驼铃与星图藏着一组取水暗号。',
+      earthLevel: 7,
+      clues: [
+        { id: 'c1', label: '🔔 驼铃', text: '铃声三响：先「沙」，后「泉」，再「月」。' },
+        { id: 'c2', label: '🪨 泉边石碑', text: '月牙泉形如一弯新月，取「月」。' },
+        { id: 'c3', label: '✨ 沙丘星图', text: '七颗亮星连成一把勺子，是「北斗」。' },
+        { id: 'c4', label: '🪧 路口木牌', text: '沙暴来前，跟着「北极星」走。' }
+      ],
+      stages: [
+        { prompt: '按驼铃声的顺序，选出开启泉眼的三字暗号。', options: ['沙', '泉', '月', '风'], answer: ['沙', '泉', '月'], wrong: '泉眼没有动静，沙粒倒是钻进了鞋里。' },
+        { prompt: '沙丘上的七颗亮星，连起来像什么？', options: ['勺子', '镰刀', '帽子'], answer: ['勺子'], wrong: '星图暗了一下，再数数那七颗星。' },
+        { prompt: '沙暴来之前，要跟着哪颗星走？', options: ['北极星', '启明星', '流星'], answer: ['北极星'], wrong: '风沙更大了，木牌上写的不是这个。' }
+      ],
+      diaryAuthor: '旅人 · 阿岚', diaryTitle: '《在鸣沙山把烦恼埋进沙里》', diaryMood: '🏜️ 轻了一点', likes: 65,
+      diaryQuote: '原来有些事不用一直攥着，放一放，月牙泉还是那么亮。',
+      diaryBody: '我把说不出口的烦恼写在沙上，风一来就吹散了。原来有些事不用一直攥着，放一放，月牙泉还是那么亮。'
+    },
+    {
+      id: 'forest', region: '西南 · 西双版纳雨林', title: '雾林钟声', ico: '🌿', scene: 'forest',
+      weather: '雨后 · 虫鸣 · 24℃', brief: '潮湿的雨林里，三座音柱被藤蔓缠住，只记得一段没敲完的调子。',
+      earthLevel: 9,
+      clues: [
+        { id: 'c1', label: '🪵 青苔木牌', text: '三座音柱依次是「Do」「Re」「Mi」。' },
+        { id: 'c2', label: '🎍 竹筒风铃', text: '风一过，先响低音 Do，再响中音 Re。' },
+        { id: 'c3', label: '📓 护林员笔记', text: '最后一下要高一点，用 Mi 收尾。' },
+        { id: 'c4', label: '🌳 树洞刻画', text: '敲击节奏是「长—短—长」。' }
+      ],
+      stages: [
+        { prompt: '按风铃的顺序敲响三座音柱。', options: ['Do', 'Re', 'Mi', 'Fa'], answer: ['Do', 'Re', 'Mi'], wrong: '音柱闷闷地响了一声，调子不对。' },
+        { prompt: '收尾的那一下，要用哪个音？', options: ['Mi', 'Do', 'Fa'], answer: ['Mi'], wrong: '林子里只回荡着半截音，再想想笔记。' },
+        { prompt: '树洞上刻的敲击节奏是哪一种？', options: ['长—短—长', '短—长—短', '长—长—短'], answer: ['长—短—长'], wrong: '节奏乱了，藤蔓又缠紧了一点。' }
+      ],
+      diaryAuthor: '旅人 · 青禾', diaryTitle: '《雨林里，我听见自己慢下来》', diaryMood: '🌿 安静', likes: 88,
+      diaryQuote: '雨林不催我，它只是安安静静地长着，我也就慢慢不急了。',
+      diaryBody: '在雨林里走了很久，鞋子和裤脚都湿透了。可当第一声钟响起来的时候，我忽然觉得心里那些乱糟糟的声音都安静了。雨林不催我，它只是安安静静地长着，我也就慢慢不急了。'
+    },
+    {
+      id: 'terrace', region: '西南 · 元阳梯田', title: '云海镜田', ico: '🌾', scene: 'terrace',
+      weather: '清晨 · 云海 · 16℃', brief: '晨雾漫过层层水田，七面水镜要按日出顺序调转，才能照出整片云海。',
+      earthLevel: 11,
+      clues: [
+        { id: 'c1', label: '🪧 田埂木牌', text: '日出之前，天边先泛「鱼肚白」。' },
+        { id: 'c2', label: '💧 水镜刻痕', text: '接着是「橘红」，最后才「金光万丈」。' },
+        { id: 'c3', label: '👵 阿婆的话', text: '水镜要对准「东边」，光才照得进来。' },
+        { id: 'c4', label: '🌾 稻穗挂签', text: '最后照出来的图案，是「云海」。' }
+      ],
+      stages: [
+        { prompt: '按日出时天空的颜色顺序，转动水镜。', options: ['鱼肚白', '橘红', '金光万丈', '星夜蓝'], answer: ['鱼肚白', '橘红', '金光万丈'], wrong: '水面晃了晃，颜色顺序不对，云海还没醒。' },
+        { prompt: '水镜应该对准哪一边？', options: ['东边', '西边', '北边'], answer: ['东边'], wrong: '镜面只照到一片灰蒙蒙的天。' },
+        { prompt: '所有水镜亮起后，照出的图案是什么？', options: ['云海', '星空', '森林'], answer: ['云海'], wrong: '云海散开了一条缝，再想想稻穗挂签。' }
+      ],
+      diaryAuthor: '旅人 · 阿泽', diaryTitle: '《在梯田等一场日出》', diaryMood: '🌅 期待', likes: 103,
+      diaryQuote: '原来等一场日出，也是在等自己心里那点光慢慢亮起来。',
+      diaryBody: '凌晨五点就爬上了田埂，风很凉，云很厚。我本来以为今天看不到日出了，可就在准备放弃的那一刻，第一缕金光落在了水面上。原来等一场日出，也是在等自己心里那点光慢慢亮起来。'
+    },
+    {
+      id: 'aurora', region: '东北 · 漠河北极村', title: '极光雪原', ico: '🌌', scene: 'aurora',
+      weather: '极夜 · 极光 · -30℃', brief: '极夜里的雪原上，一排彩灯要按极光出现的顺序亮起，才能唤醒藏在冰屋里的极光信。',
+      earthLevel: 1,
+      clues: [
+        { id: 'c1', label: '🚪 冰屋门牌', text: '极光先是一抹「幽绿」。' },
+        { id: 'c2', label: '❄️ 雪地反光', text: '接着泛出「粉紫」。' },
+        { id: 'c3', label: '📔 猎人笔记', text: '最亮时像一条「淡蓝」的河。' },
+        { id: 'c4', label: '🌡️ 冰屋温度计', text: '零下三十度，极光最盛；极光信藏在「冰屋」里。' }
+      ],
+      stages: [
+        { prompt: '按极光出现的颜色顺序点亮彩灯。', options: ['幽绿', '粉紫', '淡蓝', '火红'], answer: ['幽绿', '粉紫', '淡蓝'], wrong: '雪原暗了下来，极光躲回云里了。' },
+        { prompt: '温度计显示，极光最盛是多少度？', options: ['零下三十度', '零上十度', '零度'], answer: ['零下三十度'], wrong: '彩灯闪了一下，温度好像不对哦。' },
+        { prompt: '最后的极光信，藏在什么地方？', options: ['冰屋', '松树', '雪人'], answer: ['冰屋'], wrong: '雪原上只有风声，再找找看～' }
+      ],
+      diaryAuthor: '旅人 · 北北', diaryTitle: '《在漠河，等到了属于我的极光》', diaryMood: '🌌 被治愈', likes: 141,
+      diaryQuote: '有些光不会按时出现，但它真的会来。',
+      diaryBody: '我在雪地里站了快一个小时，手脚都冻麻了，心里一直在想“今晚是不是看不到了”。然后天边忽然绿了一下，接着整片天空都亮了起来。有些光不会按时出现，但它真的会来。'
     }
   ];
 
-  var state = { solved: {}, activeId: 'snow', foundClues: {}, picked: [] };
+  var state = {
+    solved: {}, progress: {}, foundClues: {}, picked: [],
+    activeId: 'snow', likes: {}, favorites: {},
+    lastClueText: '', feedback: null, justSolved: null
+  };
+
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved && saved.solved) state.solved = saved.solved;
+    if (saved) {
+      if (saved.solved) state.solved = saved.solved;
+      if (saved.progress) state.progress = saved.progress;
+      if (saved.foundClues) state.foundClues = saved.foundClues;
+      if (saved.likes) state.likes = saved.likes;
+      if (saved.favorites) state.favorites = saved.favorites;
+      if (saved.activeId) state.activeId = saved.activeId;
+    }
   } catch (e) {}
+
+  // 兼容旧存档：已通关但没有分步进度的景区，视为机关全部解开
+  SPOTS.forEach(function (s) {
+    if (state.solved[s.id] && !(state.progress[s.id] >= s.stages.length)) state.progress[s.id] = s.stages.length;
+  });
+
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ solved: state.solved })); } catch (e) {}
+    try {
+      localStorage.setItem(KEY, JSON.stringify({
+        solved: state.solved, progress: state.progress, foundClues: state.foundClues,
+        likes: state.likes, favorites: state.favorites, activeId: state.activeId
+      }));
+    } catch (e) {}
   }
 
+  function spotById(id) {
+    for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].id === id) return SPOTS[i];
+    return SPOTS[0];
+  }
+  function currentSpot() { return spotById(state.activeId); }
+  function isDone(s) { return !!state.solved[s.id]; }
+  function stageIndex(s) {
+    if (state.solved[s.id]) return s.stages.length;
+    return Math.min(state.progress[s.id] || 0, s.stages.length);
+  }
+  function likeCount(s) { return s.likes + (state.likes[s.id] ? 1 : 0); }
+
+  /* ---------- 地球任务簿存档读取 ---------- */
+  function readEarth() {
+    var data = { stars: 0, results: {} };
+    try {
+      var raw = JSON.parse(localStorage.getItem(EARTH_KEY) || 'null');
+      if (raw) {
+        data.stars = Number(raw.stars) || 0;
+        data.results = raw.results || {};
+      }
+    } catch (e) {}
+    return data;
+  }
+  function earthStars(data, i) {
+    var v = i === 0 ? data.stars : (Number(data.results[i]) || 0);
+    return Math.max(0, Math.min(3, v || 0));
+  }
+
+  var earthData = readEarth();
+  var earthGrid = document.getElementById('earthGrid');
+  var earthDesc = document.getElementById('earthDesc');
+  var earthMini = document.getElementById('earthMini');
+
+  function renderEarth() {
+    earthData = readEarth();
+    var done = 0, totalStars = 0;
+    earthGrid.innerHTML = EARTH_LEVELS.map(function (lv, i) {
+      var st = earthStars(earthData, i);
+      if (st > 0) done++;
+      totalStars += st;
+      var stars = st ? '★'.repeat(st) + '☆'.repeat(3 - st) : '未通关';
+      return '<a class="earth-node' + (st ? ' done' : '') + '" href="../only地球任务簿-环游谜境/earth.html" target="_blank" title="打开《地球任务簿》">' +
+        '<span class="en-top"><span>' + (i + 1) + ' · ' + lv.region + '</span><span class="en-dot"></span></span>' +
+        '<b>' + lv.title + '</b><small>' + stars + '</small></a>';
+    }).join('');
+    earthDesc.textContent = done
+      ? '已同步《地球任务簿》存档：修好 ' + done + ' / 12 处任务节点，共收集 ' + totalStars + ' / 36 颗星。点击任一关可直接打开完整版。'
+      : '还没有读到《地球任务簿》的通关记录。去玩一关，回来这里就会自动同步啦～';
+    earthMini.textContent = done + ' / 12';
+    renderCards();
+  }
+
+  /* ---------- 大厅渲染 ---------- */
   var spotGrid = document.getElementById('spotGrid');
   var stageArea = document.getElementById('stageArea');
+  var passport = document.getElementById('passport');
   var stampCount = document.getElementById('stampCount');
+  var favPanel = document.getElementById('favPanel');
+  var favList = document.getElementById('favList');
+  var favCount = document.getElementById('favCount');
+
+  function renderPassport() {
+    var doneN = SPOTS.filter(isDone).length;
+    stampCount.textContent = doneN + ' / ' + SPOTS.length;
+    passport.innerHTML = SPOTS.map(function (s) {
+      var done = isDone(s);
+      return '<button type="button" class="stamp' + (done ? ' done' : '') + (state.justSolved === s.id ? ' just' : '') + '" data-spot="' + s.id + '" title="' + s.region + ' · ' + s.title + '">' +
+        '<span class="stamp-ico">' + s.ico + '</span><b>' + s.title + '</b><small>' + (done ? '已盖戳' : '待出发') + '</small></button>';
+    }).join('');
+  }
+
+  function renderFavShelf() {
+    var favs = SPOTS.filter(function (s) { return state.favorites[s.id] && isDone(s); });
+    if (!favs.length) { favPanel.classList.remove('show'); return; }
+    favPanel.classList.add('show');
+    favCount.textContent = '共 ' + favs.length + ' 篇';
+    favList.innerHTML = favs.map(function (s) {
+      return '<button type="button" class="fav-chip" data-spot="' + s.id + '">⭐ ' + s.diaryTitle + '</button>';
+    }).join('');
+  }
 
   function renderCards() {
-    var doneN = Object.keys(state.solved).length;
-    stampCount.textContent = doneN;
     spotGrid.innerHTML = SPOTS.map(function (s) {
-      var done = !!state.solved[s.id];
+      var done = isDone(s);
+      var prog = stageIndex(s);
+      var elv = EARTH_LEVELS[s.earthLevel];
+      var est = earthStars(earthData, s.earthLevel);
+      var stageBadge = done ? '✓ 已通关' : (prog > 0 ? '机关 ' + prog + '/' + s.stages.length : '待探险');
       return '<article class="spot-card' + (state.activeId === s.id ? ' active' : '') + '" data-id="' + s.id + '">' +
-        '<div class="spot-head"><span class="spot-ico">' + s.ico + '</span>' +
-        '<span class="spot-badge' + (done ? ' done' : '') + '">' + (done ? '✓ 已通关解锁日记' : '待探险') + '</span></div>' +
-        '<h3>' + s.region + ' · ' + s.title + '</h3>' +
-        '<p>' + s.brief + '</p></article>';
+        '<div class="spot-thumb scene-' + s.scene + '">' + sceneSvg(s.scene) + '</div>' +
+        '<div class="spot-body">' +
+          '<div class="spot-head"><span class="spot-ico">' + s.ico + '</span>' +
+          '<span class="spot-badge' + (done ? ' done' : '') + '">' + stageBadge + '</span></div>' +
+          '<h3>' + s.region + ' · ' + s.title + '</h3>' +
+          '<p>' + s.brief + '</p>' +
+          '<div class="spot-foot">' +
+            '<span class="tag warm">' + s.weather + '</span>' +
+            '<span class="tag' + (est > 0 ? ' earth-on' : '') + '">🌍 ' + elv.region + (est > 0 ? ' 已通' : ' 未通') + '</span>' +
+          '</div>' +
+        '</div></article>';
     }).join('');
+  }
+
+  function sceneSvg(kind) {
+    if (kind === 'snow') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<circle cx="646" cy="66" r="32" fill="#fff7d6" opacity=".92"/>' +
+      '<path d="M0 250 L140 128 L262 220 L392 108 L524 228 L652 150 L800 258 L800 320 L0 320Z" fill="#1b3555" opacity=".86"/>' +
+      '<path d="M0 268 Q200 222 400 260 T800 248 L800 320 L0 320Z" fill="#dce9f7"/>' +
+      '<g fill="#20364d"><path d="M322 264 L400 184 L478 264Z"/><rect x="326" y="262" width="148" height="11" rx="4"/><rect x="346" y="273" width="9" height="38"/><rect x="444" y="273" width="9" height="38"/></g>' +
+      '<circle cx="400" cy="244" r="26" fill="#ffcb6b" opacity=".26"/><circle cx="400" cy="244" r="11" fill="#ffdd96"/></svg>';
+    if (kind === 'lake') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<circle cx="164" cy="74" r="30" fill="#fff5cf" opacity=".85"/>' +
+      '<path d="M0 196 Q140 120 290 190 T620 176 T800 200 L800 320 L0 320Z" fill="#1f584f" opacity=".74"/>' +
+      '<rect x="0" y="205" width="800" height="115" fill="#4e8f84" opacity=".55"/>' +
+      '<g fill="#f6fbf8"><path d="M300 246 Q400 222 500 246 L470 270 L330 270Z"/><rect x="382" y="216" width="34" height="34" rx="5"/><path d="M330 270 L470 270" stroke="#d7efe6" stroke-width="5"/></g>' +
+      '<path d="M0 292 Q130 282 260 292 T520 292 T800 290" stroke="#e6f7ef" stroke-width="3" fill="none" opacity=".55"/>' +
+      '<g stroke="#9fd2c4" stroke-width="4" fill="none" opacity=".6"><path d="M90 230 Q150 214 220 230"/><path d="M560 236 Q630 218 700 236"/></g></svg>';
+    if (kind === 'city') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g fill="#3a1d2c" opacity=".9"><path d="M60 250 L150 250 L150 150 L105 150Z"/><path d="M70 150 L105 108 L140 150Z"/><path d="M620 250 L760 250 L760 170 L660 170Z"/><path d="M650 170 L700 120 L750 170Z"/><rect x="280" y="150" width="200" height="110"/><path d="M260 150 L380 76 L500 150Z"/></g>' +
+      '<g fill="#ffd27a"><circle cx="150" cy="120" r="8"/><circle cx="240" cy="90" r="7"/><circle cx="560" cy="96" r="7"/><circle cx="650" cy="126" r="8"/><circle cx="380" cy="120" r="9"/></g>' +
+      '<path d="M110 120 Q250 150 380 110 T690 122" stroke="#c98a45" stroke-width="2" fill="none" opacity=".8"/>' +
+      '<g fill="#2a1520"><rect x="80" y="270" width="150" height="50" rx="6"/><rect x="560" y="268" width="170" height="52" rx="6"/></g>' +
+      '<g fill="#ffb347"><rect x="100" y="282" width="42" height="22" rx="4"/><rect x="160" y="282" width="42" height="22" rx="4"/><rect x="590" y="282" width="46" height="22" rx="4"/><rect x="656" y="282" width="46" height="22" rx="4"/></g></svg>';
+    if (kind === 'island') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<rect x="0" y="206" width="800" height="114" fill="#1d5680" opacity=".55"/>' +
+      '<path d="M0 228 Q120 214 240 228 T480 228 T720 228 T800 226" stroke="#a9d9f2" stroke-width="3" fill="none" opacity=".5"/>' +
+      '<path d="M0 262 Q140 250 280 262 T560 262 T800 260" stroke="#8fc6e8" stroke-width="2" fill="none" opacity=".4"/>' +
+      '<g><path d="M392 210 L428 210 L438 110 L382 110Z" fill="#f3f8fb"/><rect x="378" y="88" width="64" height="26" rx="5" fill="#fff"/><rect x="378" y="100" width="64" height="8" fill="#ffd27a"/><path d="M378 92 L292 62 L292 78 L378 104Z" fill="#fff3c4" opacity=".55"/><path d="M442 92 L528 62 L528 78 L442 104Z" fill="#fff3c4" opacity=".55"/></g>' +
+      '<path d="M300 236 Q360 214 420 236 Q480 250 520 236 L520 252 L300 252Z" fill="#2b5f86" opacity=".8"/>' +
+      '<g fill="#fff"><circle cx="150" cy="90" r="2"/><circle cx="220" cy="62" r="1.6"/><circle cx="660" cy="80" r="2"/><circle cx="600" cy="132" r="1.6"/></g></svg>';
+    if (kind === 'desert') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<circle cx="646" cy="74" r="38" fill="#ffe2a6" opacity=".9"/>' +
+      '<path d="M0 236 Q170 154 340 218 T680 200 T800 224 L800 320 L0 320Z" fill="#7a3f24" opacity=".62"/>' +
+      '<path d="M0 264 Q180 212 360 256 T740 246 L800 268 L800 320 L0 320Z" fill="#c98343" opacity=".85"/>' +
+      '<path d="M0 288 Q220 250 440 282 T800 276 L800 320 L0 320Z" fill="#e8b06a"/>' +
+      '<path d="M330 292 Q360 254 420 258 Q480 262 492 292 Q430 306 330 292Z" fill="#8fd6e8" opacity=".92"/>' +
+      '<path d="M392 252 Q420 240 450 250" stroke="#fff2c9" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
+    if (kind === 'forest') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<g fill="#174538" opacity=".9"><path d="M80 320 L80 140 Q120 60 160 140 L160 320Z"/><path d="M200 320 L200 160 Q250 70 300 160 L300 320Z"/><path d="M520 320 L520 150 Q570 62 620 150 L620 320Z"/><path d="M650 320 L650 132 Q700 50 750 132 L750 320Z"/></g>' +
+      '<g fill="#2c7258" opacity=".92"><path d="M330 320 Q320 180 400 110 Q480 180 470 320Z"/><path d="M0 320 Q30 210 100 190 Q170 210 200 320Z"/><path d="M600 320 Q630 200 700 184 Q770 204 800 320Z"/></g>' +
+      '<g stroke="#9ad6a2" stroke-width="3" fill="none" opacity=".6"><path d="M120 64 Q130 140 110 210"/><path d="M690 56 Q700 140 680 210"/></g>' +
+      '<g fill="#a6e3ad" opacity=".8"><ellipse cx="400" cy="64" rx="14" ry="8" transform="rotate(-24 400 64)"/><ellipse cx="440" cy="82" rx="14" ry="8" transform="rotate(22 440 82)"/></g>' +
+      '<rect x="0" y="292" width="800" height="28" fill="#1c4c3d" opacity=".8"/></svg>';
+    if (kind === 'terrace') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<circle cx="642" cy="86" r="34" fill="#fff0c2" opacity=".95"/>' +
+      '<path d="M0 210 Q200 148 400 196 T800 182 L800 320 L0 320Z" fill="#3b6684" opacity=".55"/>' +
+      '<path d="M0 238 Q200 196 420 232 T800 220 L800 320 L0 320Z" fill="#7fb0c7" opacity=".75"/>' +
+      '<path d="M0 262 Q220 228 440 258 T800 250 L800 320 L0 320Z" fill="#d8eef7" opacity=".8"/>' +
+      '<path d="M0 282 Q240 256 480 282 T800 276 L800 320 L0 320Z" fill="#f6e6b8" opacity=".9"/>' +
+      '<g stroke="#fff9df" stroke-width="2" fill="none" opacity=".75"><path d="M0 262 Q220 230 440 260 T800 252"/><path d="M0 282 Q240 258 480 284 T800 278"/></g>' +
+      '<g fill="#fff" opacity=".5"><ellipse cx="210" cy="170" rx="52" ry="14"/><ellipse cx="560" cy="150" rx="66" ry="16"/></g></svg>';
+    if (kind === 'aurora') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+      '<path d="M0 150 Q160 58 330 128 T660 96 T800 132" stroke="#7effc7" stroke-width="30" fill="none" opacity=".5" stroke-linecap="round"/>' +
+      '<path d="M60 174 Q220 88 400 154 T720 120 T800 150" stroke="#8f8cff" stroke-width="20" fill="none" opacity=".42" stroke-linecap="round"/>' +
+      '<path d="M140 202 Q300 126 470 186 T780 166" stroke="#6fe7ff" stroke-width="14" fill="none" opacity=".38" stroke-linecap="round"/>' +
+      '<g fill="#fff"><circle cx="120" cy="58" r="2"/><circle cx="240" cy="32" r="1.6"/><circle cx="420" cy="52" r="2"/><circle cx="600" cy="36" r="1.6"/><circle cx="720" cy="70" r="2"/></g>' +
+      '<path d="M0 262 Q180 238 360 258 T800 252 L800 320 L0 320Z" fill="#cfdff2" opacity=".92"/>' +
+      '<g><path d="M330 262 L400 216 L470 262Z" fill="#1c3550"/><rect x="356" y="262" width="88" height="34" fill="#223e5c"/><rect x="388" y="278" width="24" height="18" fill="#ffd98a"/></g>' +
+      '<circle cx="400" cy="280" r="26" fill="#ffd98a" opacity=".2"/></svg>';
+    return '';
+  }
+
+  function ambientHtml(kind) {
+    var n = (kind === 'forest' || kind === 'snow') ? 18 : (kind === 'city' ? 12 : 14);
+    var out = '<div class="ambient" aria-hidden="true">';
+    for (var i = 0; i < n; i++) {
+      var x = (i * 37 + 11) % 100;
+      var d = (5 + (i * 7) % 9).toFixed(1);
+      var dl = '-' + ((i * 13) % 10);
+      var s = (0.55 + ((i * 5) % 6) * 0.12).toFixed(2);
+      out += '<i style="--x:' + x + '%;--d:' + d + 's;--dl:' + dl + 's;--s:' + s + '"></i>';
+    }
+    return out + '</div>';
   }
 
   function renderStage() {
-    var s = SPOTS.filter(function (x) { return x.id === state.activeId; })[0] || SPOTS[0];
-    var done = !!state.solved[s.id];
-    var clues = s.clues.map(function (c) {
-      var isFound = !!(state.foundClues[s.id] && state.foundClues[s.id][c.id]);
-      return '<button type="button" class="clue-btn' + (isFound ? ' found' : '') + '" data-clue="' + c.id + '">' + c.label + '</button>';
+    var s = currentSpot();
+    var done = isDone(s);
+    var prog = stageIndex(s);
+    var total = s.stages.length;
+    var foundMap = state.foundClues[s.id] || {};
+    var foundN = s.clues.filter(function (c) { return foundMap[c.id]; }).length;
+    var cluesHtml = s.clues.map(function (c) {
+      var f = !!foundMap[c.id];
+      return '<button type="button" class="clue-btn' + (f ? ' found' : '') + '" data-clue="' + c.id + '">' + c.label + '</button>';
     }).join('');
-    var activeClueText = state.lastClueText || '点击上方场景里的线索物品，看看旅人留下了什么提示～';
-    var seqHtml = state.picked.length ? state.picked.join(' → ') : '尚未选择';
+
+    var noteText = state.lastClueText || '点击上方场景里的线索物品，看看旅人留下了什么提示～';
+    var noteCls = state.lastClueText ? 'clue-note' : 'clue-note empty';
+
+    var elv = EARTH_LEVELS[s.earthLevel];
+    var est = earthStars(earthData, s.earthLevel);
+    var earthTag = '<a class="scene-chip" style="text-decoration:none;color:#fff" href="../only地球任务簿-环游谜境/earth.html" target="_blank">🌍 联动：' + elv.region + ' · ' + elv.title + (est > 0 ? ' ★' + est : '（未通关）') + '</a>';
+
+    // 机关区
+    var puzzleHtml = '';
+    if (done) {
+      puzzleHtml = '<div class="done-banner"><span>🎉 三道机关全部解开，印章已盖进你的旅行护照，旅人日记也解锁啦！</span>' +
+        '<span class="tag earth-on">🏅 ' + s.region.split(' · ')[0] + '印章 · 已收集</span></div>';
+    } else {
+      var stage = s.stages[prog];
+      var stepChips = s.stages.map(function (_, i) {
+        var cls = i < prog ? ' done' : (i === prog ? ' now' : '');
+        return '<span class="step-chip' + cls + '">' + (i < prog ? '✓ ' : (i + 1) + ' · ') + '机关 ' + (i + 1) + '</span>';
+      }).join('');
+      var pickedHtml = state.picked.length
+        ? state.picked.map(function (v) { return '<span class="tag" style="background:#e9f2fc;color:#33618f">' + v + '</span>'; }).join(' → ')
+        : '<span style="color:#93a6b8">尚未选择</span>';
+      var opts = stage.options.map(function (opt) {
+        var picked = state.picked.indexOf(opt) >= 0 && (!stage.allowRepeat || state.picked.length);
+        return '<button type="button" class="puz-btn' + (picked && !stage.allowRepeat ? ' picked' : '') + '" data-opt="' + opt + '">' + opt + '</button>';
+      }).join('');
+      var fb = state.feedback
+        ? '<div class="puz-feedback show ' + (state.feedback.ok ? 'good' : 'bad') + (state.feedback.shake ? ' shake' : '') + '">' + state.feedback.text + '</div>'
+        : '<div class="puz-feedback" id="puzFeedback"></div>';
+      puzzleHtml = '<div class="puzzle-box">' +
+        '<div class="stepper">' + stepChips + '</div>' +
+        '<div class="puzzle-title">🧩 第 ' + (prog + 1) + ' 道机关</div>' +
+        '<div class="puzzle-prompt">' + stage.prompt + '</div>' +
+        '<div class="puzzle-opts">' + opts + '</div>' +
+        '<div class="seq-display">当前输入：' + pickedHtml + '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+        '<button type="button" class="pill primary" data-action="check">验证机关</button>' +
+        '<button type="button" class="pill" data-action="clear">清空重选</button>' +
+        '</div>' + fb + '</div>';
+    }
+
+    // 日记区
+    var diaryHtml = '';
+    if (done) {
+      var liked = !!state.likes[s.id];
+      var faved = !!state.favorites[s.id];
+      diaryHtml = '<div class="diary-unlock">' +
+        '<div class="diary-top"><span class="diary-mood">' + s.diaryMood + '</span><span class="tag">旅人日记 · 已解锁</span></div>' +
+        '<h4>💌 ' + s.diaryTitle + '</h4>' +
+        '<div class="diary-author">作者：' + s.diaryAuthor + '</div>' +
+        '<div class="diary-quote">“' + s.diaryQuote + '”</div>' +
+        '<p class="diary-body">' + s.diaryBody + '</p>' +
+        '<div class="diary-actions">' +
+          '<button type="button" class="d-act' + (liked ? ' on' : '') + '" data-action="like">' + (liked ? '❤️ 已点赞' : '🤍 点赞') + ' ' + likeCount(s) + '</button>' +
+          '<button type="button" class="d-act fav' + (faved ? ' on' : '') + '" data-action="fav">' + (faved ? '⭐ 已收藏' : '☆ 收藏') + '</button>' +
+          '<button type="button" class="d-act primary" data-action="inspire">✨ 带入灵感去写日记</button>' +
+        '</div></div>';
+    } else {
+      diaryHtml = '<div class="diary-locked">🔒 解开全部 ' + total + ' 道机关后，就能读到 ' + s.diaryAuthor + ' 留下的旅人日记。</div>';
+    }
 
     stageArea.innerHTML =
       '<div class="stage-head"><h2>' + s.ico + ' ' + s.region + ' · ' + s.title + '</h2>' +
-      '<span style="font-size:13px;color:#627b94">' + (done ? '🏅 已集齐该景区印章' : '🔍 探索线索并解开谜题') + '</span></div>' +
-      '<div class="scene-box" style="background:' + s.bg + '">' +
-      '<div><div style="font-size:13px;opacity:.88;margin-bottom:8px">场景可交互线索：</div><div class="clues-row">' + clues + '</div></div>' +
-      '<div class="clue-note" id="clueNote">' + activeClueText + '</div></div>' +
-      '<div class="puzzle-box">' +
-      '<div class="puzzle-title">🧩 景区机关解谜</div>' +
-      '<div style="font-size:13.5px;color:#526a82">' + s.puzzlePrompt + '</div>' +
-      '<div class="puzzle-opts">' + s.options.map(function (opt) {
-        return '<button type="button" class="puz-btn" data-opt="' + opt + '">' + opt + '</button>';
-      }).join('') + '</div>' +
-      '<div class="seq-display">当前输入序列：<b>' + seqHtml + '</b></div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-      '<button type="button" class="pill primary" id="btnCheckPuz">验证机关</button>' +
-      '<button type="button" class="pill" id="btnClearPuz">清空重选</button></div>' +
-      '<div id="puzFeedback" style="margin-top:8px;font-size:13px;color:#d65b57"></div></div>' +
-      '<div class="diary-unlock' + (done ? '' : ' hidden') + '">' +
-      '<h4>💌 解锁旅人日记 · ' + s.diaryTitle + '</h4>' +
-      '<div style="font-size:12.5px;color:#8a7248;margin-bottom:6px">作者：' + s.diaryAuthor + '</div>' +
-      '<p style="margin:0;color:#4a3f2d">' + s.diaryBody + '</p></div>';
+      '<div class="stage-meta"><span class="tag">' + s.weather + '</span>' + (done ? '<span class="tag earth-on">🏅 已集齐印章</span>' : '<span class="tag">🔍 已发现线索 ' + foundN + '/' + s.clues.length + '</span>') + '</div></div>' +
+      '<div class="scene-box scene-' + s.scene + '">' +
+        '<div class="scene-art">' + sceneSvg(s.scene) + ambientHtml(s.scene) + '</div>' +
+        '<div class="scene-top"><span class="scene-chip">' + s.weather + '</span>' + earthTag + '</div>' +
+        '<div class="scene-bottom">' +
+          '<div class="clues-head"><span>场景可交互线索 · 点一点看看</span><span>' + foundN + ' / ' + s.clues.length + '</span></div>' +
+          '<div class="clues-row">' + cluesHtml + '</div>' +
+          '<div class="' + noteCls + '">' + noteText + '</div>' +
+        '</div>' +
+      '</div>' +
+      puzzleHtml + diaryHtml;
+  }
+
+  function renderAll() {
+    renderPassport();
+    renderFavShelf();
+    renderCards();
+    renderStage();
+  }
+
+  /* ---------- 交互 ---------- */
+  function selectSpot(id, scroll) {
+    state.activeId = id;
+    state.picked = [];
+    state.lastClueText = '';
+    state.feedback = null;
+    save();
+    renderAll();
+    if (scroll) {
+      var el = document.getElementById('stageArea');
+      if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
 
   spotGrid.addEventListener('click', function (e) {
     var card = e.target.closest('.spot-card');
     if (!card) return;
-    state.activeId = card.getAttribute('data-id');
-    state.picked = [];
-    state.lastClueText = '';
-    renderCards();
-    renderStage();
+    selectSpot(card.getAttribute('data-id'), true);
+  });
+
+  passport.addEventListener('click', function (e) {
+    var st = e.target.closest('.stamp');
+    if (!st) return;
+    selectSpot(st.getAttribute('data-spot'), true);
+  });
+
+  favList.addEventListener('click', function (e) {
+    var chip = e.target.closest('.fav-chip');
+    if (!chip) return;
+    selectSpot(chip.getAttribute('data-spot'), true);
   });
 
   stageArea.addEventListener('click', function (e) {
-    var s = SPOTS.filter(function (x) { return x.id === state.activeId; })[0] || SPOTS[0];
+    var s = currentSpot();
+
     var cb = e.target.closest('.clue-btn');
     if (cb) {
       var cid = cb.getAttribute('data-clue');
       state.foundClues[s.id] = state.foundClues[s.id] || {};
       state.foundClues[s.id][cid] = true;
-      var found = s.clues.filter(function (x) { return x.id === cid; })[0];
+      var found = null;
+      for (var i = 0; i < s.clues.length; i++) if (s.clues[i].id === cid) found = s.clues[i];
       state.lastClueText = found ? found.text : '';
+      state.feedback = null;
+      save();
       renderStage();
+      renderCards();
       return;
     }
+
     var pb = e.target.closest('.puz-btn');
     if (pb) {
+      if (isDone(s)) return;
+      var stage = s.stages[stageIndex(s)];
+      if (!stage) return;
       var val = pb.getAttribute('data-opt');
-      if (!s.allowRepeat && state.picked.indexOf(val) >= 0) return;
-      if (state.picked.length < s.answer.length) state.picked.push(val);
-      renderStage();
-      return;
-    }
-    if (e.target.closest('#btnClearPuz')) {
-      state.picked = [];
-      renderStage();
-      return;
-    }
-    if (e.target.closest('#btnCheckPuz')) {
-      var ok = state.picked.length === s.answer.length && state.picked.every(function (v, i) { return v === s.answer[i]; });
-      if (ok) {
-        state.solved[s.id] = true;
-        save();
-        renderCards();
-        renderStage();
+      if (stage.answer.length === 1) {
+        state.picked = [val];
       } else {
-        var fb = document.getElementById('puzFeedback');
-        if (fb) fb.textContent = '机关没有反应哦，再看看上方场景线索的顺序提示～';
+        if (!stage.allowRepeat && state.picked.indexOf(val) >= 0) return;
+        if (state.picked.length < stage.answer.length) state.picked.push(val);
       }
+      state.feedback = null;
+      renderStage();
+      return;
+    }
+
+    var act = e.target.closest('[data-action]');
+    if (!act) return;
+    var action = act.getAttribute('data-action');
+
+    if (action === 'clear') {
+      state.picked = [];
+      state.feedback = null;
+      renderStage();
+      return;
+    }
+
+    if (action === 'check') {
+      if (isDone(s)) return;
+      var idx = stageIndex(s);
+      var cur = s.stages[idx];
+      if (!cur) return;
+      if (state.picked.length !== cur.answer.length) {
+        state.feedback = { ok: false, shake: true, text: '还差几步哦，把这一道机关的选择填满再验证～' };
+        renderStage();
+        return;
+      }
+      var ok = state.picked.every(function (v, i) { return v === cur.answer[i]; });
+      if (ok) {
+        state.progress[s.id] = idx + 1;
+        state.picked = [];
+        if (state.progress[s.id] >= s.stages.length) {
+          state.solved[s.id] = true;
+          state.justSolved = s.id;
+          state.feedback = { ok: true, text: '🎉 三道机关全部解开！印章已盖好，旅人日记解锁啦～' };
+          save();
+          renderAll();
+          setTimeout(function () { if (state.justSolved === s.id) { state.justSolved = null; renderPassport(); } }, 800);
+        } else {
+          state.feedback = { ok: true, text: '✨ 机关 ' + (idx + 1) + ' 解开啦！继续看看下一道机关吧～' };
+          save();
+          renderStage();
+          renderCards();
+          renderPassport();
+        }
+      } else {
+        var foundN = s.clues.filter(function (c) { return state.foundClues[s.id] && state.foundClues[s.id][c.id]; }).length;
+        var tip = cur.wrong || '机关没有反应，再看看线索～';
+        if (foundN < s.clues.length) tip += '（场景里还有 ' + (s.clues.length - foundN) + ' 条线索没看哦）';
+        state.feedback = { ok: false, shake: true, text: tip };
+        renderStage();
+      }
+      return;
+    }
+
+    if (action === 'like') {
+      state.likes[s.id] = !state.likes[s.id];
+      save();
+      renderStage();
+      return;
+    }
+
+    if (action === 'fav') {
+      state.favorites[s.id] = !state.favorites[s.id];
+      save();
+      renderFavShelf();
+      renderStage();
+      return;
+    }
+
+    if (action === 'inspire') {
+      openInspire(s);
+      return;
     }
   });
 
-  document.getElementById('resetAdv').addEventListener('click', function () {
-    state.solved = {};
-    state.picked = [];
-    save();
-    renderCards();
-    renderStage();
+  /* ---------- 灵感小票 ---------- */
+  var inspModal = document.getElementById('inspireModal');
+  var inspTitle = document.getElementById('inspTitle');
+  var inspBody = document.getElementById('inspBody');
+  var inspireSpot = null;
+
+  function buildInspiration(s) {
+    var shortTitle = s.diaryTitle.replace(/^《|》$/g, '');
+    var title = '借一缕「' + s.title + '」的心情';
+    var body = '今天读到一篇旅人日记，叫《' + shortTitle + '》。\n' +
+      '里面有一句话我挺喜欢：“' + s.diaryQuote + '”\n\n' +
+      '——我也来写写自己的今天：\n';
+    return { title: title, body: body };
+  }
+
+  function openInspire(s) {
+    inspireSpot = s;
+    var insp = buildInspiration(s);
+    inspTitle.value = insp.title;
+    inspBody.value = insp.body;
+    inspModal.classList.remove('hidden');
+    setTimeout(function () { inspTitle.focus(); }, 30);
+  }
+
+  function closeInspire() { inspModal.classList.add('hidden'); }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopy(text); });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+
+  function toast(text) {
+    var t = document.createElement('div');
+    t.textContent = text;
+    t.style.cssText = 'position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:99;background:rgba(38,58,80,.92);color:#fff;font-size:13px;padding:10px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(20,40,60,.25);transition:opacity .3s;max-width:88vw;text-align:center;';
+    document.body.appendChild(t);
+    setTimeout(function () { t.style.opacity = '0'; }, 2400);
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 2800);
+  }
+
+  function currentInspirationText() {
+    return inspTitle.value.trim() + '\n\n' + inspBody.value.trim();
+  }
+
+  document.getElementById('inspClose').addEventListener('click', closeInspire);
+  inspModal.addEventListener('click', function (e) { if (e.target === inspModal) closeInspire(); });
+
+  document.getElementById('inspCopy').addEventListener('click', function () {
+    copyText(currentInspirationText()).then(function (ok) {
+      toast(ok ? '灵感小票已复制，去写日记粘贴就好～' : '复制没成功，可以手动选中文字复制');
+    });
   });
 
-  renderCards();
-  renderStage();
+  document.getElementById('inspOpen').addEventListener('click', function () {
+    if (!inspireSpot) return;
+    var title = inspTitle.value.trim();
+    var body = inspBody.value.trim();
+    var spotId = inspireSpot.id;
+    try {
+      localStorage.setItem(INSPIRE_KEY, JSON.stringify({ from: 'adventure', spotId: spotId, title: title, body: body, ts: Date.now() }));
+    } catch (e) {}
+    copyText(title + '\n\n' + body);
+    closeInspire();
+    var url = '写日记.html?from=adventure&spot=' + encodeURIComponent(spotId) +
+      '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
+    var w = window.open(url, '_blank');
+    if (!w) { toast('浏览器拦住了新窗口，请允许弹出窗口，或直接点「写日记」粘贴已复制的灵感'); return; }
+    toast('已复制灵感，正在打开写日记…');
+    // 同源可访问时（例如通过本地服务器打开），自动帮写日记页填好标题和正文；被浏览器拦截时已复制到剪贴板，可直接粘贴
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      if (tries > 40 || w.closed) { clearInterval(timer); return; }
+      try {
+        var doc = w.document;
+        if (!doc || doc.readyState !== 'complete') return;
+        var app = doc.getElementById('viewApp');
+        var t = doc.getElementById('dTitle');
+        var b = doc.getElementById('dBody');
+        if (app && !app.classList.contains('hidden') && t && b) {
+          if (!t.value && !b.value) {
+            t.value = title;
+            b.value = body;
+            t.dispatchEvent(new Event('input', { bubbles: true }));
+            b.dispatchEvent(new Event('input', { bubbles: true }));
+            if (typeof doc.defaultView.focus === 'function') doc.defaultView.focus();
+          }
+          clearInterval(timer);
+        }
+      } catch (err) { clearInterval(timer); }
+    }, 300);
+  });
+
+  /* ---------- 地球进度刷新 ---------- */
+  document.getElementById('btnSyncEarth').addEventListener('click', function () {
+    renderEarth();
+    renderStage();
+    toast('已重新读取《地球任务簿》进度～');
+  });
+  window.addEventListener('storage', function (ev) {
+    if (ev.key === EARTH_KEY) { renderEarth(); renderStage(); }
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) { renderEarth(); renderStage(); }
+  });
+
+  /* ---------- 重置 ---------- */
+  document.getElementById('resetAdv').addEventListener('click', function () {
+    if (!window.confirm('确定要清空探险模式的印章、机关进度、点赞和收藏吗？《地球任务簿》的存档不会受影响。')) return;
+    state.solved = {}; state.progress = {}; state.foundClues = {}; state.picked = [];
+    state.likes = {}; state.favorites = {}; state.activeId = 'snow';
+    state.lastClueText = ''; state.feedback = null; state.justSolved = null;
+    save();
+    renderAll();
+    toast('探险进度已重置，可以重新出发啦～');
+  });
+
+  renderEarth();
+  renderAll();
 })();
 </script>
 </body>
