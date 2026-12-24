@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>晴天小行星 · 小球心事簿</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;background:#8ec6f4;color:#2f5cc4;
+    font-family:"YouYuan","幼圆","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;
+    -webkit-tap-highlight-color:transparent;user-select:none;touch-action:manipulation;
+  }
+
+  /* ---------- 封面舞台：始终铺满整个屏幕（cover），没有任何留边 ---------- */
+  .stage{
+    position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:1;
+    width:max(100vw,239.96vh);height:max(41.67vw,100vh);
+    overflow:hidden;isolation:isolate;
+    animation:stageIn .8s ease-out both;
+  }
+  @keyframes stageIn{from{opacity:0;transform:translate(-50%,-49.4%) scale(.992)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+  .cover{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;pointer-events:none;z-index:0}
+  .cover.m{display:none}
+
+  /* ---------- 动态图层：雾状云朵 + 萤火微光（canvas） ---------- */
+  #fx{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;z-index:2}
+
+  /* ---------- 三个透明点击区，直接压在原图按钮上 ---------- */
+  .hot{position:absolute;inset:0;z-index:3;pointer-events:none}
+  .hot.m{display:none}
+  .hs{
+    position:absolute;display:block;pointer-events:auto;cursor:pointer;
+    padding:0;margin:0;border:0;border-radius:999px;background:transparent;
+    text-decoration:none;color:transparent;font-size:0;line-height:0;
+    -webkit-appearance:none;appearance:none;
+    transition:background .25s ease,box-shadow .3s ease;
+  }
+  .hs:hover{
+    background:rgba(255,255,255,.13);
+    box-shadow:0 0 0 3px rgba(255,255,255,.5), 0 0 30px 9px rgba(255,246,200,.72), inset 0 0 24px rgba(255,255,255,.3);
+  }
+  .hs:focus-visible{
+    outline:none;background:rgba(255,255,255,.13);
+    box-shadow:0 0 0 3px #ffd867, 0 0 30px 9px rgba(255,246,200,.72), inset 0 0 24px rgba(255,255,255,.3);
+  }
+  .hs:active{background:rgba(255,255,255,.3)}
+
+  /* 电脑端扩图后（2258×941，左右各延展 293px）按钮位置 */
+  .hot.d .h1{left:40.478%;top:60.36%;width:18.955%;height:10.31%}
+  .hot.d .h2{left:40.478%;top:71.52%;width:18.689%;height:10.52%}
+  .hot.d .h3{left:40.434%;top:82.68%;width:19.043%;height:10.31%}
+  /* 手机端扩图后（941×2040，上下各延展 184px）按钮位置 */
+  .hot.m .h1{left:26.57%;top:56.373%;width:48.67%;height:5.882%}
+  .hot.m .h2{left:27.10%;top:63.088%;width:47.61%;height:5.784%}
+  .hot.m .h3{left:27.10%;top:69.363%;width:47.93%;height:5.833%}
+
+  /* ---------- 设置弹窗 ---------- */
+  .mask{position:fixed;inset:0;z-index:50;display:grid;place-items:center;padding:18px;
+    background:rgba(36,82,150,.36);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    opacity:0;pointer-events:none;transition:opacity .25s}
+  .mask.on{opacity:1;pointer-events:auto}
+  .mask[hidden]{display:none}
+  .modal{
+    width:min(440px,94vw);border-radius:30px;padding:26px 26px 22px;position:relative;
+    background:linear-gradient(180deg,#fffef9 0%,#fff6dd 100%);
+    border:4px solid #4a7fd8;box-shadow:0 0 0 5px #fffdf6, 0 0 0 8px #4a7fd8, 0 22px 50px rgba(20,60,130,.35);
+    transform:translateY(18px) scale(.94);transition:transform .3s cubic-bezier(.34,1.56,.64,1);
+  }
+  .mask.on .modal{transform:translateY(0) scale(1)}
+  .modal h2{margin:0 0 4px;font-size:26px;color:#2b5fc2;letter-spacing:3px;display:flex;align-items:center;gap:8px}
+  .modal h2 .m-ico{width:30px;height:30px;display:inline-block}
+  .modal .sub{margin:0 0 16px;font-size:13.5px;color:#6a86b0;font-family:"Microsoft YaHei",sans-serif;line-height:1.6}
+  .opt{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 14px;margin-bottom:10px;border-radius:18px;
+    background:rgba(255,255,255,.8);border:2px solid #d5e5fa;cursor:pointer;font-family:"Microsoft YaHei",sans-serif}
+  .opt:hover{border-color:#8fb6ea;background:#fff}
+  .opt b{display:block;font-size:15px;color:#33588f;margin-bottom:3px}
+  .opt em{display:block;font-style:normal;font-size:12px;color:#7f97bc;line-height:1.5}
+  .sw{flex:0 0 auto;appearance:none;-webkit-appearance:none;width:52px;height:30px;border-radius:99px;background:#c9d9f0;position:relative;cursor:pointer;transition:background .2s;border:0;outline:0}
+  .sw::after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 2px 5px rgba(30,70,130,.3);transition:transform .22s cubic-bezier(.34,1.56,.64,1)}
+  .sw:checked{background:linear-gradient(135deg,#7ab4ee,#4a86dc)}
+  .sw:checked::after{transform:translateX(22px)}
+  .sw:focus-visible{box-shadow:0 0 0 3px rgba(74,127,216,.35)}
+  .m-ok{display:block;width:100%;margin-top:6px;height:48px;border-radius:24px;border:3px solid #4a7fd8;cursor:pointer;
+    font-family:inherit;font-weight:900;font-size:18px;letter-spacing:4px;color:#2b5fc2;
+    background:linear-gradient(180deg,#fffef9,#ffeec0);box-shadow:0 5px 0 rgba(36,86,158,.2);transition:transform .15s}
+  .m-ok:hover{transform:translateY(-2px)}
+  .m-ok:active{transform:translateY(1px)}
+  .m-x{position:absolute;right:16px;top:16px;width:34px;height:34px;border-radius:50%;border:2px solid #c9dcf6;background:#fff;color:#4a7fd8;font-size:18px;font-weight:900;cursor:pointer;line-height:1}
+  .m-x:hover{background:#eaf3ff}
+
+  /* ---------- 登录 / 注册弹窗 ---------- */
+  .modal.auth{width:min(400px,92vw);padding:26px 26px 22px}
+  .auth-tabs{display:flex;gap:6px;padding:5px;margin-bottom:16px;border-radius:17px;background:#e8f1ff;border:2px solid #cfe1fa}
+  .auth-tab{flex:1;height:40px;border:0;border-radius:12px;background:transparent;cursor:pointer;
+    font-family:inherit;font-weight:900;font-size:16px;letter-spacing:3px;color:#7896c4;transition:background .2s,color .2s,box-shadow .2s}
+  .auth-tab:hover{color:#3f72cc}
+  .auth-tab.on{background:linear-gradient(180deg,#fffef9,#ffeec0);color:#2b5fc2;box-shadow:0 2px 0 rgba(36,86,158,.16), inset 0 0 0 2px #f2cd74}
+  .auth-tab:focus-visible{outline:2px solid #6a9ee6;outline-offset:1px}
+  .field{display:flex;align-items:center;gap:10px;height:50px;padding:0 14px;margin-bottom:12px;border-radius:16px;
+    background:#fff;border:2px solid #cfe1fa;transition:border-color .2s,box-shadow .2s;font-family:"Microsoft YaHei",sans-serif}
+  .field:focus-within{border-color:#6a9ee6;box-shadow:0 0 0 4px rgba(106,158,230,.18)}
+  .field svg{width:20px;height:20px;flex:0 0 auto}
+  .field input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;
+    font-family:"Microsoft YaHei",sans-serif;font-size:16px;color:#274c8f;user-select:text;-webkit-user-select:text}
+  .field input::placeholder{color:#9db3d4}
+  .auth-err{min-height:19px;margin:0 0 6px;padding-left:4px;font-family:"Microsoft YaHei",sans-serif;font-size:12.5px;color:#e06a6a;line-height:1.5}
+  .auth-submit{margin-top:0}
+  .auth-hint{margin:12px 0 0;font-family:"Microsoft YaHei",sans-serif;font-size:12px;color:#8aa2c5;line-height:1.7;text-align:center}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}
+  .modal.shake{animation:shake .36s ease}
+
+  /* ---------- 进入游戏的云朵转场 ---------- */
+  .veil{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:0;transition:opacity .36s ease;
+    background:radial-gradient(120% 90% at 50% 46%,#ffffff 0%,#eaf6ff 42%,#bfe3fb 100%);
+    display:grid;place-items:center}
+  .veil .veil-txt{font-weight:900;font-size:clamp(20px,4vw,36px);letter-spacing:.22em;color:#2b5fc2;opacity:0;transform:translateY(8px);transition:.35s .08s}
+  body.launching .veil{opacity:1}
+  body.launching .veil .veil-txt{opacity:1;transform:none}
+  body.launching .stage{transform:translate(-50%,-50%) scale(1.035);transition:transform .5s ease}
+  body.launching .hot{pointer-events:none}
+
+  body.no-anim .stage{animation:none !important;transform:translate(-50%,-50%) !important}
+  body.no-anim .veil{display:none}
+  body.no-anim.launching .stage{transform:translate(-50%,-50%) scale(1.035) !important}
+  body.no-cursor #cursorFx{display:none !important}
+
+  /* ---------- 竖屏手机：使用手机端封面 ---------- */
+  @media (max-aspect-ratio: 1/1){
+    .stage{width:max(100vw,46.13vh);height:max(216.79vw,100vh)}
+    .cover.d{display:none}
+    .cover.m{display:block}
+    .hot.d{display:none}
+    .hot.m{display:block}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .stage{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <img class="cover d" src="首页-电脑.webp" alt="晴天小行星：云朵上的小球与芽芽、专注自习室、情绪扭蛋机、写日记、探索地球" draggable="false">
+  <img class="cover m" src="首页-手机.webp" alt="晴天小行星（手机版封面）：云朵上的小球与芽芽、情绪扭蛋机、写日记、探索地球" draggable="false">
+
+  <!-- 雾状云朵 + 萤火微光 -->
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- 电脑端透明点击区（压在原图按钮上，无任何绘制） -->
+  <nav class="hot d" aria-label="主菜单">
+    <a class="hs h1" href="桌宠.html" data-go="start" aria-label="开始游戏"></a>
+    <button class="hs h2" type="button" data-go="set" aria-label="设置"></button>
+    <button class="hs h3" type="button" data-go="login" aria-label="登录 / 注册"></button>
+  </nav>
+  <!-- 手机端透明点击区 -->
+  <nav class="hot m" aria-label="主菜单">
+    <a class="hs h1" href="桌宠.html" data-go="start" aria-label="开始游戏"></a>
+    <button class="hs h2" type="button" data-go="set" aria-label="设置"></button>
+    <button class="hs h3" type="button" data-go="login" aria-label="登录 / 注册"></button>
+  </nav>
+</main>
+
+<!-- 设置弹窗 -->
+<div class="mask" id="setMask" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+    <button class="m-x" id="setCloseX" type="button" aria-label="关闭设置">×</button>
+    <h2 id="setTitle">
+      <span class="m-ico" aria-hidden="true">
+        <svg viewBox="-16 -16 32 32"><path d="M0 -13 L3.6 -4.2 L13 -4.2 L5.6 1.7 L8.4 10.6 L0 5.3 L-8.4 10.6 L-5.6 1.7 L-13 -4.2 L-3.6 -4.2 Z" fill="#ffe270" stroke="#f0b12c" stroke-width="3" stroke-linejoin="round"/></svg>
+      </span>
+      设置
+    </h2>
+    <p class="sub">调整首页上的小效果，改动会立刻生效并保存在这台设备上。</p>
+    <label class="opt">
+      <span><b>动态效果</b><em>雾状云朵缓缓飘过，萤火微光在画面中轻轻闪烁</em></span>
+      <input class="sw" type="checkbox" id="optAnim" checked>
+    </label>
+    <label class="opt">
+      <span><b>鼠标星尘</b><em>鼠标划过时留下萤火与星芒，点击泛起涟漪</em></span>
+      <input class="sw" type="checkbox" id="optCursor" checked>
+    </label>
+    <label class="opt">
+      <span><b>轻音效</b><em>悬停、点击按钮时的小铃音</em></span>
+      <input class="sw" type="checkbox" id="optSound" checked>
+    </label>
+    <button class="m-ok" id="setClose" type="button">知 道 啦</button>
+  </div>
+</div>
+
+<!-- 登录 / 注册弹窗 -->
+<div class="mask" id="loginMask" hidden>
+  <div class="modal auth" id="authBox" role="dialog" aria-modal="true" aria-labelledby="authTitleTxt">
+    <button class="m-x" id="loginCloseX" type="button" aria-label="关闭登录注册">×</button>
+    <h2>
+      <span class="m-ico" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4" fill="#ffe270" stroke="#f0b12c" stroke-width="2.4"/>
+          <path d="M4.5 20.5c1.2-4.2 4-6.4 7.5-6.4s6.3 2.2 7.5 6.4" stroke="#4a7fd8" stroke-width="2.6"/>
+        </svg>
+      </span>
+      <span id="authTitleTxt">登录</span>
+    </h2>
+    <p class="sub" id="authSub">输入用户名和密码，登录后直接进入桌宠星球，和你的小球一起生活。</p>
+    <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+      <button class="auth-tab on" id="tabLogin" type="button" role="tab" aria-selected="true">登录</button>
+      <button class="auth-tab" id="tabReg" type="button" role="tab" aria-selected="false">注册</button>
+    </div>
+    <form id="authForm" novalidate autocomplete="off">
+      <label class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7d9dcc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.2-4.2 4-6.4 7.5-6.4s6.3 2.2 7.5 6.4"/>
+        </svg>
+        <input id="inName" type="text" maxlength="12" placeholder="用户名" autocomplete="username" spellcheck="false" aria-label="用户名">
+      </label>
+      <label class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#7d9dcc" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="5" y="10.5" width="14" height="10" rx="3" fill="#fff3c9"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/><circle cx="12" cy="15.5" r="1.4" fill="#7d9dcc" stroke="none"/>
+        </svg>
+        <input id="inPwd" type="password" maxlength="32" placeholder="密码" autocomplete="current-password" aria-label="密码">
+      </label>
+      <p class="auth-err" id="authErr" role="alert" aria-live="polite"></p>
+      <button class="m-ok auth-submit" id="authSubmit" type="submit">登 录</button>
+    </form>
+    <p class="auth-hint" id="authHint"></p>
+  </div>
+</div>
+
+<!-- 进入游戏转场 -->
+<div class="veil" id="veil" aria-hidden="true"><span class="veil-txt" id="veilTxt">进入小球心事星球…</span></div>
+
+<script src="鼠标特效.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (s) { return document.querySelector(s); };
+  var $$ = function (s) { return Array.prototype.slice.call(document.querySelectorAll(s)); };
+  var body = document.body;
+  var STORE = 'xq.home.v1';
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* ================= 设置 ================= */
+  var S = { anim: !reduced, cursor: !reduced, sound: true };
+  try {
+    var saved = JSON.parse(localStorage.getItem(STORE) || 'null');
+    if (saved && typeof saved === 'object') {
+      if (typeof saved.anim === 'boolean') S.anim = saved.anim;
+      if (typeof saved.cursor === 'boolean') S.cursor = saved.cursor;
+      if (typeof saved.sound === 'boolean') S.sound = saved.sound;
+    }
+  } catch (e) {}
+  var optAnim = $('#optAnim'), optCursor = $('#optCursor'), optSound = $('#optSound');
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) {} }
+
+  /* ================= 轻音效（WebAudio 合成） ================= */
+  var ac = null;
+  function tone(freq, when, dur, type, vol) {
+    if (!S.sound) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      ac = ac || new AC();
+      if (ac.state === 'suspended') ac.resume();
+      var t = ac.currentTime + when;
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = type || 'sine'; o.frequency.value = freq;
+      g.gain.setValueAtTime(.0001, t);
+      g.gain.linearRampToValueAtTime(vol || .06, t + .02);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+      o.connect(g); g.connect(ac.destination);
+      o.start(t); o.stop(t + dur + .05);
+    } catch (e) {}
+  }
+  function tick() { tone(960, 0, .1, 'sine', .03); }
+  function chime() { [523.25, 659.25, 783.99].forEach(function (f, i) { tone(f, i * .065, .32, 'triangle', .055); }); }
+
+  /* ================= 动态图层：雾状云朵 + 萤火微光 ================= */
+  var stage = $('#stage'), cv = $('#fx'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, running = false, raf = 0, lastT = 0, T = 0;
+  var clouds = [], flies = [];
+  var seed = 20261223;
+  function rnd() { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
+
+  function softBlob(g, cx, cy, rx, ry, a, rot) {
+    g.save();
+    g.translate(cx, cy);
+    if (rot) g.rotate(rot);
+    g.scale(rx, ry);
+    var gr = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gr.addColorStop(0, 'rgba(255,255,255,' + a + ')');
+    gr.addColorStop(0.45, 'rgba(255,255,255,' + (a * 0.70) + ')');
+    gr.addColorStop(0.80, 'rgba(255,255,255,' + (a * 0.26) + ')');
+    gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr;
+    g.beginPath(); g.arc(0, 0, 1, 0, 6.2832); g.fill();
+    g.restore();
+  }
+
+  /* 每朵云雾预渲染成一片柔和的云团：底部平缓、顶部起伏、四周虚化成雾 */
+  function makeCloudSprite(c) {
+    var L = c.len * W, rB = c.hh * H;
+    var sw = Math.ceil(L + rB * 3.0), sh = Math.ceil(rB * 4.0);
+    var s = document.createElement('canvas');
+    s.width = sw; s.height = sh;
+    var g = s.getContext('2d');
+    var cx = sw / 2, cy = sh / 2;
+    var p = c.ph;
+    softBlob(g, cx, cy + rB * 0.08, L * 0.46, rB * 0.95, 0.52, 0);                                   // 主雾带
+    softBlob(g, cx + Math.sin(p) * L * 0.02, cy + rB * 0.30, L * 0.52, rB * 0.52, 0.40, 0);          // 底部平缓雾层
+    softBlob(g, cx - L * 0.21 + Math.sin(p * 1.7) * L * 0.03, cy - rB * 0.30, L * 0.24, rB * 0.80, 0.42, -0.06); // 顶部云冠·左
+    softBlob(g, cx + L * 0.02 + Math.cos(p * 1.4) * L * 0.03, cy - rB * 0.42, L * 0.22, rB * 0.76, 0.38, 0.04);  // 顶部云冠·中
+    softBlob(g, cx + L * 0.23 + Math.sin(p * 2.2) * L * 0.03, cy - rB * 0.26, L * 0.22, rB * 0.72, 0.38, 0.07);  // 顶部云冠·右
+    softBlob(g, cx - L * 0.35 + Math.cos(p * 1.1) * L * 0.03, cy + rB * 0.06, L * 0.16, rB * 0.52, 0.28, 0);      // 两侧散开的薄雾
+    softBlob(g, cx + L * 0.35 + Math.sin(p * 1.9) * L * 0.03, cy + rB * 0.06, L * 0.16, rB * 0.52, 0.28, 0);
+    c.spr = s;
+  }
+
+  function build() {
+    seed = 20261223;
+    clouds.length = 0; flies.length = 0;
+    var portrait = W < H;
+    var nC = portrait ? 5 : 6;
+    for (var i = 0; i < nC; i++) {
+      var c = {
+        x: rnd(),
+        y: 0.08 + rnd() * 0.84,
+        len: (portrait ? 0.44 : 0.27) + rnd() * (portrait ? 0.30 : 0.20),
+        hh: 0.040 + rnd() * 0.026,
+        sp: (0.004 + rnd() * 0.0075) * (rnd() < 0.22 ? -1 : 1),
+        a: 0.60 + rnd() * 0.30,
+        fade: 0.10 + rnd() * 0.10,
+        ph: rnd() * 6.28,
+        sc: 1
+      };
+      makeCloudSprite(c);
+      clouds.push(c);
+    }
+    var nF = portrait ? 22 : 34;
+    for (var j = 0; j < nF; j++) {
+      flies.push({
+        x: 0.02 + rnd() * 0.96,
+        y: 0.06 + rnd() * 0.88,
+        vx: (rnd() - 0.5) * 0.012,
+        vy: (rnd() - 0.5) * 0.008,
+        r: 1.9 + rnd() * 2.2,
+        blink: 0.55 + rnd() * 1.6,
+        ph: rnd() * 6.28,
+        w: 0.25 + rnd() * 0.6,
+        hue: rnd(),
+        star: rnd() < 0.22
+      });
+    }
+  }
+
+  function resize() {
+    var r = stage.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    W = r.width; H = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    build();
+  }
+
+  function frame(ts) {
+    if (!running) return;
+    var dt = Math.min(0.05, (ts - lastT) / 1000 || 0.016);
+    lastT = ts; T += dt;
+    ctx.clearRect(0, 0, W, H);
+
+    /* --- 雾状云朵：半透明白色柔雾，缓慢横飘 --- */
+    for (var i = 0; i < clouds.length; i++) {
+      var c = clouds[i];
+      c.x += c.sp * dt;
+      if (c.x > 1.32) c.x = -0.32;
+      if (c.x < -0.32) c.x = 1.32;
+      var fade = Math.max(0, Math.min(1, Math.min(c.x, 1 - c.x) / c.fade));
+      if (fade <= 0) continue;
+      var pulse = 1 + 0.10 * Math.sin(T * 0.23 + c.ph);
+      var cx = c.x * W + Math.sin(T * 0.08 + c.ph) * W * 0.008;
+      var cy = c.y * H + Math.sin(T * 0.15 + c.ph * 1.7) * H * 0.012;
+      var sc = c.sc * (1 + 0.03 * Math.sin(T * 0.19 + c.ph));
+      var sw = c.spr.width * sc, sh = c.spr.height * sc;
+      ctx.globalAlpha = Math.min(1, fade * pulse) * c.a;
+      ctx.drawImage(c.spr, cx - sw / 2, cy - sh / 2, sw, sh);
+    }
+    ctx.globalAlpha = 1;
+
+    /* --- 萤火微光：暖黄小光点缓慢游走、明暗呼吸 --- */
+    ctx.globalCompositeOperation = 'lighter';
+    var k = Math.max(0.55, Math.min(1.35, Math.sqrt(W / 1200)));
+    for (var j = 0; j < flies.length; j++) {
+      var f = flies[j];
+      f.x += (f.vx + Math.sin(T * f.w + f.ph) * 0.006) * dt;
+      f.y += (f.vy + Math.cos(T * f.w * 0.83 + f.ph * 1.3) * 0.004) * dt;
+      if (f.x < 0.02) { f.x = 0.02; f.vx = Math.abs(f.vx); }
+      if (f.x > 0.98) { f.x = 0.98; f.vx = -Math.abs(f.vx); }
+      if (f.y < 0.06) { f.y = 0.06; f.vy = Math.abs(f.vy); }
+      if (f.y > 0.94) { f.y = 0.94; f.vy = -Math.abs(f.vy); }
+      var b = 0.5 + 0.5 * Math.sin(T * f.blink + f.ph);
+      var a = 0.22 + 0.78 * Math.pow(b, 1.8);
+      var x = f.x * W, y = f.y * H;
+      var core = f.r * k, R = core * 8.2;
+      var cr = f.hue < 0.7 ? '255,238,150' : '214,255,180';
+      var gr = ctx.createRadialGradient(x, y, 0, x, y, R);
+      gr.addColorStop(0, 'rgba(' + cr + ',' + (0.95 * a) + ')');
+      gr.addColorStop(0.30, 'rgba(' + cr + ',' + (0.42 * a) + ')');
+      gr.addColorStop(1, 'rgba(' + cr + ',0)');
+      ctx.fillStyle = gr;
+      ctx.beginPath(); ctx.arc(x, y, R, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,250,' + (0.98 * a) + ')';
+      ctx.beginPath(); ctx.arc(x, y, core * (0.50 + 0.30 * b), 0, 6.2832); ctx.fill();
+      if (f.star) {
+        var LL = core * 9 * (0.75 + 0.25 * b);
+        var lg = ctx.createLinearGradient(x - LL, y, x + LL, y);
+        lg.addColorStop(0, 'rgba(255,250,210,0)'); lg.addColorStop(0.5, 'rgba(255,252,226,' + (0.85 * a) + ')'); lg.addColorStop(1, 'rgba(255,250,210,0)');
+        ctx.fillStyle = lg; ctx.fillRect(x - LL, y - 0.7 * k, LL * 2, 1.4 * k);
+        var lg2 = ctx.createLinearGradient(x, y - LL, x, y + LL);
+        lg2.addColorStop(0, 'rgba(255,250,210,0)'); lg2.addColorStop(0.5, 'rgba(255,252,226,' + (0.85 * a) + ')'); lg2.addColorStop(1, 'rgba(255,250,210,0)');
+        ctx.fillStyle = lg2; ctx.fillRect(x - 0.7 * k, y - LL, 1.4 * k, LL * 2);
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    raf = requestAnimationFrame(frame);
+  }
+
+  function startFx() {
+    if (running || !ctx) return;
+    running = true; lastT = performance.now();
+    raf = requestAnimationFrame(frame);
+  }
+  function stopFx() {
+    running = false; cancelAnimationFrame(raf);
+    if (ctx) ctx.clearRect(0, 0, W, H);
+  }
+
+  function apply() {
+    body.classList.toggle('no-anim', !S.anim);
+    body.classList.toggle('no-cursor', !S.cursor);
+    optAnim.checked = S.anim; optCursor.checked = S.cursor; optSound.checked = S.sound;
+    if (S.anim) startFx(); else stopFx();
+  }
+
+  if (window.ResizeObserver) new ResizeObserver(function () { resize(); }).observe(stage);
+  window.addEventListener('resize', resize);
+  resize();
+  apply();
+
+  /* ================= 设置弹窗 ================= */
+  var mask = $('#setMask'), lastFocus = null, closeTimer = 0;
+  function openSet() {
+    clearTimeout(closeTimer);
+    lastFocus = document.activeElement;
+    mask.hidden = false;
+    requestAnimationFrame(function () { mask.classList.add('on'); });
+    setTimeout(function () { $('#setClose').focus(); }, 60);
+  }
+  function closeSet() {
+    mask.classList.remove('on');
+    closeTimer = setTimeout(function () { mask.hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }, 260);
+  }
+  $('#setClose').addEventListener('click', function () { tick(); closeSet(); });
+  $('#setCloseX').addEventListener('click', closeSet);
+  mask.addEventListener('click', function (e) { if (e.target === mask) closeSet(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (loginMask.classList.contains('on')) closeLogin();
+    else if (mask.classList.contains('on')) closeSet();
+  });
+  optAnim.addEventListener('change', function () { S.anim = optAnim.checked; apply(); save(); if (S.anim) tick(); });
+  optCursor.addEventListener('change', function () { S.cursor = optCursor.checked; apply(); save(); if (S.cursor) tick(); });
+  optSound.addEventListener('change', function () { S.sound = optSound.checked; save(); tick(); });
+
+  /* ================= 账号：与 写日记.html / 桌宠.html 共用 xq.diary.v6 ================= */
+  var DKEY = 'xq.diary.v6';
+  var AVATARS = ['🌱', '🍀', '🦌', '🌙', '⭐', '🍊', '🌻', '🐳', '🍑', '🐣'];
+  var COLORS = ['#dff0e3', '#e3f0ff', '#ffeede', '#f1e6ff', '#fff3c9', '#ffe4e6', '#dff6f2', '#e9edf3'];
+  function hashPwd(s) {
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return 'h' + h.toString(36);
+  }
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+  /* 全新浏览器首次注册/登录时，按 写日记.html 的初始数据生成演示内容，保证两边账号、日记互通且演示数据不丢失 */
+  function seedDiaryDB() {
+    var now = Date.now(), H = 36e5, D = 864e5, p = hashPwd('1234');
+    var users = [
+      { id: 'u_man', name: '小满', emoji: '🌱', color: '#dff0e3', bio: '正在学着和自己好好相处', friends: ['u_he'], pwd: p, demo: true },
+      { id: 'u_he', name: '阿禾', emoji: '🍀', color: '#e3f0ff', bio: '偶尔 emo，但很好哄', friends: ['u_man', 'u_lu'], pwd: p, demo: true },
+      { id: 'u_lu', name: '小鹿', emoji: '🦌', color: '#ffeede', bio: '慢慢来，比较快', friends: ['u_he'], pwd: p, demo: true }
+    ];
+    function c(id_, text, ago) { return { id: uid(), uid: id_, text: text, ts: now - ago }; }
+    function dd(authorId, visibility, mood, title, body, ts, likes, comments) {
+      return { id: uid(), authorId: authorId, visibility: visibility, mood: mood, title: title, body: body, ts: ts, likes: likes || [], comments: comments || [] };
+    }
+    var d3c = [c('u_lu', '好温柔的一封信，看哭了😭', 2 * D), c('u_he', '你一直都很棒！', 2 * D + 2 * H)];
+    d3c.push({ id: uid(), uid: 'u_man', text: '谢谢小鹿，抱抱你～能被你读懂真好', ts: now - 2 * D + 3 * H, replyTo: 'u_lu', replyToCid: d3c[0].id });
+    var diaries = [
+      dd('u_man', 'private', 'tired', '有点累的一天',
+        '今天满课，晚上还要赶小组作业……回到宿舍只想躺着。明明好像什么都没做成，却觉得好累。', now - 5 * H, [], []),
+      dd('u_man', 'friends', 'calm', '图书馆的下午',
+        '在图书馆靠窗的位置坐了一下午，阳光落在书页上，突然觉得安静下来也挺好的。',
+        now - D - 3 * H, ['u_he'], [c('u_he', '窗边那个位置我也喜欢，下次一起呀～', D + 1 * H)]),
+      dd('u_man', 'public', 'happy', '给自己的一封小信',
+        '亲爱的小满：\n今天你鼓起勇气举手回答了问题，虽然声音有点抖，但你做到了。\n希望你一直记得，慢一点也没关系。',
+        now - 3 * D, ['u_he', 'u_lu'], d3c),
+      dd('u_he', 'friends', 'down', '和室友闹别扭了',
+        '因为值日的事和室友吵了两句，其实也不是什么大事，但就是心里堵得慌，不知道该怎么开口和好。',
+        now - 2 * H, [], [c('u_man', '抱抱，先冷静一下，明天买杯奶茶递过去试试？', H)]),
+      dd('u_he', 'public', 'happy', '周末去爬山啦',
+        '六点起床去爬山，山顶的风好大，云就在脚边。累是真的累，开心也是真的开心！',
+        now - D - 6 * H, ['u_man', 'u_lu'], [
+          c('u_lu', '羡慕！下次带我一个', 20 * H),
+          c('u_man', '照片呢照片呢（伸手）', 18 * H)
+        ]),
+      dd('u_lu', 'public', 'hopeful', '面试前一天',
+        '明天要去参加社团的面试，稿子背了三遍，希望明天不要紧张到忘词。加油小鹿！',
+        now - 2 * D, ['u_he'], [
+          c('u_he', '一定可以的！', 2 * D - H),
+          c('u_man', '加油！结束后记得来报喜～', 2 * D - 2 * H)
+        ]),
+      dd('u_lu', 'friends', 'anxious', '晚上又睡不着',
+        '躺下之后脑子就开始转个不停，把明天的事想了一遍又一遍。越想睡越睡不着。',
+        now - 30 * H, [], [c('u_he', '试试把脑子里想的事写到纸上，告诉自己“明天再处理”～', 28 * H)]),
+      dd('u_lu', 'private', 'calm', '只给自己的角落',
+        '其实我有时候也会怀疑自己是不是不够好。但没关系，这是我一个人的角落，写完就轻松一点了。',
+        now - 4 * D, [], [])
+    ];
+    function svgImg(w, h, body) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>');
+    }
+    diaries[4].images = [
+      svgImg(800, 500, '<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="0.55" stop-color="#ffb48a"/><stop offset="1" stop-color="#f7e3c8"/></linearGradient></defs><rect width="800" height="500" fill="url(#a)"/><circle cx="560" cy="225" r="74" fill="#fff3c4"/><ellipse cx="170" cy="160" rx="90" ry="26" fill="#fff" opacity="0.75"/><ellipse cx="255" cy="132" rx="60" ry="20" fill="#fff" opacity="0.7"/><path d="M0 380 L170 220 L300 340 L430 190 L640 390 L800 290 L800 500 L0 500 Z" fill="#a7b8d6"/><path d="M0 425 L140 320 L280 415 L400 340 L560 440 L800 375 L800 500 L0 500 Z" fill="#6f86ad"/>'),
+      svgImg(800, 500, '<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#89bdf0"/><stop offset="1" stop-color="#dff0ff"/></linearGradient></defs><rect width="800" height="500" fill="url(#b)"/><circle cx="160" cy="115" r="50" fill="#fff7cf"/><ellipse cx="460" cy="160" rx="120" ry="34" fill="#fff" opacity="0.9"/><ellipse cx="560" cy="132" rx="80" ry="26" fill="#fff" opacity="0.85"/><ellipse cx="360" cy="195" rx="70" ry="22" fill="#fff" opacity="0.7"/><path d="M0 500 L0 400 L230 260 L430 410 L600 310 L800 440 L800 500 Z" fill="#6d8fb8"/><path d="M230 260 L290 305 L252 320 L230 305 L205 326 Z" fill="#fff" opacity="0.85"/>')
+    ];
+    var seedEmotions = ['tired', 'calm', 'hopeful', 'down', 'happy', 'anxious', 'anxious', 'sad'];
+    diaries.forEach(function (d, i) { d.aiMood = seedEmotions[i]; d.aiMoodSrc = 'local'; });
+    var requests = [{ id: uid(), from: 'u_lu', to: 'u_man', ts: now - 3 * H }];
+    var notices = [];
+    diaries.forEach(function (d) {
+      (d.likes || []).forEach(function (lid) {
+        if (lid === d.authorId) return;
+        var lts = d.ts + 2 * H;
+        notices.push({ id: uid(), to: d.authorId, from: lid, type: 'like', did: d.id, ts: lts, read: (now - lts) > 30 * H });
+      });
+      (d.comments || []).forEach(function (cm) {
+        if (cm.replyTo && cm.replyTo !== cm.uid && cm.replyTo !== d.authorId) {
+          notices.push({ id: uid(), to: cm.replyTo, from: cm.uid, type: 'reply', did: d.id, cid: cm.id, text: cm.text, ts: cm.ts, read: (now - cm.ts) > 30 * H });
+        }
+        if (cm.uid !== d.authorId) {
+          notices.push({ id: uid(), to: d.authorId, from: cm.uid, type: cm.replyTo === d.authorId ? 'reply' : 'comment', did: d.id, cid: cm.id, text: cm.text, ts: cm.ts, read: (now - cm.ts) > 30 * H });
+        }
+      });
+    });
+    notices.sort(function (a, b) { return b.ts - a.ts; });
+    return { v: 6, users: users, diaries: diaries, requests: requests, notices: notices, session: null };
+  }
+  function currentUser() {
+    try {
+      var db = JSON.parse(localStorage.getItem(DKEY) || 'null');
+      if (db && Array.isArray(db.users) && db.session) {
+        for (var i = 0; i < db.users.length; i++) if (db.users[i] && db.users[i].id === db.session) return db.users[i];
+      }
+    } catch (e) {}
+    return null;
+  }
+  function loadDiaryDB() {
+    try {
+      var raw = localStorage.getItem(DKEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && Array.isArray(o.users) && Array.isArray(o.diaries)) {
+          if (!Array.isArray(o.requests)) o.requests = [];
+          if (!Array.isArray(o.notices)) o.notices = [];
+          return o;
+        }
+      }
+    } catch (e) {}
+    return seedDiaryDB();
+  }
+  function saveDiaryDB(db) { try { localStorage.setItem(DKEY, JSON.stringify(db)); return true; } catch (e) { return false; } }
+
+  /* ---- 登录 / 注册弹窗 ---- */
+  var loginMask = $('#loginMask'), authBox = $('#authBox'), veilTxt = $('#veilTxt');
+  var authMode = 'login', authNeed = false, loginPrevFocus = null, loginCloseTimer = 0, authing = false;
+
+  function setAuthMode(mode) {
+    authMode = mode;
+    var isLogin = mode === 'login';
+    $('#tabLogin').classList.toggle('on', isLogin);
+    $('#tabReg').classList.toggle('on', !isLogin);
+    $('#tabLogin').setAttribute('aria-selected', isLogin ? 'true' : 'false');
+    $('#tabReg').setAttribute('aria-selected', isLogin ? 'false' : 'true');
+    $('#authTitleTxt').textContent = isLogin ? '登录' : '注册';
+    $('#authSub').textContent = isLogin
+      ? (authNeed ? '先登录才能开始游戏哦～输入用户名和密码，马上进入桌宠星球。' : '输入用户名和密码，登录后直接进入桌宠星球，和你的小球一起生活。')
+      : (authNeed ? '起一个用户名、设一个密码，注册成功后自动登录并开始游戏。' : '起一个用户名、设一个密码，注册成功后自动登录并进入桌宠星球。');
+    $('#authSubmit').textContent = isLogin ? '登 录' : '注 册 并 进 入';
+    $('#inName').placeholder = isLogin ? '用户名' : '用户名（最多 12 个字）';
+    $('#inPwd').placeholder = isLogin ? '密码' : '设置密码（至少 4 位）';
+    $('#inPwd').autocomplete = isLogin ? 'current-password' : 'new-password';
+    $('#authHint').innerHTML = isLogin
+      ? '还没有账号？点上面「注册」创建一个吧<br>演示账号：小满 / 阿禾 / 小鹿（密码 1234）'
+      : '注册成功后会自动登录，并直接进入桌宠星球。';
+    $('#authErr').textContent = '';
+  }
+  function openLogin(needStart) {
+    clearTimeout(loginCloseTimer);
+    loginPrevFocus = document.activeElement;
+    authing = false;
+    authNeed = !!needStart;
+    setAuthMode('login');
+    $('#authForm').reset();
+    loginMask.hidden = false;
+    requestAnimationFrame(function () { loginMask.classList.add('on'); });
+    setTimeout(function () { $('#inName').focus(); }, 80);
+  }
+  function closeLogin() {
+    loginMask.classList.remove('on');
+    loginCloseTimer = setTimeout(function () {
+      loginMask.hidden = true;
+      if (loginPrevFocus && loginPrevFocus.focus) loginPrevFocus.focus();
+    }, 260);
+  }
+  function authError(msg) {
+    $('#authErr').textContent = msg;
+    authBox.classList.remove('shake');
+    void authBox.offsetWidth;
+    authBox.classList.add('shake');
+  }
+  function authEnter(u, isReg) {
+    if (authing) return;
+    authing = true;
+    chime();
+    [659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.1 + i * 0.08, 0.5, 'triangle', 0.07); });
+    loginMask.classList.remove('on');
+    clearTimeout(loginCloseTimer);
+    loginCloseTimer = setTimeout(function () { loginMask.hidden = true; }, 260);
+    veilTxt.textContent = (isReg ? '欢迎你，' : '欢迎回来，') + u.name + '！';
+    body.classList.add('launching');
+    var go = function () { location.href = '桌宠.html'; };
+    if (S.anim) setTimeout(go, 680); else setTimeout(go, 60);
+  }
+  $('#tabLogin').addEventListener('click', function () { if (authMode !== 'login') { tick(); setAuthMode('login'); $('#inName').focus(); } });
+  $('#tabReg').addEventListener('click', function () { if (authMode !== 'reg') { tick(); setAuthMode('reg'); $('#inName').focus(); } });
+  $('#loginCloseX').addEventListener('click', closeLogin);
+  loginMask.addEventListener('click', function (e) { if (e.target === loginMask) closeLogin(); });
+  $('#authForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (authing) return;
+    var name = $('#inName').value.trim(), pwd = $('#inPwd').value;
+    if (!name) { authError('请先输入用户名～'); $('#inName').focus(); return; }
+    if (!pwd) { authError('请输入密码～'); $('#inPwd').focus(); return; }
+    var db = loadDiaryDB(), u = null;
+    if (authMode === 'login') {
+      db.users.forEach(function (x) { if (x && x.name === name) u = x; });
+      if (!u || u.pwd !== hashPwd(pwd)) { authError('用户名或密码不对哦，再试一次吧'); $('#inPwd').select(); return; }
+    } else {
+      if (name.length > 12) { authError('用户名最多 12 个字'); return; }
+      if (db.users.some(function (x) { return x && x.name === name; })) { authError('这个用户名已经有人用了，换一个吧'); $('#inName').focus(); return; }
+      if (pwd.length < 4) { authError('密码至少 4 位'); $('#inPwd').focus(); return; }
+      u = {
+        id: uid(), name: name, emoji: AVATARS[db.users.length % AVATARS.length], color: COLORS[db.users.length % COLORS.length],
+        bio: '新来的小伙伴', friends: [], pwd: hashPwd(pwd)
+      };
+      db.users.push(u);
+    }
+    db.session = u.id;
+    if (!saveDiaryDB(db)) { authError('保存失败：浏览器本地存储空间不足'); return; }
+    $('#authErr').textContent = '';
+    authEnter(u, authMode === 'reg');
+  });
+
+  /* ================= 点击区行为 ================= */
+  var hoverLock = 0;
+  $$('.hs').forEach(function (el) {
+    el.addEventListener('pointerenter', function () {
+      var now = Date.now();
+      if (now - hoverLock > 90) { hoverLock = now; tick(); }
+    });
+  });
+
+  /* 开始游戏：未登录先去登录；已登录则云朵转场后进入桌宠首页 */
+  var starting = false;
+  function startGame(e) {
+    if (e) e.preventDefault();
+    if (starting || authing) return;
+    if (!currentUser()) { tick(); openLogin(true); return; }
+    starting = true;
+    veilTxt.textContent = '进入小球心事星球…';
+    chime();
+    [659.25, 783.99, 1046.5, 1318.5].forEach(function (f, i) { tone(f, 0.1 + i * 0.08, 0.5, 'triangle', 0.07); });
+    body.classList.add('launching');
+    var go = function () { location.href = '桌宠.html'; };
+    if (S.anim) setTimeout(go, 480); else setTimeout(go, 50);
+  }
+  $$('[data-go="start"]').forEach(function (el) { el.addEventListener('click', startGame); });
+  $$('[data-go="set"]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); tick(); openSet(); });
+  });
+  $$('[data-go="login"]').forEach(function (el) {
+    el.addEventListener('click', function (e) { e.preventDefault(); tick(); openLogin(); });
+  });
+
+  /* 键盘 Enter / 空格 直接开始 */
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (mask.classList.contains('on') || loginMask.classList.contains('on')) return;
+    var t = e.target;
+    if (t && (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'INPUT')) return;
+    startGame(e);
+  });
+})();
+</script>
+</body>
+</html>
