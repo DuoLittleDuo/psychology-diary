@@ -30,7 +30,7 @@ button{font-family:inherit;cursor:pointer}
 .input:focus,.textarea:focus{border-color:#a9c9ea;box-shadow:0 0 0 3px rgba(133,179,229,.16)}
 .textarea{width:100%;min-height:150px;resize:vertical;border:1px solid #dbe8f5;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.8;color:#3f5470;font-family:inherit;outline:none;background:#fdfeff;display:block}
 .btn{border:1px solid transparent;border-radius:11px;padding:9px 18px;font-size:13.5px;font-weight:600;transition:.15s;white-space:nowrap}
-.btn.primary{background:linear-gradient(135deg,#82b1e6,#6496d2);color:#fff;box-shadow:0 6px 16px rgba(100,150,210,.3)}
+.btn.primary{background:linear-gradient(135deg,#4ea87a,#388e63);color:#fff;box-shadow:0 6px 16px rgba(62,148,104,.26)}
 .btn.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .btn.primary:disabled{opacity:.6;cursor:default;transform:none}
 .btn.ghost{background:#fff;border-color:#dbe8f5;color:#5a7695}
@@ -65,35 +65,84 @@ button{font-family:inherit;cursor:pointer}
 .form-err{color:#d97070;font-size:12.5px;min-height:18px;margin:0 2px 8px;text-align:center}
 .login-note{font-size:11.5px;color:#9aabbb;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px dashed #e3edf7;text-align:center}
 
-/* ===== 顶栏 ===== */
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px;background:rgba(250,253,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(214,228,242,.8)}
-.brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:#476a8f;letter-spacing:.03em}
-.brand .ball{font-size:20px}
-.brand-tag{font-size:11px;font-weight:600;color:#6f9fd8;background:#eaf3fd;border:1px solid #d5e6f8;border-radius:999px;padding:1px 9px;margin-left:2px}
-.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* ===== 顶栏（与专注模式一致，次要入口收进「更多」） ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#2f5443}
+.brand-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f5ea;color:#2b7a52;font-weight:600}
+.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill{
+  border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:7px 14px;border-radius:999px;
+  text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;font-family:inherit;
+}
+.pill:hover{background:#eef6ff;border-color:#a5c7eb}
+.pill.primary{background:linear-gradient(135deg,#4ea87a,#388e63);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 6px 16px rgba(62,148,104,.26)}
+.pill.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.pill.primary:disabled{opacity:.6;cursor:default;transform:none}
+.pill .caret{font-size:11px;opacity:.7;transition:transform .2s}
+.pill[aria-expanded="true"]{background:#e9f6ee;border-color:#8fc9a8;color:#2f6f4e}
+.pill[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.more-wrap{position:relative}
+.more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:214px;background:#fff;border:1.5px solid #dcebe2;border-radius:18px;padding:8px;box-shadow:0 16px 36px rgba(65,105,85,.15);display:flex;flex-direction:column;gap:2px}
+.more-user{display:flex;align-items:center;gap:8px;padding:8px 10px 9px;margin-bottom:4px;border-bottom:1px dashed #e3edf7;font-size:13px;font-weight:700;color:#2f5443}
+.more-menu .ghost-btn{border:0;background:transparent;border-radius:11px;padding:9px 10px;font-size:13px;color:#4a6887;justify-content:flex-start;text-align:left;white-space:nowrap}
+.more-menu .ghost-btn:hover{background:#f1f8f4;color:#2f6f4e;box-shadow:none}
+.more-menu .badge{margin-left:auto}
 .ghost-btn{border:1px solid #dbe8f5;background:rgba(255,255,255,.8);color:#5a7695;border-radius:999px;padding:6px 13px;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:.15s}
 .ghost-btn:hover{background:#fff;border-color:#bcd6f0;box-shadow:0 4px 12px rgba(111,159,216,.14)}
-.user-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dbe8f5;border-radius:999px;padding:3px 12px 3px 4px;font-size:13px;font-weight:600;color:#42556c}
 
-/* ===== 主体布局 ===== */
-.layout{max-width:1100px;margin:22px auto 60px;padding:0 20px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
-.col-left{display:flex;flex-direction:column;gap:16px}
-.card{background:rgba(255,255,255,.92);border:1px solid #e3edf7;border-radius:20px;padding:18px 18px 16px;box-shadow:0 12px 34px rgba(90,122,158,.09),0 2px 6px rgba(90,122,158,.05)}
-.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
-.card-head h2{margin:0;font-size:16.5px;color:#466485;letter-spacing:.03em}
-.compose-date{font-size:12px;color:#93a5b7}
-.field-lbl{font-size:12.5px;color:#7d90a5;margin:10px 0 6px;letter-spacing:.02em}
-.mood-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-.mood-btn{border:1.5px solid #e3edf7;background:#fbfdff;border-radius:999px;padding:5px 11px;font-size:12.5px;color:#5b6f86;display:inline-flex;align-items:center;gap:4px;transition:.15s}
-.mood-btn:hover{border-color:#c4dbf2}
-.mood-btn.on{background:var(--mc,#e8f3ff);border-color:#8fb6e2;color:#3f5c7c;font-weight:700;box-shadow:0 3px 10px rgba(111,159,216,.18)}
-#dTitle{margin-bottom:8px}
-.body-foot{display:flex;justify-content:flex-end;font-size:11.5px;color:#9aabbb;margin-top:4px}
-.vis-pick{display:flex;gap:6px;background:#f2f7fc;border-radius:12px;padding:4px}
-.vis-btn{flex:1;border:1.5px solid transparent;background:transparent;border-radius:9px;padding:7px 2px;font-size:12.5px;color:#72869b;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s;white-space:nowrap}
-.vis-btn.on{background:#fff;border-color:#cfe1f4;color:#44658a;font-weight:700;box-shadow:0 2px 8px rgba(90,122,158,.12)}
-.vis-hint{font-size:12px;color:#8b9db0;margin:7px 2px 0;min-height:18px}
-.compose-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
+/* ===== 主体布局：单卡片 + 留白，与专注模式同款 ===== */
+.layout{max-width:760px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
+.card{background:rgba(255,255,255,.9);border:1.5px solid #dcebe2;border-radius:24px;padding:24px 26px;box-shadow:0 14px 32px rgba(65,105,85,.08)}
+.compose{text-align:center}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
+.card-head h2{margin:0;font-size:18px;color:#2f5443;letter-spacing:.03em}
+.compose-date{font-size:12px;color:#789083}
+.mood-trigger-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.mood-chip{
+  border:1.5px solid #d6e7dd;background:var(--mc,#eef8f2);color:#355246;border-radius:999px;
+  padding:6px 16px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+  font-family:inherit;transition:.18s;box-shadow:0 3px 10px rgba(65,105,85,.06);cursor:pointer;
+}
+.mood-chip:hover{border-color:#68b38b}
+.mood-chip .caret{font-size:11px;opacity:.7;transition:transform .2s}
+.mood-chip[aria-expanded="true"] .caret{transform:rotate(180deg)}
+.mood-tip{font-size:12px;color:#94aa9e}
+.nest-panel{animation:nestIn .2s ease}
+@keyframes nestIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+.nest-panel.hidden{display:none!important}
+.mood-pick{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
+.mood-btn{border:1.5px solid #dcebe2;background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#4a6a5b;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.mood-btn:hover{border-color:#8fc9a8}
+.mood-btn.on{background:var(--mc,#e7f6ee);border-color:#53aa7d;color:#266646;font-weight:700;box-shadow:0 3px 10px rgba(104,179,139,.18)}
+#dTitle{width:100%;max-width:460px;border:1.5px solid #d6e7dd;border-radius:999px;padding:9px 18px;font-size:14px;color:#355246;text-align:center;outline:none;background:#fbfffd;font-family:inherit;margin:0 auto 12px;display:block}
+#dTitle:focus{border-color:#68b38b;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
+.textarea{width:100%;min-height:240px;resize:vertical;border:1.5px solid #d6e7dd;border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.9;color:#355246;font-family:inherit;outline:none;background:#fbfffd;display:block;text-align:left}
+.textarea:focus{border-color:#68b38b;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
+.body-foot{display:flex;justify-content:flex-end;font-size:11.5px;color:#94aa9e;margin-top:5px}
+.compose-actions{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
+.compose-actions .spacer{flex:1}
+.compose-more{text-align:left;margin-top:16px;padding-top:14px;border-top:1px dashed #dcebe2;display:flex;flex-direction:column;gap:12px}
+.nest-sec{background:#f7fbf8;border:1px solid #e2efe7;border-radius:16px;padding:13px 15px}
+.field-lbl{font-size:12.5px;color:#5c7d6c;margin:0 0 8px;letter-spacing:.02em;font-weight:600}
+.vis-pick{display:flex;gap:6px;background:#eaf4ee;border-radius:12px;padding:4px}
+.vis-btn{flex:1;border:1.5px solid transparent;background:transparent;border-radius:9px;padding:7px 2px;font-size:12.5px;color:#5c7d6c;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s;white-space:nowrap}
+.vis-btn.on{background:#fff;border-color:#b4dbc3;color:#2f6f4e;font-weight:700;box-shadow:0 2px 8px rgba(60,100,80,.1)}
+.vis-hint{font-size:12px;color:#759082;margin:7px 2px 0}
+.link-btn{border:0;background:transparent;color:#4f8a6a;font-size:12.5px;padding:6px 0 0;font-family:inherit;cursor:pointer}
+.link-btn:hover{text-decoration:underline}
+.nest-panel.subtle{margin-top:8px;padding:10px 12px;background:#fff;border:1px dashed #d9e8df;border-radius:12px;text-align:left}
+.btn.ghost{background:#fff;border-color:#d5e5f5;color:#4a6887}
+.btn.ghost:hover{background:#eef6ff;border-color:#a5c7eb}
+.btn.ghost.hidden{display:none!important}
+
+/* 两个轻入口 + 折叠内容区 */
+.hub-entries{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hub-panel{display:flex;flex-direction:column;gap:12px}
+.records-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.rec-tab{border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:6px 14px;border-radius:999px;font-size:12.5px;font-family:inherit;cursor:pointer;transition:.15s}
+.rec-tab.on{background:#3e9468;color:#fff;border-color:#3e9468;font-weight:600}
+.rec-panel{padding:18px 20px}
+.rec-panel.hidden{display:none!important}
 
 /* ===== AI 回响 ===== */
 .ai-box{margin-top:12px;background:linear-gradient(160deg,#f3f9ff,#eef8f4);border:1px solid #d9eaf8;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#425872;line-height:1.8}
@@ -364,63 +413,87 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== 主界面 ========== -->
 <div id="viewApp" class="view hidden">
   <header class="topbar">
-    <div class="brand"><span class="ball">🌍</span><span>小球心情簿</span><span class="brand-tag">写日记</span></div>
-    <div class="top-actions">
-      <a class="ghost-btn" href="桌宠.html" title="回到桌面找小球">🐾 返回桌宠</a>
-      <button class="ghost-btn" id="btnGacha" type="button" title="查看彩色情绪球、月度统计与月底总结">🫧 情绪扭蛋机</button>
-      <button class="ghost-btn" id="btnInbox" type="button" title="谁给你的日记点了赞或评了论">🔔 消息<span class="badge hidden" id="msgBadge">0</span></button>
-      <button class="ghost-btn" id="btnFriends" type="button">👥 好友<span class="badge hidden" id="friendBadge">0</span></button>
-      <button class="ghost-btn" id="btnAI" type="button">✨ AI：<span id="aiMode">本地模拟</span></button>
-      <span class="user-chip"><span class="avatar sm" id="meAvatar"></span><span id="meName"></span></span>
-      <button class="ghost-btn" id="btnSwitch" type="button">切换账号</button>
+    <div class="brand"><span>📝 日记模式</span><span class="brand-tag">把心事慢慢写下来</span></div>
+    <div class="nav-actions">
+      <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
+      <div class="more-wrap">
+        <button class="pill" id="btnMoreMenu" type="button" aria-expanded="false">⚙️ 更多 <span class="caret">▾</span></button>
+        <div class="more-menu hidden" id="moreMenu">
+          <div class="more-user"><span class="avatar sm" id="meAvatar"></span><span id="meName"></span></div>
+          <button class="ghost-btn" id="btnGacha" type="button" title="查看彩色情绪球、月度统计与月底总结">🫧 情绪扭蛋机</button>
+          <button class="ghost-btn" id="btnInbox" type="button" title="谁给你的日记点了赞或评了论">🔔 消息<span class="badge hidden" id="msgBadge">0</span></button>
+          <button class="ghost-btn" id="btnFriends" type="button">👥 好友<span class="badge hidden" id="friendBadge">0</span></button>
+          <button class="ghost-btn" id="btnAI" type="button">✨ AI：<span id="aiMode">本地模拟</span></button>
+          <button class="ghost-btn" id="btnSwitch" type="button">🔄 切换账号</button>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="layout">
-    <section class="col-left">
-      <div class="card compose" id="composeCard">
-        <div class="card-head">
-          <h2 id="composeTitle">写下今天的心情</h2>
-          <span class="compose-date" id="composeDate"></span>
-        </div>
-        <div class="field-lbl">此刻的心情</div>
-        <div class="mood-pick" id="moodPick"></div>
-        <input id="dTitle" class="input" maxlength="30" placeholder="给这篇日记起个标题（可以不填）">
-        <textarea id="dBody" class="textarea" maxlength="2000" placeholder="今天发生了什么？开心的事、烦心的事，或者只是脑子里飘过的念头，都可以写在这里……"></textarea>
-        <div class="body-foot"><span id="bodyCount">0 / 2000</span></div>
-        <div class="field-lbl">配图（可选，最多 4 张）<span class="img-count" id="imgCount"></span></div>
-        <div class="img-pick" id="imgPick"></div>
-        <input type="file" id="imgInput" accept="image/*" multiple class="hidden">
-        <div class="field-lbl">谁可以看到</div>
-        <div class="vis-pick" id="visPick"></div>
-        <div class="vis-hint" id="visHint"></div>
-        <div class="compose-actions">
-          <button class="btn ghost" id="btnAIHelp" type="button" title="让小球读读你写的内容，帮你梳理情绪">✨ AI 帮我梳理</button>
-          <span class="spacer"></span>
-          <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
-          <button class="btn primary" id="btnPublish" type="button">发布日记</button>
-        </div>
-        <div id="aiHelpBox" class="ai-box hidden"></div>
+    <section class="card compose" id="composeCard">
+      <div class="card-head">
+        <h2 id="composeTitle">写下今天的心情</h2>
+        <span class="compose-date" id="composeDate"></span>
       </div>
 
-      <div class="card stats" id="statsCard"></div>
+      <!-- 心情：点开才展开选项 -->
+      <div class="mood-trigger-row">
+        <button type="button" class="mood-chip" id="btnMoodToggle" aria-expanded="false">
+          <span id="moodChipIcon">😌</span><span id="moodChipLabel">平静</span><span class="caret">▾</span>
+        </button>
+        <span class="mood-tip">点一下换心情</span>
+      </div>
+      <div class="nest-panel hidden" id="moodPanel">
+        <div class="mood-pick" id="moodPick"></div>
+      </div>
 
-      <div class="card gacha-entry-card" id="gachaPreviewCard"></div>
+      <input id="dTitle" class="input" maxlength="30" placeholder="给这篇日记起个标题（可以不填）">
+      <textarea id="dBody" class="textarea" maxlength="2000" placeholder="今天发生了什么？开心的事、烦心的事，或者只是脑子里飘过的念头，都可以写在这里……"></textarea>
+      <div class="body-foot"><span id="bodyCount">0 / 2000</span></div>
 
-      <div class="card cal-card" id="calendarCard"></div>
+      <div class="compose-actions">
+        <button class="pill" id="btnMoreOpts" type="button" aria-expanded="false">＋ 更多选项 <span class="caret">▾</span></button>
+        <span class="spacer"></span>
+        <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
+        <button class="pill primary" id="btnPublish" type="button">发布日记</button>
+      </div>
 
-      <div class="card tips">
-        <div class="tips-title">🔐 关于隐私</div>
-        <ul>
-          <li><b>仅自己可见</b>：只有你自己能看到，不会出现在任何人的动态里。</li>
-          <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
-          <li><b>全部公开</b>：所有人都能在「公开广场」看到并评论。</li>
-        </ul>
-        <p class="tips-note">原型里的权限校验在前端完成，只用于演示规则；正式上线必须由后端在接口层校验，否则数据仍可能被抓包读取。</p>
+      <!-- 嵌套选项：配图 / 可见范围 / AI 梳理 / 隐私说明 -->
+      <div class="nest-panel compose-more hidden" id="composeMore">
+        <div class="nest-sec">
+          <div class="field-lbl">配图（可选，最多 4 张）<span class="img-count" id="imgCount"></span></div>
+          <div class="img-pick" id="imgPick"></div>
+          <input type="file" id="imgInput" accept="image/*" multiple class="hidden">
+        </div>
+        <div class="nest-sec">
+          <div class="field-lbl">谁可以看到</div>
+          <div class="vis-pick" id="visPick"></div>
+          <div class="vis-hint" id="visHint"></div>
+          <button type="button" class="link-btn" id="btnPrivacyToggle" aria-expanded="false">🔐 隐私说明 <span class="caret">▾</span></button>
+          <div class="nest-panel subtle hidden" id="privacyPanel">
+            <ul style="margin:0;padding-left:18px;font-size:12px;color:#6c8096;line-height:1.8">
+              <li><b>仅自己可见</b>：只有你自己能看到，不会出现在任何人的动态里。</li>
+              <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
+              <li><b>全部公开</b>：所有人都能在「公开广场」看到并评论。</li>
+            </ul>
+            <p class="tips-note">原型里的权限校验在前端完成，只用于演示规则；正式上线必须由后端在接口层校验，否则数据仍可能被抓包读取。</p>
+          </div>
+        </div>
+        <div class="nest-sec">
+          <button class="pill" id="btnAIHelp" type="button" title="让小球读读你写的内容，帮你梳理情绪">✨ AI 帮我梳理</button>
+          <div id="aiHelpBox" class="ai-box hidden"></div>
+        </div>
       </div>
     </section>
 
-    <section class="col-right">
+    <!-- 轻入口：点开才看到日记列表与记录 -->
+    <div class="hub-entries">
+      <button class="pill" id="btnToggleFeed" type="button" aria-expanded="false">📖 我的日记与动态 <span class="caret">▾</span></button>
+      <button class="pill" id="btnToggleRecords" type="button" aria-expanded="false">📊 我的记录 <span class="caret">▾</span></button>
+    </div>
+
+    <section class="nest-panel hub-panel hidden" id="feedPanel">
       <div class="card feed-card">
         <div class="feed-tabs" id="feedTabs">
           <button type="button" data-tab="mine" class="on">我的日记</button>
@@ -430,6 +503,17 @@ button{font-family:inherit;cursor:pointer}
         </div>
         <div id="feedList" class="feed-list"></div>
       </div>
+    </section>
+
+    <section class="nest-panel hub-panel hidden" id="recordsPanel">
+      <div class="records-tabs" id="recordsTabs">
+        <button type="button" class="rec-tab on" data-rec="stats">📈 总览</button>
+        <button type="button" class="rec-tab" data-rec="calendar">🗓 心情日历</button>
+        <button type="button" class="rec-tab" data-rec="gacha">🫧 情绪球</button>
+      </div>
+      <div class="card rec-panel" id="recStats"><div id="statsCard"></div></div>
+      <div class="card rec-panel hidden" id="recCalendar"><div id="calendarCard"></div></div>
+      <div class="card rec-panel gacha-entry-card hidden" id="recGacha"><div id="gachaPreviewCard"></div></div>
     </section>
   </main>
 </div>
@@ -1011,6 +1095,10 @@ button{font-family:inherit;cursor:pointer}
 
   /* ================= 写日记 ================= */
   function renderMoodPick(sel) {
+    var cur = moodOf(sel);
+    $('#moodChipIcon').textContent = cur.emoji;
+    $('#moodChipLabel').textContent = cur.label;
+    $('#btnMoodToggle').style.setProperty('--mc', cur.color);
     $('#moodPick').innerHTML = MOODS.map(function (m) {
       return '<button type="button" class="mood-btn' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '"><span>' + m.emoji + '</span>' + m.label + '</button>';
     }).join('');
@@ -1655,10 +1743,59 @@ button{font-family:inherit;cursor:pointer}
     }
   });
 
+  // 嵌套折叠面板：点开才显示更多选项
+  function toggleNest(panelId, btnId, onOpen) {
+    var panel = $('#' + panelId), btn = $('#' + btnId);
+    if (!panel || !btn) return;
+    var willOpen = panel.classList.contains('hidden');
+    panel.classList.toggle('hidden', !willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    if (willOpen && onOpen) onOpen();
+  }
+  function openNest(panelId, btnId) {
+    var panel = $('#' + panelId), btn = $('#' + btnId);
+    if (!panel || panel.classList.contains('hidden')) toggleNest(panelId, btnId);
+  }
+  $('#btnMoreMenu').addEventListener('click', function (e) {
+    e.stopPropagation();
+    toggleNest('moreMenu', 'btnMoreMenu');
+  });
+  $('#moreMenu').addEventListener('click', function (e) {
+    if (e.target.closest('button')) toggleNest('moreMenu', 'btnMoreMenu');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.more-wrap')) {
+      $('#moreMenu').classList.add('hidden');
+      $('#btnMoreMenu').setAttribute('aria-expanded', 'false');
+    }
+  });
+  $('#btnMoodToggle').addEventListener('click', function () { toggleNest('moodPanel', 'btnMoodToggle'); });
+  $('#btnMoreOpts').addEventListener('click', function () { toggleNest('composeMore', 'btnMoreOpts'); });
+  $('#btnPrivacyToggle').addEventListener('click', function () { toggleNest('privacyPanel', 'btnPrivacyToggle'); });
+  $('#btnToggleFeed').addEventListener('click', function () { toggleNest('feedPanel', 'btnToggleFeed'); });
+  $('#btnToggleRecords').addEventListener('click', function () { toggleNest('recordsPanel', 'btnToggleRecords'); });
+  $('#recordsTabs').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-rec]'); if (!b) return;
+    var k = b.getAttribute('data-rec');
+    Array.prototype.forEach.call(document.querySelectorAll('#recordsTabs .rec-tab'), function (x) {
+      x.classList.toggle('on', x === b);
+    });
+    $('#recStats').classList.toggle('hidden', k !== 'stats');
+    $('#recCalendar').classList.toggle('hidden', k !== 'calendar');
+    $('#recGacha').classList.toggle('hidden', k !== 'gacha');
+  });
+  // 从日历小球或消息「查看」跳到日记时，先自动展开日记列表
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('.cal-ball, [data-nact="view"], [data-act="open-friends"], [data-act="go-mine"]')) {
+      openNest('feedPanel', 'btnToggleFeed');
+    }
+  }, true);
+
   // 写日记
   $('#moodPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-mood]'); if (!b) return;
     composeMood = b.getAttribute('data-mood'); renderMoodPick(composeMood);
+    toggleNest('moodPanel', 'btnMoodToggle');
   });
   $('#visPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-vis]'); if (!b) return;
