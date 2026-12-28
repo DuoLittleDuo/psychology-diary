@@ -527,41 +527,145 @@ body{background:var(--paper-bg);color:var(--ink);font-size:14.5px}
 .book-deco span{position:absolute;display:flex;align-items:center;justify-content:center;opacity:0;font-family:var(--hand);transition:opacity .3s}
 .book-deco span::before{content:"";display:block}
 
-/* 真实图片铺底，内容区域已挖空，书写区半透明叠加 */
-body[data-style] .book-page{
-  background:var(--page-img) center 45%/cover no-repeat;
+/* ============ 封面：先看到封面，点开才进入内页 ============ */
+.book-cover{
+  position:relative;flex:none;width:min(474px,100%);aspect-ratio:8/9;
+  background:var(--cover-img) center/100% 100% no-repeat;
   border:2px solid rgba(70,58,46,.45);
-  box-shadow:0 8px 22px rgba(40,32,24,.18),inset 0 0 0 3px rgba(255,252,244,.4);
-  padding:14px 18px 12px;
+  border-radius:18px 8px 22px 14px / 20px 8px 20px 16px;
+  box-shadow:0 18px 34px rgba(48,36,24,.28),inset 0 0 0 3px rgba(255,252,244,.45);
+  cursor:pointer;overflow:hidden;transition:transform .38s cubic-bezier(.22,.7,.3,1),opacity .3s;
+}
+.book-cover:hover{transform:translateY(-4px) rotate(-.8deg)}
+.book-cover.opening{transform:rotateY(-72deg) scale(.93);opacity:0;pointer-events:none}
+.cover-label{
+  position:absolute;left:38%;top:19%;width:33%;height:16%;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;color:var(--ink);pointer-events:none;
+}
+.cover-label .cl-en{font-family:var(--hand);font-size:clamp(17px,2.4vw,24px);font-weight:700;line-height:1.1;letter-spacing:.03em}
+.cover-label .cl-zh{font-family:var(--hand);font-size:clamp(10px,1.3vw,12px);opacity:.85;margin-top:2px}
+.cover-hint{
+  position:absolute;left:50%;bottom:19%;transform:translateX(-50%);white-space:nowrap;
+  font-family:var(--hand);font-size:12.5px;color:var(--ink);
+  background:rgba(255,252,244,.92);border:1.5px solid rgba(90,70,50,.28);
+  padding:5px 14px;border-radius:999px;box-shadow:0 2px 8px rgba(40,32,24,.12);pointer-events:none;
+}
+.cover-swatches{
+  position:absolute;left:50%;bottom:4.5%;transform:translateX(-50%);
+  display:flex;gap:6px;padding:5px 9px;background:rgba(255,252,244,.88);
+  border:1.5px solid rgba(90,70,50,.2);border-radius:999px;z-index:3;
+  box-shadow:0 2px 10px rgba(40,32,24,.14);
+}
+.cover-sw{
+  width:24px;height:24px;flex:none;border:2px solid rgba(90,70,50,.25);
+  border-radius:50%;background-size:cover;background-position:center;cursor:pointer;padding:0;
+}
+.cover-sw:hover{transform:scale(1.16)}
+.cover-sw.on{border-color:var(--ink);box-shadow:0 0 0 2px #fff;transform:scale(1.12)}
+body:not(.cover-closed) .book,body:not(.cover-closed) .page-nav{display:none}
+body.cover-closed .book-cover{display:none}
+
+/* ============ 真实照片挖空模板：按槽位对应可编辑区域 ============ */
+body[data-style] .book-page{
+  background:var(--page-img) center/100% 100% no-repeat;
+  border:2px solid rgba(70,58,46,.42);
+  box-shadow:0 8px 22px rgba(40,32,24,.16);
+  padding:0;height:auto;aspect-ratio:8/9;overflow:visible;
 }
 body[data-style] .book-page.left{border-radius:18px 6px 20px 14px / 20px 6px 18px 16px}
 body[data-style] .book-page.right{border-radius:6px 18px 14px 20px / 6px 20px 16px 18px}
 body[data-style] .book-spine svg{display:none}
 body[data-style] .book-spine{width:16px;background:linear-gradient(90deg,rgba(60,48,36,.2),rgba(60,48,36,.03));border-radius:2px;box-shadow:none}
 body[data-style] .book-deco span{opacity:0!important}
-body[data-style] .page-box{
-  background:rgba(255,252,244,.92);
-  border:1.5px solid rgba(88,74,58,.34);
-  box-shadow:0 2px 10px rgba(40,32,24,.08);
-  backdrop-filter:blur(2px);
+body[data-style] .book-page.left::after{background:linear-gradient(90deg,transparent,rgba(60,54,40,.1))}
+body[data-style] .book-page.right::before{background:linear-gradient(270deg,transparent,rgba(60,54,40,.1))}
+
+/* 挖空槽位：原有表单元素按百分比精准落位 */
+body[data-style] .book-page .page-box{display:contents}
+body[data-style] .book-page .page-head,
+body[data-style] .book-page .mood-dots,
+body[data-style] .book-page .page-foot,
+body[data-style] .book-page #dTitle,
+body[data-style] .book-page #dBody,
+body[data-style] .book-page .left-page-title,
+body[data-style] .book-page .left-page-text,
+body[data-style] .book-page .left-page-imgs{position:absolute;margin:0;padding:0}
+body[data-style] .page-head{
+  display:flex;align-items:center;justify-content:center;gap:4px;background:none;
+  border-radius:0;color:var(--ink);overflow:hidden;z-index:3;
 }
-body[data-style] .page-date,body[data-style] .page-week,body[data-style] .page-today,
-body[data-style] .page-plus,body[data-style] .page-more,body[data-style] .foot-tip,
-body[data-style] .page-box .input,body[data-style] .page-box .textarea,
-body[data-style] #composeCard #dTitle,body[data-style] .left-page-title,body[data-style] .left-page-text{
-  color:var(--ink);
+body[data-style] .page-date{font-size:clamp(10px,1.75vw,15px);font-weight:700;line-height:1.1;white-space:nowrap}
+body[data-style] .page-week,body[data-style] .page-today,
+body[data-style] #composeTitle,body[data-style] .body-foot,body[data-style] #moreOptsTip{display:none!important}
+body[data-style] .mood-dots{
+  background:none;border-radius:0;flex-wrap:nowrap;justify-content:center;
+  gap:2px;align-items:center;overflow:hidden;z-index:3;
 }
-body[data-style] .page-box .input,body[data-style] .page-box .textarea{text-shadow:0 1px 0 rgba(255,255,255,.6)}
-body[data-style] .mood-dot{border-color:var(--ink);background:rgba(255,252,244,.88)}
-body[data-style] .page-today{border-color:var(--ink);color:var(--ink)}
+body[data-style] .mood-dot{
+  width:var(--dot,22px);height:var(--dot,22px);flex:none;border:1.5px solid rgba(90,70,50,.45);
+  background:#fffdf7;box-shadow:none;border-radius:50%;padding:0;
+}
+body[data-style] .mood-dot.on{background:var(--mc);border-color:var(--ink);box-shadow:0 0 0 1.5px var(--ink)}
+body[data-style] #dTitle,body[data-style] #composeCard #dTitle{
+  background:transparent;border:0;border-bottom:0;box-shadow:none;border-radius:0;
+  font-family:var(--hand);font-weight:700;color:var(--ink);text-align:center;
+  padding:2px 4px;width:100%;max-width:none;z-index:3;overflow:hidden;
+}
+body[data-style] .left-page-title{
+  border:0;color:var(--ink);text-align:center;font-weight:700;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:3;
+}
+body[data-style] #dBody{
+  background:transparent;border:0;box-shadow:none;border-radius:0;resize:none;overflow:auto;
+  font-family:"KaiTi","STKaiti",var(--hand);color:var(--ink);text-align:left;
+  padding:2px 4px;width:100%;height:100%;z-index:3;line-height:1.65;
+}
+body[data-style] .left-page-text{
+  min-height:0;color:var(--ink);overflow:auto;padding:2px 4px;z-index:3;
+  font-family:"KaiTi","STKaiti",var(--hand);line-height:1.65;
+}
+body[data-style] .left-page-imgs{margin:0;display:none}
+
+/* 挖出来的照片位 / 月历位 */
+.slot-photo{
+  position:absolute;overflow:hidden;z-index:3;display:flex;align-items:center;justify-content:center;
+  border:1.5px dashed rgba(90,70,50,.35);border-radius:8px;cursor:pointer;
+  background:rgba(255,252,244,.35);transition:.16s;
+}
+.slot-photo:hover{border-color:var(--ink);background:rgba(255,252,244,.6)}
+.slot-photo.has{border-style:solid;border-color:rgba(90,70,50,.25);background:none}
+.slot-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.slot-photo .ph-tip{font-family:var(--hand);font-size:11px;color:rgba(90,70,50,.65);text-align:center;line-height:1.4;padding:4px}
+.slot-cal{position:absolute;z-index:3;display:grid;grid-template-columns:repeat(7,1fr);align-content:center;gap:2px;padding:2px 4px}
+.slot-cal .sc-day{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-family:var(--hand);font-size:clamp(9px,1.35vw,12px);color:var(--ink);
+  border-radius:999px;min-height:0;cursor:default;
+}
+.slot-cal .sc-day.has{cursor:pointer;background:rgba(255,255,255,.5)}
+.slot-cal .sc-day.has:hover{background:rgba(255,255,255,.9)}
+.slot-cal .sc-day img{width:clamp(13px,2vw,20px);height:clamp(13px,2vw,20px);object-fit:contain}
+
+/* 页脚控制条：贴底悬浮，不占挖空区 */
+body[data-style] .book-stage{padding-bottom:64px}
+body[data-style] .page-foot{
+  left:2%;right:2%;bottom:-46px;height:38px;display:flex;align-items:center;gap:8px;
+  background:rgba(255,252,244,.88);border:1.5px solid rgba(90,70,50,.25);
+  border-radius:999px;padding:4px 8px;box-shadow:0 3px 10px rgba(40,32,24,.12);z-index:6;
+}
+body[data-style] .page-foot .page-plus{width:30px;height:30px;font-size:19px;border-width:1.8px}
+body[data-style] #btnPublish{border-radius:999px;padding:4px 13px;font-size:12.5px}
+body[data-style] .page-more{font-size:17px;padding:2px 5px}
+body[data-style] .page-foot .btn.ghost{font-size:12px;padding:3px 9px;border-radius:999px}
+body[data-style] .page-foot .spacer{flex:1}
+body[data-style] .compose-more{top:auto;bottom:calc(2% + 42px);padding:12px 14px;max-height:62%;overflow:auto}
 body[data-style] .page-nav{background:var(--paper);border-color:var(--ink);color:var(--ink)}
 body[data-style] .page-nav:hover{background:var(--accent)}
 body[data-style] .pill{background:var(--paper);border-color:var(--ink);color:var(--ink)}
 body[data-style] .pill:hover,body[data-style] .pill.primary{background:var(--accent)}
 body[data-style] .pill.primary:hover{background:var(--accent-hover)}
 body[data-style] .side-drawer{background:var(--paper);color:var(--ink)}
-body[data-style] .book-page.left::after{background:linear-gradient(90deg,transparent,rgba(60,54,40,.12))}
-body[data-style] .book-page.right::before{background:linear-gradient(270deg,transparent,rgba(60,54,40,.12))}
 
 body[data-style="gingham"]{
   --page-img:url('assets/diary-style/style1_pink.jpg');
@@ -786,9 +890,15 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     <div class="book-stage">
       <div class="book-deco" aria-hidden="true"><span class="deco-a"></span><span class="deco-b"></span><span class="deco-c"></span></div>
       <button class="page-nav" id="bookPrev" type="button" aria-label="上一页" title="上一页">‹</button>
+      <!-- 封面：进来先看到这一页，点开才翻到日记内页 -->
+      <div class="book-cover" id="bookCover" role="button" tabindex="0" aria-label="点开日记本封面">
+        <div class="cover-label"><div class="cl-en" id="coverEn"></div><div class="cl-zh" id="coverZh"></div></div>
+        <div class="cover-hint">点开封面 · 翻开今天这一页</div>
+        <div class="cover-swatches" id="coverSwatches" aria-label="切换封面花纹"></div>
+      </div>
       <div class="book" id="book">
         <!-- 左页：上一天，点「＋」即可翻到这一页继续写 -->
-        <section class="book-page left" id="bookLeftPage" title="点「＋」翻到这一页">
+        <section class="book-page left" id="bookLeftPage" data-slot-page="left" title="点「＋」翻到这一页">
           <div class="page-head">
             <span class="page-date" id="leftPageDate"></span>
             <span class="page-week" id="leftPageWeek"></span>
@@ -824,7 +934,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
         </div>
 
         <!-- 右页：当前编辑页（保留原有全部表单与 id） -->
-        <section class="book-page right compose" id="composeCard">
+        <section class="book-page right compose" id="composeCard" data-slot-page="right">
           <div class="page-head">
             <span class="page-date" id="composeDate"></span>
             <span class="page-week" id="composeWeek"></span>
@@ -849,6 +959,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
             <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
             <button class="pill primary" id="btnPublish" type="button">发布日记</button>
             <button class="page-more" id="btnPageMore" type="button" title="更多选项">···</button>
+            <button class="page-more" id="btnCloseCover" type="button" title="合上封面" style="font-size:12px;letter-spacing:0">合上</button>
           </div>
 
           <!-- 嵌套选项：配图 / 可见范围 / AI 梳理 / 隐私说明 -->
@@ -1073,6 +1184,29 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     { id: 'berry',   name: '莓果甜心', desc: '雾霾蓝 · 草莓',   img: 'assets/diary-style/style7_berry.jpg' },
     { id: 'linen',   name: '麻布月历', desc: '焦糖麻布 · 动物', img: 'assets/diary-style/style8_linen.jpg' }
   ];
+  var COVER_KEY = 'xq.diary.cover';
+  var curCover = 'pink';
+  var COVERS = [
+    { id:'pink',       name:'粉格绑带', img:'assets/diary-style/cover1_pink.jpg' },
+    { id:'sakura',     name:'粉樱花',   img:'assets/diary-style/cover2_sakura.jpg' },
+    { id:'botanical',  name:'蓝绿花草', img:'assets/diary-style/cover3_botanical.jpg' },
+    { id:'rose',       name:'红玫瑰',   img:'assets/diary-style/cover4_rose.jpg' },
+    { id:'usagi',      name:'和风小兔', img:'assets/diary-style/cover5_usagi.jpg' },
+    { id:'tartan',     name:'彩色格纹', img:'assets/diary-style/cover6_tartan.jpg' },
+    { id:'polka',      name:'红白波点', img:'assets/diary-style/cover7_polka.jpg' },
+    { id:'linen',      name:'焦糖麻布', img:'assets/diary-style/cover8_linen.jpg' }
+  ];
+  /* 每张模板图按真实版式挖空的槽位；坐标为模板图的百分比。 */
+  var TEMPLATE_SLOTS = {
+    gingham:[{key:'date',type:'date',x:39.47,y:20.75,w:28.03,h:5.19},{key:'title',type:'title',x:39.47,y:26.23,w:28.03,h:4.91},{key:'body',type:'body',x:31.46,y:39.62,w:37.76,h:28.3},{key:'mood',type:'mood',x:21.17,y:86.32,w:57.78,h:5.66}],
+    spring:[{key:'date',type:'date',x:32.89,y:16.55,w:24.89,h:4.48},{key:'title',type:'title',x:34.44,y:31.03,w:45.11,h:8.28},{key:'body',type:'body',x:32.89,y:39.31,w:48.89,h:36.55},{key:'mood',type:'mood',x:32.89,y:75.86,w:48.89,h:5.52}],
+    scrap:[{key:'date',type:'date',x:24.68,y:11.37,w:20.78,h:6.53},{key:'title',type:'title',x:14.29,y:44.74,w:39.61,h:13.16},{key:'body',type:'body',x:6.49,y:61.58,w:50.65,h:34.74},{key:'photo1',type:'photo',x:66.62,y:19.47,w:29.09,h:20.74},{key:'photo2',type:'photo',x:60.13,y:51.37,w:39.48,h:42.84},{key:'mood',type:'mood',x:6.49,y:96.32,w:50.65,h:3.47}],
+    kraft:[{key:'date',type:'date',x:28.6,y:48,w:15.45,h:6},{key:'title',type:'title',x:21.17,y:68,w:26.32,h:10},{key:'body',type:'body',x:21.17,y:80.5,w:26.32,h:19},{key:'photo',type:'photo',x:55.49,y:30,w:19.45,h:56},{key:'mood',type:'mood',x:77.8,y:29,w:16.59,h:59}],
+    dot:[{key:'date',type:'date',x:37.76,y:1.5,w:17.16,h:3.3},{key:'title',type:'title',x:40.05,y:5,w:27.46,h:4.2},{key:'body',type:'body',x:20.02,y:8.8,w:32.04,h:89.7},{key:'photo',type:'photo',x:56.06,y:38,w:38.9,h:33},{key:'mood',type:'mood',x:56.06,y:86,w:36.61,h:13}],
+    clip:[{key:'date',type:'date',x:22.65,y:26.37,w:12.24,h:2.91},{key:'title',type:'title',x:17.73,y:35.96,w:22.88,h:4.28},{key:'body',type:'body',x:45.77,y:46.23,w:33.41,h:17.55},{key:'photo',type:'photo',x:45.77,y:26.37,w:33.41,h:17.29},{key:'mood',type:'mood',x:67.51,y:82.62,w:21.74,h:5.57}],
+    berry:[{key:'date',type:'date',x:24.6,y:16.82,w:19.45,h:5.91},{key:'title',type:'title',x:17.73,y:40.45,w:32.04,h:8.64},{key:'body',type:'body',x:12.01,y:53.18,w:42.33,h:35.91},{key:'mood',type:'mood',x:61.78,y:35,w:21.17,h:6.36}],
+    linen:[{key:'date',type:'date',x:41.76,y:19.34,w:16.02,h:7.08},{key:'calendar',type:'calendar',x:22.65,y:32.55,w:53.43,h:31.6},{key:'mood',type:'mood',x:34.32,y:65.57,w:36.61,h:7.55}]
+  };
   var MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 
 var ANIMAL_FACES = {
@@ -1583,6 +1717,7 @@ var ANIMAL_FACES = {
     if (composeImgs.length + imgBusy < MAX_IMGS) h += '<button type="button" class="img-add" id="btnAddImg" title="添加图片（最多 ' + MAX_IMGS + ' 张）">＋<span>添加图片</span></button>';
     box.innerHTML = h;
     $('#imgCount').textContent = composeImgs.length ? '已选 ' + composeImgs.length + ' / ' + MAX_IMGS : '';
+    renderPhotoSlots();
   }
   // 读入图片 → 用 canvas 等比缩到最长边 1080px 并转成 JPEG，避免原图把 localStorage 撑爆
   function readImageFile(file, cb) {
@@ -2146,10 +2281,25 @@ var ANIMAL_FACES = {
     }).join('');
   }
 
-  /* ================= 手帐风格切换 ================= */
+  /* ================= 封面与真实挖空槽位 ================= */
   function currentStyle() {
     for (var i = 0; i < STYLES.length; i++) if (STYLES[i].id === curStyle) return STYLES[i];
     return STYLES[0];
+  }
+  function currentCover() {
+    for (var i = 0; i < COVERS.length; i++) if (COVERS[i].id === curCover) return COVERS[i];
+    return COVERS[0];
+  }
+  function placeSlot(el, s, inset) {
+    if (!el || !s) return;
+    var p = inset == null ? 1.2 : inset;
+    el.style.left = (s.x + p) + '%';
+    el.style.top = (s.y + p) + '%';
+    el.style.width = Math.max(1, s.w - p * 2) + '%';
+    el.style.height = Math.max(1, s.h - p * 2) + '%';
+  }
+  function slotFont(s, factor, min, max) {
+    return Math.max(min, Math.min(max, 530 * (s.h / 100) * factor)) + 'px';
   }
   function applyStyle(id, silent) {
     var found = null;
@@ -2158,6 +2308,7 @@ var ANIMAL_FACES = {
     document.body.setAttribute('data-style', curStyle);
     try { localStorage.setItem(STYLE_KEY, curStyle); } catch (e) {}
     renderStyleGrid();
+    layoutSlots();
     if (!silent) toast('已换成「' + currentStyle().name + '」风格');
   }
   function loadStyle() {
@@ -2172,6 +2323,161 @@ var ANIMAL_FACES = {
         '<span class="style-swatch" style="background-image:url(' + s.img + ')"></span>' +
         '<span class="style-name">' + s.name + '</span><span class="style-desc">' + s.desc + '</span></button>';
     }).join('');
+  }
+  function applyCover(id, silent) {
+    var found = null;
+    for (var i = 0; i < COVERS.length; i++) if (COVERS[i].id === id) found = COVERS[i];
+    curCover = found ? id : 'pink';
+    document.documentElement.style.setProperty('--cover-img', 'url("' + currentCover().img + '")');
+    try { localStorage.setItem(COVER_KEY, curCover); } catch (e) {}
+    renderCoverSwatches();
+    updateCoverLabel();
+    if (!silent) toast('封面换成了「' + currentCover().name + '」');
+  }
+  function loadCover() {
+    var saved = null;
+    try { saved = localStorage.getItem(COVER_KEY); } catch (e) {}
+    applyCover(saved || 'pink', true);
+  }
+  function renderCoverSwatches() {
+    var box = $('#coverSwatches'); if (!box) return;
+    box.innerHTML = COVERS.map(function (c) {
+      return '<button type="button" class="cover-sw' + (c.id === curCover ? ' on' : '') + '" data-cover-id="' + c.id + '" title="' + c.name + '" aria-label="封面：' + c.name + '" style="background-image:url(' + c.img + ')"></button>';
+    }).join('');
+  }
+  function updateCoverLabel() {
+    var d = bookDate || new Date();
+    var en = $('#coverEn'), zh = $('#coverZh');
+    if (en) en.textContent = MONTHS_EN[d.getMonth()];
+    if (zh) zh.textContent = d.getFullYear() + '年' + (d.getMonth() + 1) + '月';
+  }
+  function openCover() {
+    var cover = $('#bookCover'); if (!cover || document.body.classList.contains('cover-closed')) return;
+    cover.classList.add('opening');
+    setTimeout(function () {
+      document.body.classList.add('cover-closed');
+      cover.classList.remove('opening');
+      layoutSlots(); renderBook();
+    }, 240);
+  }
+  function closeCover() {
+    document.body.classList.remove('cover-closed');
+    updateCoverLabel();
+  }
+
+  /* 按模板图的槽位百分比，把原有表单元素摆到被挖空的位置 */
+  function layoutSlots() {
+    var slots = TEMPLATE_SLOTS[curStyle] || [], by = {};
+    slots.forEach(function (s) { by[s.key] = s; });
+    ['left', 'right'].forEach(function (side) {
+      var page = side === 'right' ? $('#composeCard') : $('#bookLeftPage');
+      if (!page) return;
+      Array.prototype.forEach.call(page.querySelectorAll('.slot-photo,.slot-cal'), function (el) { el.remove(); });
+
+      var head = page.querySelector('.page-head');
+      placeSlot(head, by.date, 0.3);
+      if (head) head.style.fontSize = slotFont(by.date || {h:6}, 0.55, 11, 16);
+
+      var title = side === 'right' ? $('#dTitle') : $('#leftPageTitle');
+      var body = side === 'right' ? $('#dBody') : $('#leftPageText');
+      var mood = page.querySelector('.mood-dots');
+
+      if (title) {
+        title.style.display = by.title ? '' : 'none';
+        if (by.title) { placeSlot(title, by.title, 0.3); title.style.fontSize = slotFont(by.title, 0.55, 12, 21); }
+      }
+      if (body) {
+        body.style.background = 'transparent'; body.style.borderRadius = '0';
+        body.style.display = by.body ? '' : 'none';
+        if (by.body) {
+          placeSlot(body, by.body, 0.2);
+          body.style.fontSize = slotFont(by.body, 0.16, 12, 17);
+          body.style.lineHeight = '1.65';
+        } else if (curStyle === 'linen' && by.mood) {
+          // 麻布月历页：月历下方留白处贴一张小便签写正文
+          var bs = {x:by.mood.x + 1, y:by.mood.y + by.mood.h * 0.34, w:by.mood.w - 2, h:by.mood.h * 0.62};
+          placeSlot(body, bs, 0);
+          body.style.display = '';
+          body.style.background = 'rgba(255,252,244,.9)';
+          body.style.borderRadius = '10px';
+          body.style.fontSize = '12px';
+          body.style.padding = '4px 7px';
+        }
+      }
+      if (mood) {
+        placeSlot(mood, by.mood, 0.3);
+        if (by.mood) {
+          var dot = Math.max(12, Math.min(24, (page.clientWidth * by.mood.w / 100 - 12) / 10, 530 * by.mood.h / 100 * 0.8));
+          mood.style.setProperty('--dot', dot + 'px');
+          if (curStyle === 'linen') {
+            placeSlot(mood, {x:by.mood.x, y:by.mood.y, w:by.mood.w, h:by.mood.h * 0.32}, 0.5);
+            mood.style.setProperty('--dot', '18px');
+          }
+        }
+      }
+      if (curStyle === 'gingham' && body && by.body) {
+        body.style.background = 'rgba(255,250,240,.92)';
+        body.style.borderRadius = '12px';
+        body.style.padding = '8px 12px';
+        body.style.boxShadow = '0 2px 8px rgba(70,40,50,.12)';
+      }
+
+      var photoIdx = 0;
+      slots.forEach(function (s) {
+        if (s.type === 'photo') {
+          var el = document.createElement('div');
+          el.className = 'slot-photo';
+          el.setAttribute('data-slot-side', side);
+          el.setAttribute('data-photo-idx', photoIdx++);
+          el.title = side === 'right' ? '点击在这里贴上照片' : '这一天的照片';
+          page.appendChild(el); placeSlot(el, s, 1);
+        } else if (s.type === 'calendar') {
+          var cal = document.createElement('div');
+          cal.className = 'slot-cal'; cal.setAttribute('data-slot-side', side);
+          page.appendChild(cal); placeSlot(cal, s, 1);
+        }
+      });
+    });
+    renderPhotoSlots();
+    renderCalendarSlots();
+  }
+  function renderPhotoSlots() {
+    var d = diaryOnDate(addDays(bookDate || startOfDay(new Date()), -1));
+    Array.prototype.forEach.call(document.querySelectorAll('.slot-photo'), function (el) {
+      var side = el.getAttribute('data-slot-side');
+      var idx = parseInt(el.getAttribute('data-photo-idx'), 10) || 0;
+      var imgs = side === 'right' ? composeImgs : ((d && d.images) || []);
+      if (imgs[idx]) {
+        el.classList.add('has');
+        el.innerHTML = '<img src="' + esc(imgs[idx]) + '" alt="日记配图">';
+      } else {
+        el.classList.remove('has');
+        el.innerHTML = '<span class="ph-tip">' + (side === 'right' ? '＋ 贴一张照片' : '这一页没有照片') + '</span>';
+      }
+    });
+  }
+  function renderCalendarSlots() {
+    var u = me(); if (!u) return;
+    var base = bookDate || new Date(), y = base.getFullYear(), m = base.getMonth();
+    var dim = new Date(y, m + 1, 0).getDate();
+    var startWd = (new Date(y, m, 1).getDay() + 6) % 7;
+    var byDay = {};
+    DB.diaries.forEach(function (d) {
+      if (d.authorId !== u.id) return;
+      var dt = new Date(d.ts);
+      if (dt.getFullYear() === y && dt.getMonth() === m) (byDay[dt.getDate()] || (byDay[dt.getDate()] = [])).push(d);
+    });
+    var html = '';
+    for (var i = 0; i < 42; i++) {
+      var day = i - startWd + 1;
+      if (day < 1 || day > dim) { html += '<span class="sc-day"></span>'; continue; }
+      var arr = byDay[day] || [];
+      var e = arr.length ? emotionForDiary(arr[arr.length - 1]) : null;
+      html += '<span class="sc-day' + (arr.length ? ' has' : '') + '"' +
+        (arr.length ? ' data-cal-year="' + y + '" data-cal-month="' + m + '" data-cal-day="' + day + '" title="翻到 ' + y + '年' + (m + 1) + '月' + day + '日"' : '') +
+        '>' + day + (e ? face(e.id) : '') + '</span>';
+    }
+    Array.prototype.forEach.call(document.querySelectorAll('.slot-cal'), function (el) { el.innerHTML = html; });
   }
 
   /* ================= 每月心情总结 ================= */
@@ -2279,7 +2585,7 @@ var ANIMAL_FACES = {
   }
   function renderLeftPage(prevDate) {
     var d = diaryOnDate(prevDate);
-    $('#leftPageDate').textContent = bookDateStr(prevDate);
+    $('#leftPageDate').textContent = curStyle === 'linen' ? MONTHS_EN[prevDate.getMonth()] : bookDateStr(prevDate);
     $('#leftPageWeek').textContent = bookWeekStr(prevDate);
     var m = d ? moodOf(d.mood) : null;
     $('#leftMoodDots').innerHTML = MOODS.map(function (x) {
@@ -2297,11 +2603,14 @@ var ANIMAL_FACES = {
     if (!me()) return;
     if (!bookDate) bookDate = startOfDay(new Date());
     document.body.style.setProperty('--cover-label', "'" + MONTHS_EN[bookDate.getMonth()] + "'");
-    $('#composeDate').textContent = bookDateStr(bookDate);
+    $('#composeDate').textContent = curStyle === 'linen' ? MONTHS_EN[bookDate.getMonth()] : bookDateStr(bookDate);
     $('#composeWeek').textContent = bookWeekStr(bookDate);
     $('#composeTodayTag').classList.toggle('hidden', dayKey(bookDate) !== dayKey(new Date()));
     $('#bookNext').disabled = dayKey(bookDate) >= dayKey(new Date());
+    updateCoverLabel();
     renderLeftPage(addDays(bookDate, -1));
+    renderPhotoSlots();
+    renderCalendarSlots();
   }
   function flipTo(delta, dir) {
     if (!bookDate) bookDate = startOfDay(new Date());
@@ -2459,10 +2768,29 @@ var ANIMAL_FACES = {
   }
   $('#btnMoreOpts').addEventListener('click', toggleComposeMore);
   $('#btnPageMore').addEventListener('click', toggleComposeMore);
+  // 封面：点开才进入内页；小圆点只切换花纹，不打开
+  $('#bookCover').addEventListener('click', openCover);
+  $('#bookCover').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCover(); }
+  });
+  $('#coverSwatches').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-cover-id]'); if (!b) return;
+    e.stopPropagation(); applyCover(b.getAttribute('data-cover-id'));
+  });
+  $('#btnCloseCover').addEventListener('click', closeCover);
+  $('#book').addEventListener('click', function (e) {
+    var ph = e.target.closest('.slot-photo[data-slot-side="right"]');
+    if (ph) { $('#imgInput').click(); return; }
+    var c = e.target.closest('.sc-day[data-cal-day]');
+    if (c) jumpBookTo(parseInt(c.getAttribute('data-cal-year'), 10), parseInt(c.getAttribute('data-cal-month'), 10), parseInt(c.getAttribute('data-cal-day'), 10));
+  });
   // 书本翻页：左右箭头、点左页、键盘方向键
   $('#bookPrev').addEventListener('click', function () { flipTo(-1, 'prev'); });
   $('#bookNext').addEventListener('click', function () { flipTo(1, 'next'); });
-  $('#bookLeftPage').addEventListener('click', function () { flipTo(-1, 'prev'); });
+  $('#bookLeftPage').addEventListener('click', function (e) {
+    if (e.target.closest('.slot-cal')) return;
+    flipTo(-1, 'prev');
+  });
   document.addEventListener('keydown', function (e) {
     if (!bookDate || $('#viewApp').classList.contains('hidden')) return;
     if (/INPUT|TEXTAREA/.test((e.target.tagName || '').toUpperCase())) return;
@@ -3011,6 +3339,7 @@ var ANIMAL_FACES = {
 
   /* ================= 启动 ================= */
   loadStyle();
+  loadCover();
   if (me()) enterApp();
   else showLogin();
 })();
