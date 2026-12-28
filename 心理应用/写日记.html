@@ -418,19 +418,25 @@ body{background:var(--paper-bg);color:var(--ink);font-size:14.5px}
 @keyframes turnIn{0%{transform:rotateY(0) scale(1)}50%{transform:rotateY(26deg) scale(.98);opacity:.55}100%{transform:rotateY(0) scale(1)}}
 
 /* 页眉：日期与心情圆点 */
-.page-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.page-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;background:rgba(255,252,244,.82);border-radius:8px;padding:2px 8px;margin:-2px -8px 0;width:fit-content}
 .page-date{font-family:var(--hand);font-size:27px;font-weight:700;color:var(--ink);letter-spacing:.03em;line-height:1.2}
 .page-week{font-size:12px;color:var(--muted);font-family:var(--hand)}
 .page-today{font-size:11px;border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;color:var(--ink);font-family:var(--hand)}
-.mood-dots{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0 4px}
+.mood-dots{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 0 4px;background:rgba(255,252,244,.7);border-radius:999px;padding:2px 6px;width:fit-content}
 .mood-dot{
-  width:26px;height:26px;border:2.2px solid var(--ink);border-radius:50%;background:#fff;
+  width:24px;height:24px;border:2px solid var(--ink);border-radius:50%;background:#fff;
   display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;
   transition:transform .16s,background .16s;box-shadow:1px 2px 0 rgba(38,38,38,.15);padding:0;
 }
 .mood-dot:hover{transform:translateY(-2px) scale(1.12)}
 .mood-dot.on{background:var(--mc);transform:scale(1.16);box-shadow:0 0 0 2px var(--paper),0 0 0 3.6px var(--ink)}
-.mood-dot-label{font-size:11.5px;color:var(--muted);margin-left:4px;font-family:var(--hand)}
+/* 手绘小动物表情（参考月历图） */
+.animal-face{width:1.35em;height:1.35em;vertical-align:-.3em;display:inline-block;object-fit:contain}
+.mood-dot .animal-face,.ms-ball .animal-face,.cal-ball .animal-face,.gacha-sphere .animal-face,.mood-bar .animal-face,.ms-bar .animal-face{width:100%;height:100%;vertical-align:0}
+.mood-dot{overflow:hidden;background:#fdf8ee}
+.mood-dot.on{background:var(--mc)}
+.mood-dot-label{font-size:11.5px;color:var(--muted);margin-left:4px;font-family:var(--hand);display:inline-flex;align-items:center;gap:3px}
+.mb-emoji{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px}
 #leftMoodDots .mood-dot{width:21px;height:21px;font-size:11px;box-shadow:none}
 #leftMoodDots .mood-dot.on{box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
 
@@ -515,121 +521,80 @@ body{background:var(--paper-bg);color:var(--ink);font-size:14.5px}
   .style-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 
-/* ================= 8 套手帐风格 ================= */
+/* ================= 8 套真实图片手帐模板 ================= */
 .book-stage{position:relative}
 .book-deco{position:absolute;inset:-20px -14px;pointer-events:none;z-index:6}
 .book-deco span{position:absolute;display:flex;align-items:center;justify-content:center;opacity:0;font-family:var(--hand);transition:opacity .3s}
 .book-deco span::before{content:"";display:block}
 
-/* 1. 手绘线稿（默认，螺旋线圈） */
+/* 真实图片铺底，内容区域已挖空，书写区半透明叠加 */
+body[data-style] .book-page{
+  background:var(--page-img) center 45%/cover no-repeat;
+  border:2px solid rgba(70,58,46,.45);
+  box-shadow:0 8px 22px rgba(40,32,24,.18),inset 0 0 0 3px rgba(255,252,244,.4);
+  padding:14px 18px 12px;
+}
+body[data-style] .book-page.left{border-radius:18px 6px 20px 14px / 20px 6px 18px 16px}
+body[data-style] .book-page.right{border-radius:6px 18px 14px 20px / 6px 20px 16px 18px}
+body[data-style] .book-spine svg{display:none}
+body[data-style] .book-spine{width:16px;background:linear-gradient(90deg,rgba(60,48,36,.2),rgba(60,48,36,.03));border-radius:2px;box-shadow:none}
+body[data-style] .book-deco span{opacity:0!important}
+body[data-style] .page-box{
+  background:rgba(255,252,244,.92);
+  border:1.5px solid rgba(88,74,58,.34);
+  box-shadow:0 2px 10px rgba(40,32,24,.08);
+  backdrop-filter:blur(2px);
+}
+body[data-style] .page-date,body[data-style] .page-week,body[data-style] .page-today,
+body[data-style] .page-plus,body[data-style] .page-more,body[data-style] .foot-tip,
+body[data-style] .page-box .input,body[data-style] .page-box .textarea,
+body[data-style] #composeCard #dTitle,body[data-style] .left-page-title,body[data-style] .left-page-text{
+  color:var(--ink);
+}
+body[data-style] .page-box .input,body[data-style] .page-box .textarea{text-shadow:0 1px 0 rgba(255,255,255,.6)}
+body[data-style] .mood-dot{border-color:var(--ink);background:rgba(255,252,244,.88)}
+body[data-style] .page-today{border-color:var(--ink);color:var(--ink)}
+body[data-style] .page-nav{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+body[data-style] .page-nav:hover{background:var(--accent)}
+body[data-style] .pill{background:var(--paper);border-color:var(--ink);color:var(--ink)}
+body[data-style] .pill:hover,body[data-style] .pill.primary{background:var(--accent)}
+body[data-style] .pill.primary:hover{background:var(--accent-hover)}
+body[data-style] .side-drawer{background:var(--paper);color:var(--ink)}
+body[data-style] .book-page.left::after{background:linear-gradient(90deg,transparent,rgba(60,54,40,.12))}
+body[data-style] .book-page.right::before{background:linear-gradient(270deg,transparent,rgba(60,54,40,.12))}
 
-/* 2. 粉格绑带 */
 body[data-style="gingham"]{
-  --paper-bg:repeating-linear-gradient(45deg,#f2d6db 0 14px,#fbecef 14px 28px);
-  --paper:#fffaf4;--ink:#5a2d3c;--accent:#f3c7d0;--accent-hover:#e9acb9;
-  --line:#e9d3d8;--muted:#9d7580;
+  --page-img:url('assets/diary-style/style1_pink.jpg');
+  --paper-bg:#f7f2ec;--paper:#fffaf4;--ink:#5a2d3c;--accent:#f3c7d0;--accent-hover:#e9acb9;--line:#e9d3d8;--muted:#9d7580;
 }
-body[data-style="gingham"] .book-page{border:2.4px solid #7c3f51;border-radius:18px 6px 22px 14px / 22px 6px 18px 16px;
-  background-image:repeating-linear-gradient(0deg,rgba(226,158,172,.14) 0 12px,transparent 12px 24px),repeating-linear-gradient(90deg,rgba(226,158,172,.14) 0 12px,transparent 12px 24px)}
-body[data-style="gingham"] .book-spine svg{display:none}
-body[data-style="gingham"] .book-spine{background:linear-gradient(90deg,#6d3043,#8c485d);border-radius:8px 0 0 8px;box-shadow:inset -3px 0 0 #e2be82}
-body[data-style="gingham"] .book-spine::after{content:"";height:86%;border-left:1.5px dashed #e5c48d}
-body[data-style="gingham"] .deco-a{opacity:1;top:-16px;left:50%;right:auto;width:136px;height:50px;border:2px solid #5a2d3c;border-radius:50%;background:#fff6e8;color:#5a2d3c;font-size:19px;transform:translateX(-50%) rotate(-4deg);box-shadow:2px 3px 0 rgba(90,45,60,.14)}
-body[data-style="gingham"] .deco-a::before{content:var(--cover-label,"DIARY")}
-body[data-style="gingham"] .deco-b{opacity:1;top:8px;right:8px;width:46px;height:46px;border-radius:50%;background:#fff;border:1.5px solid #e7cbd1;box-shadow:0 3px 10px rgba(90,45,60,.16);font-size:22px}
-body[data-style="gingham"] .deco-b::before{content:"🍪"}
-body[data-style="gingham"] .deco-c{opacity:1;bottom:8px;right:19%;width:32px;height:46px;background:#eebcc6;border-radius:0 0 7px 7px;box-shadow:0 3px 6px rgba(90,45,60,.14)}
-
-/* 3. 春日拼贴 */
 body[data-style="spring"]{
-  --paper-bg:linear-gradient(135deg,#fdf3cf,#f6e7b8);
-  --paper:#fffdf3;--ink:#3c5b46;--accent:#bde0b4;--accent-hover:#a7d39c;
-  --line:#d8e7cc;--muted:#7d987f;
+  --page-img:url('assets/diary-style/style2_spring.jpg');
+  --paper-bg:#fdf3cf;--paper:#fffdf3;--ink:#3c5b46;--accent:#bde0b4;--accent-hover:#a7d39c;--line:#d8e7cc;--muted:#7d987f;
 }
-body[data-style="spring"] .book-page{border:2.4px solid #6a9870;border-radius:12px;box-shadow:inset 0 0 0 5px #f4f9e8,inset 0 0 0 6px rgba(106,152,112,.25)}
-body[data-style="spring"] .book-spine svg{display:none}
-body[data-style="spring"] .book-spine{background:repeating-linear-gradient(180deg,#8ebc8b 0 16px,#f7f3dd 16px 24px);border-radius:6px;box-shadow:inset 0 0 0 2px #5f8e66}
-body[data-style="spring"] .deco-a{opacity:1;top:-8px;left:24%;width:96px;height:26px;background:rgba(255,196,128,.78);transform:rotate(-8deg);box-shadow:0 2px 5px rgba(60,91,70,.12)}
-body[data-style="spring"] .deco-b{opacity:1;top:-10px;right:20%;width:74px;height:24px;background:rgba(160,212,166,.85);transform:rotate(11deg)}
-body[data-style="spring"] .deco-c{opacity:1;bottom:6px;left:6%;font-size:26px}
-body[data-style="spring"] .deco-c::before{content:"🌸"}
-
-/* 4. 复古剪贴 */
 body[data-style="scrap"]{
-  --paper-bg:linear-gradient(135deg,#8e7f76,#756860);
-  --paper:#fbf6eb;--ink:#3b332c;--accent:#e8d2b4;--accent-hover:#dcc09b;
-  --line:#e2d7c5;--muted:#7c7066;
+  --page-img:url('assets/diary-style/style3_scrap.jpg');
+  --paper-bg:#8e7f76;--paper:#fbf6eb;--ink:#3b332c;--accent:#e8d2b4;--accent-hover:#dcc09b;--line:#e2d7c5;--muted:#7c7066;
 }
-body[data-style="scrap"] .book-page{border:2px solid #4c423a;border-radius:4px;box-shadow:inset 0 0 0 6px #fdf9f0,inset 0 0 0 7px rgba(76,66,58,.15)}
-body[data-style="scrap"] .book-spine svg{display:none}
-body[data-style="scrap"] .book-spine{background:repeating-linear-gradient(180deg,#b7a795 0 20px,#e9dfd0 20px 28px);border-radius:2px}
-body[data-style="scrap"] .deco-a{opacity:1;top:-8px;left:19%;width:84px;height:24px;background:rgba(214,182,144,.85);transform:rotate(-6deg)}
-body[data-style="scrap"] .deco-b{opacity:1;top:10px;right:6%;padding:6px 12px;background:#fff;border:1px solid #b8aa98;box-shadow:2px 3px 8px rgba(0,0,0,.16);transform:rotate(5deg);font-size:13px;color:#6a5a4c}
-body[data-style="scrap"] .deco-b::before{content:var(--cover-label,"MEMORY")}
-body[data-style="scrap"] .deco-c{opacity:1;bottom:8px;right:5%;font-size:24px}
-body[data-style="scrap"] .deco-c::before{content:"🌿"}
-
-/* 5. 牛皮档案 */
 body[data-style="kraft"]{
-  --paper-bg:repeating-linear-gradient(90deg,rgba(120,82,48,.08) 0 3px,transparent 3px 7px),#d3b38a;
-  --paper:#f6ebd7;--ink:#4a3324;--accent:#e8cfa8;--accent-hover:#d9b786;
-  --line:#dfc8a5;--muted:#856d55;
+  --page-img:url('assets/diary-style/style4_kraft.jpg');
+  --paper-bg:#d3b38a;--paper:#f6ebd7;--ink:#4a3324;--accent:#e8cfa8;--accent-hover:#d9b786;--line:#dfc8a5;--muted:#856d55;
 }
-body[data-style="kraft"] .book-page{border:2px solid #6f4c2e;border-radius:6px;background-image:repeating-linear-gradient(to bottom,transparent 0 32px,rgba(120,82,48,.14) 32px 33px),var(--paper)}
-body[data-style="kraft"] .book-spine svg{display:none}
-body[data-style="kraft"] .book-spine{background:linear-gradient(90deg,#a77a50,#c29a70);border-left:3px dashed #68462a;border-radius:4px 0 0 4px}
-body[data-style="kraft"] .deco-a{opacity:1;left:-4px;top:6%;writing-mode:vertical-rl;letter-spacing:.18em;font-size:16px;color:#3f2b1b;background:#e6cda4;border:1.5px solid #7a5636;padding:10px 4px;transform:rotate(-3deg)}
-body[data-style="kraft"] .deco-a::before{content:"2026 · ARCHIVE"}
-body[data-style="kraft"] .deco-b{opacity:1;top:12px;right:8%;font-size:26px;color:#4a3324;transform:rotate(-10deg)}
-body[data-style="kraft"] .deco-b::before{content:"★"}
-body[data-style="kraft"] .deco-c{opacity:1;bottom:10px;right:7%;padding:4px 10px;border:2px dotted #7a5636;color:#6b4a2f;font-size:11px;transform:rotate(4deg)}
-body[data-style="kraft"] .deco-c::before{content:"HAND MADE"}
-
-/* 6. 莓果甜心 */
-body[data-style="berry"]{
-  --paper-bg:linear-gradient(135deg,#c8dcee,#dbe9f4);
-  --paper:#fffaf0;--ink:#6a463b;--accent:#f5c9a7;--accent-hover:#eeb087;
-  --line:#e8dac8;--muted:#958076;
+body[data-style="dot"]{
+  --page-img:url('assets/diary-style/style5_clip.jpg');
+  --paper-bg:#f6dfc2;--paper:#fffaf0;--ink:#4b3b2e;--accent:#f7cf9b;--accent-hover:#efb877;--line:#e8d8c4;--muted:#8b7865;
 }
-body[data-style="berry"] .book-page{border:2px solid #8a6252;border-radius:14px}
-body[data-style="berry"] .book-spine svg{display:none}
-body[data-style="berry"] .book-spine{background:repeating-linear-gradient(180deg,#e8a87c 0 12px,#fff6e5 12px 20px);border-radius:6px}
-body[data-style="berry"] .deco-a{opacity:1;top:-6px;right:18%;width:92px;height:24px;background:rgba(244,160,115,.78);transform:rotate(-7deg);clip-path:polygon(0 0,96% 4%,100% 50%,96% 96%,0 100%,4% 50%)}
-body[data-style="berry"] .deco-b{opacity:1;top:-14px;right:14%;width:54px;height:54px;border-radius:50%;background:#fff;border:2px solid #e8b8a4;box-shadow:0 3px 10px rgba(106,70,59,.16);font-size:26px}
-body[data-style="berry"] .deco-b::before{content:"🍓"}
-body[data-style="berry"] .deco-c{opacity:1;bottom:8px;right:7%;padding:6px 12px;background:#8c5b4a;color:#fff6e8;font-size:12px;box-shadow:2px 3px 0 rgba(106,70,59,.18);transform:rotate(-3deg)}
-body[data-style="berry"] .deco-c::before{content:"Enjoy Life"}
-
-/* 7. 夹板便签 */
 body[data-style="clip"]{
-  --paper-bg:repeating-linear-gradient(90deg,rgba(110,80,45,.06) 0 4px,transparent 4px 10px),#d3bd95;
-  --paper:#fff6d9;--ink:#4b3b28;--accent:#ffd98a;--accent-hover:#f5c667;
-  --line:#e3d4aa;--muted:#8b7859;
+  --page-img:url('assets/diary-style/style6_blue.jpg');
+  --paper-bg:#d7d5c1;--paper:#fff6d9;--ink:#4b3b28;--accent:#ffd98a;--accent-hover:#f5c667;--line:#e3d4aa;--muted:#8b7859;
 }
-body[data-style="clip"] .book-page{border:1.5px solid #a58a60;border-radius:5px;background-image:repeating-linear-gradient(to bottom,transparent 0 30px,#e5d6ae 30px 31px),var(--paper)}
-body[data-style="clip"] .book-spine svg{display:none}
-body[data-style="clip"] .book-spine{background:linear-gradient(180deg,#8d6a45,#b79166);border-radius:4px;box-shadow:inset 0 0 0 5px #6e4e30}
-body[data-style="clip"] .deco-a{opacity:1;top:-16px;left:50%;transform:translateX(-50%);width:118px;height:30px;border-radius:8px;background:linear-gradient(180deg,#9a9a9a,#5c5c5c 55%,#333);border:2px solid #333;box-shadow:0 4px 8px rgba(0,0,0,.22)}
-body[data-style="clip"] .deco-a::before{content:"";width:18px;height:18px;border-radius:50%;background:#222;box-shadow:inset 0 0 0 3px #999}
-body[data-style="clip"] .deco-b{opacity:1;top:6%;right:14%;font-size:24px;transform:rotate(12deg)}
-body[data-style="clip"] .deco-b::before{content:"⭐"}
-body[data-style="clip"] .deco-c{opacity:1;bottom:4%;left:12%;font-size:22px}
-body[data-style="clip"] .deco-c::before{content:"✉️"}
-
-/* 8. 麻布月历 */
+body[data-style="berry"]{
+  --page-img:url('assets/diary-style/style7_berry.jpg');
+  --paper-bg:#c8dcee;--paper:#fffaf0;--ink:#6a463b;--accent:#f5c9a7;--accent-hover:#eeb087;--line:#e8dac8;--muted:#958076;
+}
 body[data-style="linen"]{
-  --paper-bg:repeating-linear-gradient(0deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),repeating-linear-gradient(90deg,rgba(255,255,255,.05) 0 2px,transparent 2px 4px),#b98c5b;
-  --paper:#fffdf4;--ink:#4a3a2a;--accent:#f2dfb3;--accent-hover:#e7cb8d;
-  --line:#e8dcc4;--muted:#8e7b66;
+  --page-img:url('assets/diary-style/style8_linen.jpg');
+  --paper-bg:#b98c5a;--paper:#fffdf4;--ink:#4a3a2a;--accent:#f2dfb3;--accent-hover:#e7cb8d;--line:#e8dcc4;--muted:#8e7b66;
 }
-body[data-style="linen"] .book-page{border:2px solid #7a5b3a;border-radius:10px}
-body[data-style="linen"] .book-spine svg{display:none}
-body[data-style="linen"] .book-spine{background:repeating-linear-gradient(180deg,#e7dcc8 0 8px,#cfc0a6 8px 12px);border-radius:8px;box-shadow:inset 0 0 0 2px #7a5b3a}
-body[data-style="linen"] .deco-a{opacity:1;top:22%;left:2%;width:52px;height:52px;border-radius:50%;background:#9db9d1;border:2px solid #fff8e8;box-shadow:0 3px 8px rgba(0,0,0,.18);font-size:24px}
-body[data-style="linen"] .deco-a::before{content:"🐰"}
-body[data-style="linen"] .deco-b{opacity:1;bottom:12%;right:2%;width:52px;height:52px;border-radius:50%;background:#a8c19b;border:2px solid #fff8e8;box-shadow:0 3px 8px rgba(0,0,0,.18);font-size:24px}
-body[data-style="linen"] .deco-b::before{content:"🐱"}
-body[data-style="linen"] .deco-c{opacity:1;bottom:-22px;left:50%;transform:translateX(-50%);width:180px;height:60px;border:5px solid #fffaf0;border-top:0;border-radius:0 0 90px 90px}
 
 #viewApp .nest-panel.hub-panel{padding:16px 20px 18px}
 
@@ -641,8 +606,7 @@ body[data-style="linen"] .deco-c{opacity:1;bottom:-22px;left:50%;transform:trans
 .style-card{border:2px solid var(--ink);border-radius:14px;background:var(--paper);padding:9px;text-align:left;cursor:pointer;font-family:var(--hand);color:var(--ink);transition:.16s;box-shadow:2px 3px 0 rgba(38,38,38,.12)}
 .style-card:hover{transform:translateY(-2px)}
 .style-card.on{box-shadow:0 0 0 3px var(--accent),3px 4px 0 var(--ink)}
-.style-swatch{height:52px;border-radius:9px;border:1.5px solid rgba(0,0,0,.14);margin-bottom:7px;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;overflow:hidden}
-.style-swatch::after{content:"";position:absolute;left:16%;right:16%;top:10px;bottom:10px;background:rgba(255,255,255,.86);border:1.5px solid rgba(60,60,60,.35);border-radius:4px;box-shadow:2px 2px 0 rgba(0,0,0,.08)}
+.style-swatch{height:52px;border-radius:9px;border:1.5px solid rgba(0,0,0,.14);margin-bottom:7px;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;overflow:hidden;background-size:cover;background-position:center}
 .style-swatch i{position:relative;z-index:1;font-style:normal}
 .style-name{font-size:13.5px;font-weight:700;display:block}
 .style-desc{font-size:11px;color:var(--muted);display:block;margin-top:2px}
@@ -712,7 +676,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
 .side-drawer .style-panel-head span{font-size:11px}
 .side-drawer .style-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .side-drawer .style-card{padding:6px}
-.side-drawer .style-swatch{height:50px;margin-bottom:4px;font-size:18px}
+.side-drawer .style-swatch{height:60px;margin-bottom:4px;font-size:18px}
 .side-drawer .style-name{font-size:13px}
 .side-drawer .style-desc{font-size:10.5px}
 
@@ -731,7 +695,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
 .side-drawer .ms-ball{width:22px;height:22px;font-size:11px}
 .side-drawer .ms-stats{gap:6px;margin:8px 0 6px}
 .side-drawer .ms-stat{padding:5px 8px;min-width:0;flex:1}
-.side-drawer .ms-stat b{font-size:16px}
+.side-drawer .ms-stat b{font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
 .side-drawer .ms-stat span{font-size:10px}
 .side-drawer .ms-bar{margin:3px 0;font-size:11.5px}
 .side-drawer .ms-note{padding:9px 12px;font-size:12px;line-height:1.6;margin-top:6px}
@@ -1100,16 +1064,30 @@ body.drawer-open #viewApp .layout{padding-right:462px}
   var AI_KEY = 'xq.ai.v1';
   var STYLE_KEY = 'xq.diary.style';
   var STYLES = [
-    { id: 'hand',    name: '手绘线稿', desc: '螺旋本 · 清爽',   icon: '✏️', bg: '#f3f0e7' },
-    { id: 'gingham', name: '粉格绑带', desc: '格纹封面 · 甜',   icon: '🎀', bg: 'repeating-linear-gradient(45deg,#f2d6db 0 8px,#fbecef 8px 16px)' },
-    { id: 'spring',  name: '春日拼贴', desc: '绿票券 · 胶带',   icon: '🌸', bg: '#fdf3cf' },
-    { id: 'scrap',   name: '复古剪贴', desc: '灰棕底 · 照片',   icon: '📷', bg: '#8e7f76' },
-    { id: 'kraft',   name: '牛皮档案', desc: '档案袋 · 印章',   icon: '🗂️', bg: '#d3b38a' },
-    { id: 'berry',   name: '莓果甜心', desc: '雾霾蓝 · 草莓',   icon: '🍓', bg: '#c8dcee' },
-    { id: 'clip',    name: '夹板便签', desc: '木夹板 · 星星',   icon: '📎', bg: '#d3bd95' },
-    { id: 'linen',   name: '麻布月历', desc: '焦糖麻布 · 贴纸', icon: '🐰', bg: '#b98c5a' }
+    { id: 'gingham', name: '粉格绑带', desc: '格纹封面 · 甜',   img: 'assets/diary-style/style1_pink.jpg' },
+    { id: 'spring',  name: '春日拼贴', desc: '四格胶带 · 春',   img: 'assets/diary-style/style2_spring.jpg' },
+    { id: 'scrap',   name: '复古剪贴', desc: '灰棕底 · 照片',   img: 'assets/diary-style/style3_scrap.jpg' },
+    { id: 'kraft',   name: '牛皮档案', desc: '档案袋 · 印章',   img: 'assets/diary-style/style4_kraft.jpg' },
+    { id: 'dot',     name: '蓝黄拼贴', desc: '圆点胶带 · 暖',   img: 'assets/diary-style/style5_clip.jpg' },
+    { id: 'clip',    name: '夹板便签', desc: '木夹板 · 星星',   img: 'assets/diary-style/style6_blue.jpg' },
+    { id: 'berry',   name: '莓果甜心', desc: '雾霾蓝 · 草莓',   img: 'assets/diary-style/style7_berry.jpg' },
+    { id: 'linen',   name: '麻布月历', desc: '焦糖麻布 · 动物', img: 'assets/diary-style/style8_linen.jpg' }
   ];
   var MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+var ANIMAL_FACES = {
+  "happy": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2222%22%20cy%3D%2215%22%20rx%3D%225%22%20ry%3D%2212%22%20fill%3D%22%23fdf7e9%22%20transform%3D%22rotate%28-12%2022%2015%29%22%2F%3E%3Cellipse%20cx%3D%2242%22%20cy%3D%2215%22%20rx%3D%225%22%20ry%3D%2212%22%20fill%3D%22%23fdf7e9%22%20transform%3D%22rotate%2812%2042%2015%29%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23fdf7e9%22%2F%3E%3Cpath%20d%3D%22M23%2035q3-3%206%200M35%2035q3-3%206%200%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2043q3%203%206%200%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2220%22%20cy%3D%2241%22%20r%3D%222.6%22%20fill%3D%22%23f3b7b7%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2244%22%20cy%3D%2241%22%20r%3D%222.6%22%20fill%3D%22%23f3b7b7%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "hopeful": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M19%2022l-4-12M23%2021l-1-11M41%2021l1-11M45%2022l4-12%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2215%22%20cy%3D%2230%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23f5dfc4%22%2F%3E%3Cellipse%20cx%3D%2249%22%20cy%3D%2230%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23f5dfc4%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23fae9d2%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2236%22%20r%3D%222%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2236%22%20r%3D%222%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2043q3%203%206%200%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2242%22%20r%3D%222.4%22%20fill%3D%22%23f5c7b8%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2242%22%20r%3D%222.4%22%20fill%3D%22%23f5c7b8%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "grateful": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M14%2028l2-14%2012%208M50%2028l-2-14-12%208%22%20fill%3D%22%23f8e7d8%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23fff4e6%22%2F%3E%3Cpath%20d%3D%22M23%2036q3-3%206%200M35%2036q3-3%206%200%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2042l2%202%202-2M26%2045h12%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2219%22%20cy%3D%2241%22%20r%3D%222.6%22%20fill%3D%22%23f4c2c2%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2245%22%20cy%3D%2241%22%20r%3D%222.6%22%20fill%3D%22%23f4c2c2%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "calm": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23e9d7c2%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23e9d7c2%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23f3e4d0%22%2F%3E%3Cpath%20d%3D%22M23%2036q3%202%206%200M35%2036q3%202%206%200%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2241%22%20rx%3D%223%22%20ry%3D%222.2%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2045q3%202%206%200%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "sad": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cellipse%20cx%3D%2212%22%20cy%3D%2235%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23cdd9e6%22%2F%3E%3Cellipse%20cx%3D%2252%22%20cy%3D%2235%22%20rx%3D%228%22%20ry%3D%2211%22%20fill%3D%22%23cdd9e6%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23dce6f0%22%2F%3E%3Cpath%20d%3D%22M23%2035q3-2%206%200M35%2035q3-2%206%200%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M25%2038l-1%204%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M28%2046q4-3%208%200%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M30%2043q2%204%204%200%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "anxious": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M16%2025q-4-9%202-12%203%205%207%207M48%2025q4-9-2-12-3%205-7%207%22%20fill%3D%22%23edd7c0%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23f6e3ce%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2236%22%20r%3D%222.1%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2236%22%20r%3D%222.1%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M21%2031l6%202M43%2031l-6%202%22%20fill%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2045q3-3%206%200%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "fear": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2217%22%20cy%3D%2224%22%20r%3D%226%22%20fill%3D%22%23f0dcd2%22%2F%3E%3Ccircle%20cx%3D%2247%22%20cy%3D%2224%22%20r%3D%226%22%20fill%3D%22%23f0dcd2%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23f8e7dd%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2236%22%20r%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2236%22%20r%3D%223%22%20fill%3D%22%23fff%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2236%22%20r%3D%221.5%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2236%22%20r%3D%221.5%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2244%22%20rx%3D%222.5%22%20ry%3D%223%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "down": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23d6d2cf%22%2F%3E%3Ccircle%20cx%3D%2248%22%20cy%3D%2224%22%20r%3D%227%22%20fill%3D%22%23d6d2cf%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23f2efec%22%2F%3E%3Cellipse%20cx%3D%2225%22%20cy%3D%2235%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23e2dedb%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2239%22%20cy%3D%2235%22%20rx%3D%225%22%20ry%3D%223.5%22%20fill%3D%22%23e2dedb%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2236%22%20r%3D%221.8%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2236%22%20r%3D%221.8%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M28%2046q4-3%208%200%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "angry": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M13%2029l3-15%2013%209M51%2029l-3-15-13%209%22%20fill%3D%22%23f2c6a6%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23f9dec7%22%2F%3E%3Cpath%20d%3D%22M22%2033l7%203M42%2033l-7%203%22%20fill%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2225%22%20cy%3D%2238%22%20r%3D%221.8%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2239%22%20cy%3D%2238%22%20r%3D%221.8%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3Cpath%20d%3D%22M29%2045q3-3%206%200%22%20fill%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E",
+  "tired": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cg%20stroke%3D%22%233d3630%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2232%22%20r%3D%229%22%20fill%3D%22%23d9dfe4%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2232%22%20r%3D%229%22%20fill%3D%22%23d9dfe4%22%2F%3E%3Ccircle%20cx%3D%2215%22%20cy%3D%2232%22%20r%3D%225%22%20fill%3D%22%23f3e6ea%22%20stroke%3D%22none%22%2F%3E%3Ccircle%20cx%3D%2249%22%20cy%3D%2232%22%20r%3D%225%22%20fill%3D%22%23f3e6ea%22%20stroke%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2237%22%20rx%3D%2220%22%20ry%3D%2217%22%20fill%3D%22%23e6eaed%22%2F%3E%3Cpath%20d%3D%22M22%2036q3%202%206%200M36%2036q3%202%206%200%22%20fill%3D%22none%22%2F%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2242%22%20rx%3D%223.2%22%20ry%3D%224%22%20fill%3D%22%233d3630%22%20stroke%3D%22none%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E"
+};
+  function face(id){ return '<img class="animal-face" src="'+(ANIMAL_FACES[id]||ANIMAL_FACES.calm)+'" alt="" aria-hidden="true">'; }
 
   var MOODS = [
     { id: 'happy',   label: '开心', emoji: '😊', color: '#ffeab8' },
@@ -1498,7 +1476,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
       renderFeed(); renderCalendar(); renderMonthSummary();
       if (!silent) {
         var e = emotionOf(res.id);
-        toast('🤖 AI 心情：' + e.emoji + ' ' + e.label + (res.src === 'ai' ? '' : res.src === 'manual' ? '（没有文字，按你选的心情）' : '（本地模拟）'));
+        toast('🐾 小球心情：' + e.label + (res.src === 'ai' ? '' : res.src === 'manual' ? '（没有文字，按你选的心情）' : '（本地模拟）'));
       }
     });
   }
@@ -1576,8 +1554,8 @@ body.drawer-open #viewApp .layout{padding-right:462px}
   function renderMoodPick(sel) {
     var cur = moodOf(sel);
     $('#moodPick').innerHTML = MOODS.map(function (m) {
-      return '<button type="button" class="mood-dot' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '" title="' + m.emoji + ' ' + m.label + '" aria-label="' + m.label + '">' + m.emoji + '</button>';
-    }).join('') + '<span class="mood-dot-label">' + cur.emoji + ' ' + cur.label + '</span>';
+      return '<button type="button" class="mood-dot' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '" title="' + m.label + '" aria-label="' + m.label + '">' + face(m.id) + '</button>';
+    }).join('') + '<span class="mood-dot-label">' + face(cur.id) + ' ' + cur.label + '</span>';
   }
   function renderVisPick(sel) {
     $('#visPick').innerHTML = Object.keys(VIS).map(function (k) {
@@ -1753,7 +1731,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
       '<div class="stat"><b>' + u.friends.length + '</b><span>位好友</span></div></div>';
     if (top.length) {
       h += '<div class="mood-bars">' + top.map(function (x) {
-        return '<div class="mood-bar"><span class="mb-emoji">' + x.m.emoji + '</span><span class="mb-label">' + x.m.label + '</span>' +
+        return '<div class="mood-bar"><span class="mb-emoji">' + face(x.m.id) + '</span><span class="mb-label">' + x.m.label + '</span>' +
           '<div class="mb-track"><i style="width:' + Math.max(6, Math.round(x.c / mine.length * 100)) + '%;background:' + x.m.color + '"></i></div>' +
           '<span class="mb-num">' + x.c + '</span></div>';
       }).join('') + '</div>';
@@ -1765,11 +1743,11 @@ body.drawer-open #viewApp .layout{padding-right:462px}
 
   /* ================= 情绪球映射 & 扭蛋机预览 ================= */
   var BALL_TYPES = [
-    { key: 'gold',   label: '金色开心球', color: '#f5be3d', theme: 'theme-gold',   emoji: '🌟' },
-    { key: 'red',    label: '红色释放球', color: '#e8635f', theme: 'theme-red',    emoji: '🔥' },
-    { key: 'blue',   label: '蓝色雨滴球', color: '#5b8fdc', theme: 'theme-blue',   emoji: '💧' },
-    { key: 'purple', label: '紫色心事球', color: '#b07ade', theme: 'theme-purple', emoji: '🔮' },
-    { key: 'teal',   label: '青色微风球', color: '#4fb3a9', theme: 'theme-teal',   emoji: '🍃' }
+    { key: 'gold',   label: '金色开心球', color: '#f5be3d', theme: 'theme-gold',   emoji: '🌟', face: 'happy' },
+    { key: 'red',    label: '红色释放球', color: '#e8635f', theme: 'theme-red',    emoji: '🔥', face: 'angry' },
+    { key: 'blue',   label: '蓝色雨滴球', color: '#5b8fdc', theme: 'theme-blue',   emoji: '💧', face: 'sad' },
+    { key: 'purple', label: '紫色心事球', color: '#b07ade', theme: 'theme-purple', emoji: '🔮', face: 'anxious' },
+    { key: 'teal',   label: '青色微风球', color: '#4fb3a9', theme: 'theme-teal',   emoji: '🍃', face: 'calm' }
   ];
   function ballMeta(d) {
     var key = 'teal';
@@ -1828,8 +1806,8 @@ body.drawer-open #viewApp .layout{padding-right:462px}
       var list = (byDay[day] || []).slice().sort(function (a, b) { return a.ts - b.ts; });
       var balls = list.slice(0, 3).map(function (d) {
         var e = emotionForDiary(d);
-        var label = (d.title || '无标题') + ' · ' + e.emoji + ' ' + e.label + (d.aiMood ? '' : '（按手动心情）');
-        return '<button type="button" class="cal-ball" data-cal-jump="' + esc(d.id) + '" style="--ec:' + e.color + '" title="' + esc(label) + '">' + e.emoji + '</button>';
+        var label = (d.title || '无标题') + ' · ' + e.label + (d.aiMood ? '' : '（按手动心情）');
+        return '<button type="button" class="cal-ball" data-cal-jump="' + esc(d.id) + '" style="--ec:' + e.color + '" title="' + esc(label) + '">' + face(e.id) + '</button>';
       }).join('');
       if (list.length > 3) balls += '<span class="cal-more">+' + (list.length - 3) + '</span>';
       h += '<div class="cal-cell' + (isToday ? ' today' : '') + '"><span class="cal-day">' + day + '</span><div class="cal-balls">' + balls + '</div></div>';
@@ -1838,9 +1816,9 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     for (var j = 0; j < tail; j++) h += '<div class="cal-cell blank"></div>';
     h += '</div>';
     h += '<div class="cal-legend">' + EMOTIONS.map(function (e) {
-      return '<span class="cal-lg"><i style="background:' + e.color + '"></i>' + e.emoji + ' ' + e.label + '</span>';
+      return '<span class="cal-lg"><i style="background:' + e.color + '"></i>' + face(e.id) + ' ' + e.label + '</span>';
     }).join('') + '</div>';
-    h += '<div class="cal-note">写完日记后，AI 会自动判断内容里的心情，对应颜色和表情的小球会出现在当天格子里；点小球可以跳到那篇日记。</div>';
+    h += '<div class="cal-note">写完日记后，AI 会自动判断内容里的心情，对应颜色和动物表情的小球会出现在当天格子里；点小球可以跳到那篇日记。</div>';
     box.innerHTML = h;
   }
 
@@ -1938,12 +1916,12 @@ body.drawer-open #viewApp .layout{padding-right:462px}
       '<div class="d-who"><div class="d-name">' + esc(a.name) + (mine ? '<span class="mine-tag">我</span>' : '') + '</div>' +
       '<div class="d-meta">' + fmtTime(d.ts) + (d.updatedAt ? ' · 已编辑' : '') + '</div></div>' +
       '<span class="vis-tag ' + esc(d.visibility) + '">' + v.icon + ' ' + v.label + '</span></div>';
-    h += '<div class="d-mood" style="--mc:' + m.color + '">' + m.emoji + ' ' + m.label + '</div>';
+    h += '<div class="d-mood" style="--mc:' + m.color + '">' + face(m.id) + ' ' + m.label + '</div>';
     if (ui.emotionBusy[d.id]) {
       h += '<span class="d-ai-mood busy" style="--ec:#9db4cc"><i></i>AI 正在判断心情…</span>';
     } else if (d.aiMood) {
       var emo = emotionOf(d.aiMood);
-      h += '<span class="d-ai-mood" style="--ec:' + emo.color + '" title="AI 根据日记内容自动判断的心情' + (d.aiMoodSrc === 'ai' ? '' : d.aiMoodSrc === 'manual' ? '（没有文字，按你选的心情）' : '（本地模拟判断）') + '"><i></i>AI 心情：' + emo.emoji + ' ' + emo.label + '</span>';
+      h += '<span class="d-ai-mood" style="--ec:' + emo.color + '" title="AI 根据日记内容自动判断的心情' + (d.aiMoodSrc === 'ai' ? '' : d.aiMoodSrc === 'manual' ? '（没有文字，按你选的心情）' : '（本地模拟判断）') + '"><i></i>AI 心情：' + face(emo.id) + ' ' + emo.label + '</span>';
     }
     var bm = ballMeta(d);
     h += ' <span class="ball-chip" style="background:' + bm.color + '" title="已封存入' + bm.label + '"><i class="ball-dot"></i>' + bm.label + '</span>';
@@ -2176,7 +2154,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
   function applyStyle(id, silent) {
     var found = null;
     for (var i = 0; i < STYLES.length; i++) if (STYLES[i].id === id) found = STYLES[i];
-    curStyle = found ? id : 'hand';
+    curStyle = found ? id : 'linen';
     document.body.setAttribute('data-style', curStyle);
     try { localStorage.setItem(STYLE_KEY, curStyle); } catch (e) {}
     renderStyleGrid();
@@ -2185,13 +2163,13 @@ body.drawer-open #viewApp .layout{padding-right:462px}
   function loadStyle() {
     var saved = null;
     try { saved = localStorage.getItem(STYLE_KEY); } catch (e) {}
-    applyStyle(saved || 'hand', true);
+    applyStyle(saved || 'linen', true);
   }
   function renderStyleGrid() {
     var box = $('#styleGrid'); if (!box) return;
     box.innerHTML = STYLES.map(function (s) {
       return '<button type="button" class="style-card' + (s.id === curStyle ? ' on' : '') + '" data-style-id="' + s.id + '">' +
-        '<span class="style-swatch" style="background:' + s.bg + '"><i>' + s.icon + '</i></span>' +
+        '<span class="style-swatch" style="background-image:url(' + s.img + ')"></span>' +
         '<span class="style-name">' + s.name + '</span><span class="style-desc">' + s.desc + '</span></button>';
     }).join('');
   }
@@ -2223,7 +2201,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
       var arr = (byDay[day] || []).slice().sort(function (a, b) { return a.ts - b.ts; });
       var balls = arr.slice(0, 4).map(function (d) {
         var e = emotionForDiary(d);
-        return '<span class="ms-ball" style="--ec:' + e.color + '" title="' + esc((d.title || '无题') + ' · ' + e.emoji + ' ' + e.label) + '">' + e.emoji + '</span>';
+        return '<span class="ms-ball" style="--ec:' + e.color + '" title="' + esc((d.title || '无题') + ' · ' + e.label) + '">' + face(e.id) + '</span>';
       }).join('');
       if (arr.length > 4) balls += '<span class="ms-more">+' + (arr.length - 4) + '</span>';
       h += '<div class="ms-cell' + (arr.length ? ' has' : '') + (isToday ? ' today' : '') + '"' +
@@ -2245,12 +2223,12 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     h += '<div class="ms-stats">' +
       '<div class="ms-stat"><b>' + list.length + '</b><span>篇日记</span></div>' +
       '<div class="ms-stat"><b>' + days + '</b><span>天记录</span></div>' +
-      '<div class="ms-stat"><b>' + (top.length ? top[0].e.emoji + ' ' + top[0].e.label : '—') + '</b><span>最常见心情</span></div>' +
+      '<div class="ms-stat"><b>' + (top.length ? face(top[0].e.id) + ' ' + top[0].e.label : '—') + '</b><span>最常见心情</span></div>' +
       '<div class="ms-stat"><b>' + BALL_TYPES.filter(function (b) { return ballCounts[b.key]; }).length + '</b><span>种情绪球</span></div>' +
       '</div>';
     if (top.length) {
       h += '<div class="ms-bars">' + top.slice(0, 6).map(function (x) {
-        return '<div class="ms-bar"><span class="mb-emoji">' + x.e.emoji + '</span><span class="mb-label">' + x.e.label + '</span>' +
+        return '<div class="ms-bar"><span class="mb-emoji">' + face(x.e.id) + '</span><span class="mb-label">' + x.e.label + '</span>' +
           '<div class="mb-track"><i style="width:' + Math.max(8, Math.round(x.c / list.length * 100)) + '%;background:' + x.e.color + '"></i></div>' +
           '<span class="mb-num">' + x.c + '</span></div>';
       }).join('') + '</div>';
@@ -2261,14 +2239,14 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     } else {
       var parts = top.slice(0, 3).map(function (x) { return '「' + x.e.label + '」' + x.c + ' 次'; });
       note = monY + ' 年 ' + (monM + 1) + ' 月，你写了 ' + list.length + ' 篇日记、记录了 ' + days + ' 天，' +
-        '出现最多的是 ' + top[0].e.emoji + ' ' + top[0].e.label + '（' + parts.join('、') + '）。';
+        '出现最多的是 ' + face(top[0].e.id) + ' ' + top[0].e.label + '（' + parts.join('、') + '）。';
       var heavy = 0;
       ['sad', 'down', 'anxious', 'fear', 'angry', 'tired'].forEach(function (k) { heavy += counts[k] || 0; });
       if (heavy / list.length >= 0.5) note += '这个月辛苦了，难熬的日子也被你认真记下来了，下个月记得多给自己一点松弛的时间。';
       else if (top[0].e.id === 'happy' || top[0].e.id === 'hopeful' || top[0].e.id === 'grateful') note += '有不少亮晶晶的瞬间被你收进了这本手帐，继续把小确幸攒起来吧。';
       else note += '平平淡淡的记录也很珍贵，每一页都是你认真生活过的证据。';
     }
-    h += '<div class="ms-note">' + esc(note) + '</div>';
+    h += '<div class="ms-note">' + note + '</div>';
     h += '<div class="ms-tip">心情会随日记内容由 AI 自动识别；没有文字时按你手动选的心情统计。</div>';
     box.innerHTML = h;
   }
@@ -2305,7 +2283,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     $('#leftPageWeek').textContent = bookWeekStr(prevDate);
     var m = d ? moodOf(d.mood) : null;
     $('#leftMoodDots').innerHTML = MOODS.map(function (x) {
-      return '<span class="mood-dot' + (m && m.id === x.id ? ' on' : '') + '" style="--mc:' + x.color + '" title="' + x.label + '">' + x.emoji + '</span>';
+      return '<span class="mood-dot' + (m && m.id === x.id ? ' on' : '') + '" style="--mc:' + x.color + '" title="' + x.label + '">' + face(x.id) + '</span>';
     }).join('');
     $('#leftPageTitle').textContent = d && d.title ? d.title : '';
     $('#leftPageTitle').classList.toggle('hidden', !(d && d.title));
@@ -2915,7 +2893,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     } else {
       dome.innerHTML = list.map(function (d) {
         var b = ballMeta(d);
-        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '">' + b.emoji + '</button>';
+        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '">' + face(b.face) + '</button>';
       }).join('');
     }
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
@@ -2985,7 +2963,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
     var topBall = BALL_TYPES.slice().sort(function (a, b) { return counts[b.key] - counts[a.key]; })[0];
     var goldN = counts.gold, releaseN = counts.red + counts.blue + counts.purple;
     rep.innerHTML = '<b>📅 ' + gachaY + '年' + (gachaM + 1) + '月 · 月底情绪总结</b><br>' +
-      '这个月你一共在扭蛋机里封存了 <b>' + list.length + '</b> 颗回忆球，主色调是 <b style="color:' + topBall.color + '">' + topBall.emoji + ' ' + topBall.label + '</b>。<br>' +
+      '这个月你一共在扭蛋机里封存了 <b>' + list.length + '</b> 颗回忆球，主色调是 <b style="color:' + topBall.color + '">' + face(topBall.face) + ' ' + topBall.label + '</b>。<br>' +
       '其中有 <b>' + goldN + '</b> 次闪耀开心的金色时刻，也有 <b>' + releaseN + '</b> 次勇敢面对与释放的瞬间。<br>' +
       '🐾 小球想对你说：无论金色还是红色、蓝色，每一颗球都是你认真生活的证据，下个月也要继续好好爱自己呀！';
     rep.classList.remove('hidden');
