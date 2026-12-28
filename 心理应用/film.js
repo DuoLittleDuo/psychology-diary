@@ -100,10 +100,33 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
     const idle=act==='idle', count=idle?6:act==='heart'?10:12;
     const a=Math.floor(t*(idle?14:34))%(count*2-2);
     const im=images[act+'_'+String(a<count?a:2*count-2-a).padStart(2,'0')];
-    const x=(i%2?952:288) + Math.sin(t*4)*12;
-    const h=idle?433:504, y=574+Math.sin(t*10)*6;
+    const ground=i>0&&i<3&&!photos.length;
+    const rainy=ground&&scenes[i].place===2;
+    const atSea=scenes[i].place===7&&!photos.length;
+    const x=rainy?695-26*t:ground&&atSea?928:(i%2?952:288);
+    const cloud=i===0||photos.length>0;
+    const h=(idle?400:455)*(rainy?.86:1);
+    const y=cloud?535+Math.sin(t*7)*10:546;
     const width=224*h/(idle?248:357);
     ctx.save();
+    if(cloud){
+      // One drifting cloud carries the companion in the opening and over personal photos.
+      const fog=ctx.createLinearGradient(0,y-42,0,y+38);
+      fog.addColorStop(0,'#fffefc');fog.addColorStop(.7,'#ebeffd');fog.addColorStop(1,'#c0d2f8');
+      ctx.shadowColor='#1e345e50';ctx.shadowBlur=16;ctx.shadowOffsetY=9;
+      ctx.beginPath();
+      ctx.moveTo(x-122,y-12);
+      ctx.bezierCurveTo(x-194,y-16,x-204,y+29,x-116,y+25);
+      ctx.bezierCurveTo(x-88,y+45,x-51,y+48,x-26,y+31);
+      ctx.bezierCurveTo(x+40,y+47,x+84,y+40,x+111,y+23);
+      ctx.bezierCurveTo(x+206,y+34,x+183,y-26,x+129,y-13);
+      ctx.bezierCurveTo(x+134,y-55,x+74,y-47,x+68,y-36);
+      ctx.bezierCurveTo(x+35,y-69,x-56,y-60,x-65,y-39);
+      ctx.bezierCurveTo(x-93,y-54,x-133,y-40,x-122,y-12);
+      ctx.fillStyle=fog;ctx.fill();
+    }
+    ctx.beginPath();ctx.ellipse(x,y-3,idle?100:62,12,0,0,2*Math.PI);
+    ctx.fillStyle=cloud?'#7985b652':'#13203561';ctx.fill();
     ctx.shadowColor='#0d2b5555';ctx.shadowBlur=16;ctx.shadowOffsetY=8;
     ctx.drawImage(im,0,idle?84:23,224,idle?248:357,x-width/2,y-h,width,h);
     ctx.restore();
@@ -111,7 +134,7 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
   function seal(t) {
     const r=104*Math.min(1,t*3), y=330+Math.cos(t*8)*12;
     const glass=ctx.createRadialGradient(353,y-46,6,390,y,r+20);
-    glass.addColorStop(0,'#fff');glass.addColorStop(.4,ball.color);glass.addColorStop(1,'#233153');
+    glass.addColorStop(0,'#fff');glass.addColorStop(.45,ball.color);glass.addColorStop(.86,ball.color);glass.addColorStop(1,'#fff9ea');
     ctx.shadowColor=ball.color;ctx.shadowBlur=44;
     circle(390,y,r+5,'white');circle(390,y,r,glass);ctx.shadowBlur=0;
     if(t>.3){
@@ -146,12 +169,70 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
       if(two)label(letters.slice(mid).join(''),640,643);
     }
     ctx.textAlign='left';
-    if(t<.075){ctx.fillStyle='rgba(255,252,237,'+(.32-t*4)+')';ctx.fillRect(0,0,1280,720);}
+    // The preceding panel slides away on a diagonal gutter, also when exporting video.
+    if(i&&t<.095&&!minimal&&panel.children[i-1]){
+      const x=1480*(1-t/.095)**2-110;
+      ctx.save();ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(x+105,0);ctx.lineTo(x-95,720);ctx.lineTo(0,720);
+      ctx.clip();ctx.drawImage(panel.children[i-1].firstElementChild,0,0,1280,720);ctx.restore();
+      ctx.lineWidth=14;ctx.strokeStyle='#fffbeb';ctx.beginPath();ctx.moveTo(x+105,0);ctx.lineTo(x-95,720);ctx.stroke();
+    }
     $('filmProgress').value=ms;
     $('sceneText').textContent=(i+1)+' / 4';
     canvas.setAttribute('aria-label','第'+(i+1)+'幕，'+s.line);
   }
+  const panel=$('storyboard'), mode=$('comicMode'), modal=$('comicModal');
+  const minimal=document.documentElement.classList.contains('quiet-motion');
+  let loaded=false, finger=null;
+  // Render alternate comic panels from the very same image, pose and caption as the movie.
+  function buildPanels(){
+    panel.replaceChildren();
+    scenes.forEach((scene,i)=>{
+      const cell=document.createElement('button'),pic=document.createElement('canvas');
+      const caption=document.createElement('span'),n=document.createElement('b');
+      cell.type='button';
+      pic.width=800;pic.height=450;
+      background(scene.place,i,.38);
+      actor(scene.act,i,.38);
+      if(i===3)seal(.38);
+      pic.getContext('2d').drawImage(canvas,0,0,800,450);
+      n.textContent='0'+(i+1);
+      caption.textContent=scene.line;
+      cell.append(pic,n,caption);panel.append(cell);
+      cell.setAttribute('aria-label','播放第'+(i+1)+'幕，'+scene.line);
+      cell.onclick=()=>{reading(false);seek(i*duration+450);if(!minimal)play();$('comicPlay').focus({preventScroll:true});};
+    });
+  }
+  function reading(on){
+    if(on)pause();
+    mode.textContent=on?'回到漫剧':'读四格';
+    mode.setAttribute('aria-pressed',String(on));
+    panel.hidden=!on;
+    canvas.hidden=on;
+    modal.classList.toggle('reading',on);
+    modal.querySelector('.modal').scrollTop=0;
+  }
+  mode.onclick=()=>{if(loaded&&!recorder)reading(panel.hidden);};
+  canvas.onpointerdown=e=>{
+    if(loaded&&!recorder&&e.isPrimary&&e.button===0){
+      finger={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture(e.pointerId);
+    }
+  };
+  canvas.onpointercancel=()=>finger=null;
+  canvas.onpointerup=e=>{
+    if(!loaded||recorder||finger?.id!==e.pointerId)return;
+    const dx=e.clientX-finger.x,dy=e.clientY-finger.y;
+    if(Math.abs(dx)>32&&Math.abs(dx)>Math.abs(dy))$(dx>0?'comicPrev':'comicNext').click();
+    else if(Math.hypot(dx,dy)<9)$('comicPlay').click();
+    finger=null;
+  };
+  document.addEventListener('keydown',e=>{
+    if(!loaded||recorder||!panel.hidden||e.target.matches('input,textarea,select')||e.ctrlKey||e.metaKey)return;
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){
+      e.preventDefault();$(e.key==='ArrowLeft'?'comicPrev':'comicNext').click();
+    }
+  });
   function controls(){
+    mode.disabled=!!recorder;
     $('comicPlay').textContent=playing?'暂停':current>=end?'重播':'播放';
     for(const el of document.querySelectorAll('#filmControls button,#filmProgress'))el.disabled=!!recorder;
     $('video').textContent=recorder?'正在导出…':'导出视频';
@@ -210,6 +291,7 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
     }
   });
   function close(){
+    loaded=false;finger=null;panel.replaceChildren();reading(false);mode.hidden=true;
     version++;request?.abort();finishRecording(false);pause();photos=[];diary=null;
     $('comicModal').classList.add('hidden');
   }
@@ -218,6 +300,10 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
     const id=version;
     diary=d;ball=ballMeta(d);current=0;
     $('comicModal').classList.remove('hidden');
+    $('comicModal').querySelector('.x').focus({preventScroll:true});
+    $('sceneText').textContent='';
+    $('filmProgress').value=0;
+    $('filmProgress').hidden=true;
     $('comicTitle').textContent=d.title||'今日心事';
     $('comicBallTag').textContent=ball.label;
     $('comicBallTag').style.background=ball.color;
@@ -246,11 +332,14 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
       if(version!==id)return;
       $('comicInfo').textContent=info+' · 18 秒';
       $('filmControls').hidden=false;
-      draw(400);play();
+      $('filmProgress').hidden=false;
+      buildPanels();mode.hidden=false;loaded=true;
+      current=400;draw(current);controls();
+      if(!minimal)play();
     }catch{if(version===id)$('comicInfo').textContent='素材加载失败，请检查 assets 文件夹';}
   }
-  $('comicPrev').onclick=()=>seek(Math.max(0,Math.min(3,Math.floor(current/duration))-1)*duration+400);
-  $('comicNext').onclick=()=>seek(Math.min(3,Math.floor(current/duration)+1)*duration+400);
+  $('comicPrev').onclick=()=>seek(Math.max(0,Math.min(3,Math.floor(current/duration))-1)*duration+450);
+  $('comicNext').onclick=()=>seek(Math.min(3,Math.floor(current/duration)+1)*duration+450);
   $('comicPlay').onclick=()=>playing?pause():play();
   $('filmProgress').oninput=e=>seek(+e.target.value);
   $('video').onclick=exportVideo;

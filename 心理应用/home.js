@@ -2,11 +2,11 @@
 const $ = sel => document.querySelector(sel);
 const pet = $('#pet'), group = $('#companion'), menu = $('#menu');
 const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
-const prefs = {size:100,showNav:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,dx:0,dy:0,...read('xqpet.v3')};
-const save = () => { try {localStorage.setItem('xqpet.v3', JSON.stringify(prefs));} catch {} };
+const prefs = {size:100,showNav:true,motion:!matchMedia('(prefers-reduced-motion: reduce)').matches,dx:0,dy:0,...read('xqpet.planet')};
+const save = () => { try {localStorage.setItem('xqpet.planet', JSON.stringify(prefs));} catch {} };
 let focusKey='xq.focus.v1';
 function timerLabel(){
-  const item=$('nav a:last-child');
+  const item=$('nav [data-house=tree]');
   const active=read(focusKey)?.session;
   if(!active){
     if(item.hasAttribute('data-time')){
@@ -40,9 +40,10 @@ setInterval(timerLabel,1000);
 function place(dx,dy) {
   const w = group.offsetWidth*prefs.size/200, h=group.offsetHeight*prefs.size/100;
   const x = Math.max(w+6, Math.min(document.body.clientWidth-w-6,group.offsetLeft+dx));
-  const y = Math.max(h+6, Math.min(document.body.clientHeight-6,group.offsetTop+group.offsetHeight+dy));
+  const base=group.offsetTop+group.offsetHeight;
+  const y = Math.max(h+6, Math.min(document.body.clientHeight-6,base+dy));
   prefs.dx = x-group.offsetLeft;
-  prefs.dy = y-group.offsetTop-group.offsetHeight;
+  prefs.dy=y-base;
   group.style.setProperty('--x',prefs.dx+'px');
   group.style.setProperty('--y',prefs.dy+'px');
 }
@@ -50,6 +51,7 @@ function apply() {
   group.style.setProperty('--scale', prefs.size/100);
   document.body.classList.toggle('still',!prefs.motion);
   $('nav').hidden = !prefs.showNav;
+  $('#turn').classList.toggle('no-houses', !prefs.showNav);
   place(prefs.dx,prefs.dy);
 }
 for (const id of ['size','motion','showNav']) {
@@ -111,10 +113,20 @@ $('#heart').onclick=()=>{
   helloTimer=setTimeout(()=>$('#greet').textContent='今天过得怎么样呀？',2900);
 };
 function more(x,y) {
+  $('#map').hidePopover();
   menu.showPopover();
   menu.style.left=Math.min(Math.max(x,6),innerWidth-menu.offsetWidth-6)+'px';
   menu.style.top=Math.max(6,Math.min(y,innerHeight-menu.offsetHeight-6))+'px';
 }
+// Native light-dismiss would treat the finger lifting after a long press as an outside tap.
+addEventListener('pointerdown',e=>{
+  if(menu.matches(':popover-open')&&!menu.contains(e.target))menu.hidePopover();
+},true);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&menu.matches(':popover-open')){
+    menu.hidePopover();pet.focus({preventScroll:true});
+  }
+});
 pet.oncontextmenu=e=>{e.preventDefault();more(e.clientX,e.clientY);};
 pet.onpointerdown=e=>{
   if(e.button!==0 || !e.isPrimary) return;
@@ -189,6 +201,9 @@ const pagePattern=/^(写日记|探险模式|专注模式)\.html(?:[?#][a-zA-Z0-9
 let exitTimer;
 function openPage(url){
   if(!pagePattern.test(url))return;
+  $('#map').hidePopover();
+  document.body.classList.add('travel');
+  document.body.classList.toggle('writing',url==='写日记.html');
   clearTimeout(exitTimer);
   sheet.classList.remove('ready');
   clearTimeout(greetTimer);
@@ -201,13 +216,15 @@ function openPage(url){
 }
 function dismiss(){
   sheet.classList.remove('ready');
+  document.body.classList.remove('travel','writing');
   exitTimer=setTimeout(()=>{
     sheet.close();frame.removeAttribute('src');refresh();
     if(state==='wave')animate('idle');
-  },210);
+  },prefs.motion?260:0);
 }
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 document.addEventListener('click',e=>{
+  if(e.defaultPrevented)return;
   const a=e.target.closest('a');
   if(!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)return;
   const url=a.getAttribute('href');

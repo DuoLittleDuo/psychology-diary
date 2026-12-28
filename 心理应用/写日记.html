@@ -313,6 +313,7 @@ button{font-family:inherit;cursor:pointer}
 </style>
 <link rel="icon" href="assets/earth.webp">
 <link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="memory.css">
 </head>
 <body>
 <script src="portal.js"></script>
@@ -482,7 +483,8 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== AI 漫剧短片播放器 ========== -->
 <div class="modal-mask hidden" id="comicModal">
   <div class="modal wide">
-    <div class="modal-head"><h3 id="comicTitle">▶ 心情漫剧短片</h3><button class="x" type="button" data-close="comicModal" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h3 id="comicTitle">▶ 心情漫剧短片</h3><button id="comicMode" hidden type="button" class="btn ghost">读四格</button><button class="x" type="button" data-close="comicModal" aria-label="关闭">×</button></div>
+    <div id="storyboard" hidden></div>
     <canvas id="film" width="1280" height="720" role="img" aria-label="心情漫剧"></canvas>
     <div class="film-row">
       <span id="comicBallTag" class="ball-chip"></span><span id="comicInfo" role="status"></span>
@@ -543,6 +545,9 @@ button{font-family:inherit;cursor:pointer}
 <script src="assets/journey.js"></script>
 <script src="assets/horizon.js"></script>
 <script src="assets/film.js"></script>
+<dialog id="memory" aria-label="心情球动画"><i></i><canvas aria-hidden="true"></canvas><strong></strong><button type="button">跳过</button></dialog>
+<script src="memory.js"></script>
+<script src="marbles.js"></script>
 <script src="film.js"></script>
 <script>
 (function () {
@@ -1033,7 +1038,8 @@ button{font-family:inherit;cursor:pointer}
   }
   function renderMoodPick(sel) {
     var selectedBall = ballMeta({mood:sel});
-    $('#ballHint').innerHTML = '<i style="background:'+selectedBall.color+'"></i>'+selectedBall.label;
+    $('#ballHint').innerHTML = '<i style="--tone:'+selectedBall.color+'"></i>'+selectedBall.label;
+    $('#composeCard').style.setProperty('--tone',selectedBall.color);
     $('#moodPick').innerHTML = MOODS.map(function (m) {
       return '<button type="button" class="mood-btn' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '" aria-pressed="'+(sel===m.id)+'">' + face(m.id) + m.label + '</button>';
     }).join('');
@@ -1120,7 +1126,7 @@ button{font-family:inherit;cursor:pointer}
   }
   function draftKey(){return 'xq.draft.v1.'+me().id;}
   function stash(){
-    if (!me() || ui.editId || !document.body.classList.contains('editing')) return;
+    if (!me() || ui.editId || memory.busy() || !document.body.classList.contains('editing')) return;
     var draft = {title:$('#dTitle').value,body:$('#dBody').value,mood:composeMood,vis:composeVis,tour:$('#tour').value,images:composeImgs};
     try {
       if(draft.title || draft.body || draft.images.length){
@@ -1160,6 +1166,10 @@ button{font-family:inherit;cursor:pointer}
   $('#composeCard').addEventListener('input',stash);
   $('#composeCard').addEventListener('click',function(e){if(e.target.closest('[data-mood],[data-vis],[data-act="rm-img"]'))stash();});
   document.addEventListener('keydown',function(e){
+    if(memory.busy()){
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();memory.finish();}
+      return;
+    }
     if(e.key==='Escape' && !document.querySelector('.modal-mask:not(.hidden),#imgModal:not(.hidden)')){
       if(document.body.classList.contains('editing')) $('#editorBack').click();
       else goHome();
@@ -1183,6 +1193,7 @@ button{font-family:inherit;cursor:pointer}
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   function publish(quiet) {
+    if(memory.busy())return;
     var u = me(); if (!u) return;
     if (imgBusy > 0) { toast('图片还在处理中，稍等一下再发布'); return; }
     var title = $('#dTitle').value.trim();
@@ -1217,16 +1228,19 @@ button{font-family:inherit;cursor:pointer}
       try { localStorage.removeItem(draftKey()); } catch(e){}
       if (!save()) { DB.diaries.pop(); stash(); return; }
       ui.tab = 'mine';
-      toast('日记已发布 · ' + VIS[composeVis].label + (composeVis === 'private' ? '，只有你自己能看到' : ''));
+      toast('已保存 · ' + VIS[composeVis].label);
       touched = nd;
     }
-    resetCompose();resetFilters();
-    renderAll();
-    if (touched) {
+    if (!touched)return;
+    const anchor=$('#dBody').getBoundingClientRect();
+    function complete(){
+      resetCompose(); resetFilters();
+      renderAll();
       detectEmotionFor(touched,true);
-      editing(false);loadDraft();
+      editing(false); loadDraft();
       if (quiet!==true) film.open(touched,true);
     }
+    memory.effect(ballMeta(touched),anchor,touched.body,complete);
   }
   function composeAIHelp() {
     var u = me(); if (!u) return;
@@ -1756,6 +1770,7 @@ button{font-family:inherit;cursor:pointer}
   $('#moodPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-mood]'); if (!b) return;
     composeMood = b.getAttribute('data-mood'); renderMoodPick(composeMood);
+    $('#moodPick button.on').focus({preventScroll:true});
   });
   $('#visPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-vis]'); if (!b) return;
@@ -2037,8 +2052,17 @@ button{font-family:inherit;cursor:pointer}
   });
 
   /* ================= AI 漫剧短片播放器 ================= */
+  var memory = createMemoryTransition();
   var film = createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me});
-  function openComicModal(d) { film.open(d); }
+  function openComicModal(d,source) {
+    if (memory.busy())return;
+    if (!source) {film.open(d);return;}
+    const anchor=source.getBoundingClientRect();
+    memory.effect(ballMeta(d),anchor,'',function(){
+      closeModal('gachaModal');
+      film.open(d);
+    },true);
+  }
   function closeComicModal() { film.close(); }
   $('#comicOpenGacha').onclick = function () { closeComicModal(); openGachaModal(); };
 
@@ -2062,7 +2086,7 @@ button{font-family:inherit;cursor:pointer}
     } else {
       dome.innerHTML = list.map(function (d) {
         var b = ballMeta(d);
-        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '">' + b.emoji + '</button>';
+        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" aria-label="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="--tone:' + b.color + '"></button>';
       }).join('');
     }
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
@@ -2089,13 +2113,13 @@ button{font-family:inherit;cursor:pointer}
     var mb = e.target.closest('.gacha-mini-ball');
     if (mb) {
       var d = findDiary(mb.getAttribute('data-gid'));
-      if (d && d.authorId===me().id) openComicModal(d);
+      if (d && d.authorId===me().id) openComicModal(d,mb);
     }
   });
   $('#gachaDome').addEventListener('click', function (e) {
     var b = e.target.closest('.gacha-sphere'); if (!b) return;
     var d = findDiary(b.getAttribute('data-did'));
-    if (d) { closeModal('gachaModal'); openComicModal(d); }
+    if (d) openComicModal(d,b);
   });
   $('#gachaPrevM').addEventListener('click', function () {
     gachaM--; if (gachaM < 0) { gachaM = 11; gachaY--; }
@@ -2117,9 +2141,8 @@ button{font-family:inherit;cursor:pointer}
       dome.classList.remove('spinning');
       if($('#gachaModal').classList.contains('hidden')||spinMonth!==gachaM||spinYear!==gachaY||me()!==u)return;
       var picked = pick(list);
-      closeModal('gachaModal');
-      openComicModal(picked);
-    }, 680);
+      openComicModal(picked,$('#gachaDome .gacha-sphere[data-did="'+cssEsc(picked.id)+'"]'));
+    }, document.documentElement.classList.contains('quiet-motion')?0:680);
   });
   $('#gachaSummaryBtn').addEventListener('click', function () {
     var u = me(); if (!u) return;

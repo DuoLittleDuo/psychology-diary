@@ -1,0 +1,12 @@
+# 本地整份备份与导入的专注原型
+/旧版备份-星球改版前/
+/专注模式.zip
+/专注模式/
+
+# 开发者个人配置
+**/.claude/settings.local.json
+.env
+.env.local
+*.log
+Thumbs.db
+.DS_Store
