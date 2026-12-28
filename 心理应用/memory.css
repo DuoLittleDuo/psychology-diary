@@ -1,0 +1,106 @@
+/* Starry writing desk */
+html:not(.embedded) body{background:linear-gradient(#e6eaff6e,#e6edffdd),url(assets/planet.png) center/cover fixed}
+html:not(.embedded) body.editing{background:linear-gradient(#10153f52,#10225030),url(assets/planet.png) center/cover fixed}
+.editing .compose{--tone:#4fb3a9;background:linear-gradient(153deg,color-mix(in srgb,var(--tone),white 94%),#fff 40%,#fffdfa);box-shadow:0 25px 80px #0a14354f,0 6px 0 #fffcf4e8,0 8px 0 #fff6}
+#dBody{caret-color:#5676ad;background:repeating-linear-gradient(transparent 0 33px,#e9eef4 33px 34px)}
+.editing .compose .edit-bar{color:#576490}
+#dTitle,#dBody{color:#2a3852}
+#composeTitle{color:#323f65}
+#ballHint{gap:8px;color:#536182}
+#ballHint i,.gacha-dome .gacha-sphere{
+ background:radial-gradient(ellipse at 29% 19%,#fff 0 3%,#fffc 4%,transparent 10%),
+ radial-gradient(circle at 71% 76%,#fffb 0 3%,transparent 5%),
+ radial-gradient(ellipse at 43% 36%,color-mix(in srgb,var(--tone),white 40%),var(--tone) 49%,color-mix(in srgb,var(--tone),#4e244e 32%) 69%,#fff8e8 86%)!important;
+ box-shadow:inset 0 0 3px #fff9,0 3px 7px #29314e35,inset 1px 2px 4px #fffa;
+}
+#ballHint i{width:24px;height:24px;animation:reform .5s cubic-bezier(.12,.83,.28,1.3)}
+#moodPick button.on{background:color-mix(in srgb,var(--tone),white 89%);border-color:color-mix(in srgb,var(--tone),white 40%);box-shadow:inset 0 -2px color-mix(in srgb,var(--tone),white 40%)}
+#moodPick button.on svg{animation:reform .39s ease-out}
+@keyframes reform{0%{transform:scale(.55) rotate(-12deg)}42%{transform:scale(1.16,.85) rotate(7deg)}70%{transform:scale(.94,1.09)}}
+#btnPublish,#comicPlay{background:linear-gradient(135deg,#5b83e6,#6959c5);box-shadow:0 3px 0 #4d459e,0 6px 13px #494c9f2b}
+#btnPublish:active,#comicPlay:active{transform:translateY(2px)}
+@media(prefers-reduced-motion:no-preference){
+ .editing .compose{transform-origin:50% 30%;animation:unfold .53s cubic-bezier(.19,.87,.27,1)}
+ @keyframes unfold{0%{opacity:0;transform:perspective(1400px) translateY(30px) rotateX(-17deg) scale(.94)}100%{opacity:1;transform:perspective(1400px) rotateX(0)}}
+}
+#memory{position:fixed;margin:0;padding:0;inset:0;height:100%;max-height:none;width:100%;max-width:none;border:none;background:radial-gradient(ellipse at 50% 45%,color-mix(in srgb,var(--ink-ball),transparent 78%),transparent 65%),#12183abf;backdrop-filter:blur(17px);color:white;overflow:hidden;user-select:none}
+#memory[open]{animation:shade .21s ease-out}
+@keyframes shade{from{opacity:0}}
+#memory::backdrop{background:transparent}
+#memory canvas{width:100%;height:100%;position:absolute;inset:0;pointer-events:none}
+#memory button{position:absolute;bottom:6%;left:50%;transform:translateX(-50%);padding:11px 28px;border-radius:40px;background:#10173936;color:white;border:1px solid #fff8;cursor:pointer;letter-spacing:.1em}
+#memory button:focus:not(:focus-visible){outline:none}
+#memory i{display:block;position:absolute;width:min(65vw,30vh,256px);aspect-ratio:1;background:url(assets/village.png) 50% 0/300% 200%;left:50%;top:62%;transform:translate(-50%,-50%);opacity:0}
+#memory strong{position:absolute;top:78.5%;left:50%;transform:translateX(-50%);white-space:nowrap;letter-spacing:.12em;font-size:clamp(15px,1.12vw,21px)}
+#memory.launch{animation:reveal-ball .575s ease-in-out both}
+@keyframes reveal-ball{from{opacity:0}34%,to{opacity:1}}
+#memory.launch button{opacity:0}
+body:has(#memory[open],#comicModal:not(.hidden),#gachaModal:not(.hidden)){overflow:hidden}
+#comicModal,#gachaModal{backdrop-filter:blur(14px);background:#10173594}
+#comicModal .modal{max-width:930px;max-height:94vh;max-height:94dvh;width:96vw;border-radius:24px;background:#fffdfa;padding:16px 22px 18px}
+#comicModal .modal-head{margin-bottom:12px;gap:10px}
+#comicTitle{flex:1;min-width:0;color:#354565;letter-spacing:.02em}
+#comicMode{border-radius:20px;background:#efeefd;border:1px solid #e1ddff;font-size:13px;color:#544a9d;padding:8px 15px}
+.modal-head .x{width:35px;height:35px;border-radius:50%;font-size:22px}
+#film{touch-action:pan-y pinch-zoom;cursor:pointer}
+#film[hidden],#storyboard[hidden],#filmProgress[hidden],#comicModal.reading :is(#film,#filmControls,#filmProgress,.film-row){display:none}
+#filmProgress{accent-color:#7062cb}
+#filmControls{margin-top:4px}
+#filmControls button{border-radius:24px}
+#storyboard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;isolation:isolate}
+#storyboard button{display:flex;padding:0;min-width:0;flex-direction:column;align-items:stretch;border:2px solid #2d3552;background:#fffaf0;color:#303651;text-align:left;position:relative;overflow:hidden;box-shadow:2px 2px #23294922}
+#storyboard canvas{width:100%;height:auto;display:block;transition:transform .46s}
+#storyboard button:is(:focus-visible,:hover) canvas{transform:scale(1.045)}
+#storyboard button:is(:focus-visible,:hover){border-color:#7566e6}
+#storyboard span{display:block;padding:9px 13px;letter-spacing:.04em;line-height:1.6;position:relative;background:#fffbf2;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+#storyboard b{position:absolute;left:10px;top:10px;background:#fffdf0;padding:3px 10px;border:1.5px solid #333650;font:bold italic 16px Georgia;transform:rotate(-5deg)}
+#storyboard button:nth-child(even) b{transform:rotate(4deg)}
+#storyboard button:nth-child(n+3) span{border-top:1px solid #363d5b}
+#storyboard:not([hidden]) button{animation:arrive .28s ease-out backwards}
+#storyboard button:nth-child(2){animation-delay:.045s}
+#storyboard button:nth-child(3){animation-delay:.09s}
+#storyboard button:nth-child(4){animation-delay:.135s}
+.gacha-dome .gacha-sphere{transition:box-shadow .2s,transform .23s cubic-bezier(.3,.7,.4,1.6)}
+.gacha-dome .gacha-sphere:hover{box-shadow:inset 2px 2px 5px #fff9,0 0 15px 3px var(--tone);transform:translateY(-5px) scale(1.12)}
+#gachaModal .modal{max-height:92dvh}
+#gachaDome.loose{display:block;overflow:hidden}
+#gachaDome.loose .gacha-sphere{position:absolute;left:0;top:0;animation:none;will-change:translate}
+#gachaDome.loose .gacha-sphere:focus-visible{outline:2px solid #3448ad;outline-offset:-1px}
+.gacha-layout{margin-top:20px}
+.gacha-machine{isolation:isolate;padding-top:12px;background:linear-gradient(160deg,#fdae81,#ee655b 42%,#b83d50);box-shadow:inset 2px 3px 4px #fff9,0 4px #ad3c3b,0 12px 23px #9154453b}
+.gacha-machine:before{content:'✦';position:absolute;top:-14px;left:50%;transform:translateX(-50%);display:grid;place-items:center;width:42px;height:34px;line-height:1;color:#fffde8;border-radius:18px 18px 12px 12px;font-size:24px;text-shadow:0 1px 1px #c46619;background:linear-gradient(#ffdf8a,#ffa235);border:2px solid #ffedbc;box-shadow:0 3px 6px #c53f2854}
+.gacha-dome{background:radial-gradient(ellipse at 24% 17%,#fff 0%,#fff7 7%,transparent 9%),linear-gradient(157deg,#a7c3f1,#e6ebff 39%,#fff6e9 75%,#dfcbcb);border:5px solid #fff0cc;box-shadow:inset 0 -10px 18px #946e933d,inset 0 0 32px #5760ad35}
+.gacha-dome:not(.loose) .gacha-sphere{min-width:0}
+@media(max-width:520px){.gacha-layout{grid-template-columns:minmax(0,1fr)}.gacha-machine{max-width:100%;min-width:0}.gacha-base{padding:9px}}
+
+#comicBallTag{border-radius:20px;color:#1c2538;text-shadow:none;box-shadow:none;border:1px solid #0001;background-image:linear-gradient(#fff5,#fff6)!important}
+@media(min-width:701px){
+ #comicModal .modal{width:min(96vw,930px,max(610px,calc(164dvh - 355px)))}
+ #comicModal.reading .modal{width:min(96vw,930px,max(610px,calc(164dvh - 380px)))}
+}
+@media(min-width:701px) and (max-height:600px){
+ #comicModal .modal{padding:8px 14px}
+ #comicModal .modal-head{margin:0 0 5px}
+ #comicModal .film-row{margin-top:6px}
+ #filmProgress{margin:4px auto}
+ #filmControls .btn{padding:7px 14px}
+ #film{max-height:calc(94dvh - 156px);width:auto;max-width:100%;margin:auto}
+}
+@media(max-width:700px){
+ #comicModal .modal{padding:13px 12px 15px;border-radius:20px}
+ #comicTitle{font-size:15px}
+ #comicMode{white-space:nowrap;padding:8px 11px}
+ #film{border-radius:12px}
+ #comicModal:not(.reading) #filmControls:not([hidden]){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+ #filmControls button{grid-column:span 2}
+ #filmControls button:is(#video,#comicOpenGacha){grid-column:span 3}
+ #filmControls .btn{flex:1;font-size:13px;padding:10px 8px}
+ #filmControls #comicOpenGacha,#filmControls #video{flex:1 0 38%}
+ #storyboard{grid-template-columns:1fr}
+ #ballHint i{width:17px;height:17px}
+ #comicModal .modal-head{position:sticky;top:-13px;z-index:2;background:#fffdfa;padding:5px 0}
+ .editing .compose{box-shadow:none}
+}
+@media(max-width:520px){.gacha-dome .gacha-sphere{width:38px;height:38px}.film-row{font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.quiet-motion *{animation:none!important;transition:none!important;scroll-behavior:auto!important}

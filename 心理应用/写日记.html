@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>小球心情簿 · 写日记</title>
+<title>小球心事簿 · 写日记</title>
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
@@ -30,7 +30,7 @@ button{font-family:inherit;cursor:pointer}
 .input:focus,.textarea:focus{border-color:#a9c9ea;box-shadow:0 0 0 3px rgba(133,179,229,.16)}
 .textarea{width:100%;min-height:150px;resize:vertical;border:1px solid #dbe8f5;border-radius:12px;padding:11px 13px;font-size:14px;line-height:1.8;color:#3f5470;font-family:inherit;outline:none;background:#fdfeff;display:block}
 .btn{border:1px solid transparent;border-radius:11px;padding:9px 18px;font-size:13.5px;font-weight:600;transition:.15s;white-space:nowrap}
-.btn.primary{background:linear-gradient(135deg,#4ea87a,#388e63);color:#fff;box-shadow:0 6px 16px rgba(62,148,104,.26)}
+.btn.primary{background:linear-gradient(135deg,#82b1e6,#6496d2);color:#fff;box-shadow:0 6px 16px rgba(100,150,210,.3)}
 .btn.primary:hover{filter:brightness(1.04);transform:translateY(-1px)}
 .btn.primary:disabled{opacity:.6;cursor:default;transform:none}
 .btn.ghost{background:#fff;border-color:#dbe8f5;color:#5a7695}
@@ -65,84 +65,35 @@ button{font-family:inherit;cursor:pointer}
 .form-err{color:#d97070;font-size:12.5px;min-height:18px;margin:0 2px 8px;text-align:center}
 .login-note{font-size:11.5px;color:#9aabbb;line-height:1.65;margin:14px 0 0;padding-top:12px;border-top:1px dashed #e3edf7;text-align:center}
 
-/* ===== 顶栏（与专注模式一致，次要入口收进「更多」） ===== */
-.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(12px);border-bottom:1px solid #e2edf7}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;color:#2f5443}
-.brand-tag{font-size:12px;padding:2px 9px;border-radius:999px;background:#e4f5ea;color:#2b7a52;font-weight:600}
-.nav-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.pill{
-  border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:7px 14px;border-radius:999px;
-  text-decoration:none;font-size:13px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px;font-family:inherit;
-}
-.pill:hover{background:#eef6ff;border-color:#a5c7eb}
-.pill.primary{background:linear-gradient(135deg,#4ea87a,#388e63);color:#fff;border-color:transparent;font-weight:600;box-shadow:0 6px 16px rgba(62,148,104,.26)}
-.pill.primary:hover{filter:brightness(1.06);transform:translateY(-1px)}
-.pill.primary:disabled{opacity:.6;cursor:default;transform:none}
-.pill .caret{font-size:11px;opacity:.7;transition:transform .2s}
-.pill[aria-expanded="true"]{background:#e9f6ee;border-color:#8fc9a8;color:#2f6f4e}
-.pill[aria-expanded="true"] .caret{transform:rotate(180deg)}
-.more-wrap{position:relative}
-.more-menu{position:absolute;right:0;top:calc(100% + 8px);z-index:60;min-width:214px;background:#fff;border:1.5px solid #dcebe2;border-radius:18px;padding:8px;box-shadow:0 16px 36px rgba(65,105,85,.15);display:flex;flex-direction:column;gap:2px}
-.more-user{display:flex;align-items:center;gap:8px;padding:8px 10px 9px;margin-bottom:4px;border-bottom:1px dashed #e3edf7;font-size:13px;font-weight:700;color:#2f5443}
-.more-menu .ghost-btn{border:0;background:transparent;border-radius:11px;padding:9px 10px;font-size:13px;color:#4a6887;justify-content:flex-start;text-align:left;white-space:nowrap}
-.more-menu .ghost-btn:hover{background:#f1f8f4;color:#2f6f4e;box-shadow:none}
-.more-menu .badge{margin-left:auto}
+/* ===== 顶栏 ===== */
+.topbar{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px;background:rgba(250,253,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid rgba(214,228,242,.8)}
+.brand{display:flex;align-items:center;gap:8px;font-size:17px;font-weight:700;color:#476a8f;letter-spacing:.03em}
+.brand .ball{font-size:20px}
+.brand-tag{font-size:11px;font-weight:600;color:#6f9fd8;background:#eaf3fd;border:1px solid #d5e6f8;border-radius:999px;padding:1px 9px;margin-left:2px}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ghost-btn{border:1px solid #dbe8f5;background:rgba(255,255,255,.8);color:#5a7695;border-radius:999px;padding:6px 13px;font-size:12.5px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;transition:.15s}
 .ghost-btn:hover{background:#fff;border-color:#bcd6f0;box-shadow:0 4px 12px rgba(111,159,216,.14)}
+.user-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dbe8f5;border-radius:999px;padding:3px 12px 3px 4px;font-size:13px;font-weight:600;color:#42556c}
 
-/* ===== 主体布局：单卡片 + 留白，与专注模式同款 ===== */
-.layout{max-width:760px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:14px;align-items:stretch}
-.card{background:rgba(255,255,255,.9);border:1.5px solid #dcebe2;border-radius:24px;padding:24px 26px;box-shadow:0 14px 32px rgba(65,105,85,.08)}
-.compose{text-align:center}
-.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px}
-.card-head h2{margin:0;font-size:18px;color:#2f5443;letter-spacing:.03em}
-.compose-date{font-size:12px;color:#789083}
-.mood-trigger-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
-.mood-chip{
-  border:1.5px solid #d6e7dd;background:var(--mc,#eef8f2);color:#355246;border-radius:999px;
-  padding:6px 16px;font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
-  font-family:inherit;transition:.18s;box-shadow:0 3px 10px rgba(65,105,85,.06);cursor:pointer;
-}
-.mood-chip:hover{border-color:#68b38b}
-.mood-chip .caret{font-size:11px;opacity:.7;transition:transform .2s}
-.mood-chip[aria-expanded="true"] .caret{transform:rotate(180deg)}
-.mood-tip{font-size:12px;color:#94aa9e}
-.nest-panel{animation:nestIn .2s ease}
-@keyframes nestIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
-.nest-panel.hidden{display:none!important}
-.mood-pick{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:2px 0 14px}
-.mood-btn{border:1.5px solid #dcebe2;background:#fff;border-radius:999px;padding:6px 13px;font-size:12.5px;color:#4a6a5b;display:inline-flex;align-items:center;gap:4px;transition:.15s}
-.mood-btn:hover{border-color:#8fc9a8}
-.mood-btn.on{background:var(--mc,#e7f6ee);border-color:#53aa7d;color:#266646;font-weight:700;box-shadow:0 3px 10px rgba(104,179,139,.18)}
-#dTitle{width:100%;max-width:460px;border:1.5px solid #d6e7dd;border-radius:999px;padding:9px 18px;font-size:14px;color:#355246;text-align:center;outline:none;background:#fbfffd;font-family:inherit;margin:0 auto 12px;display:block}
-#dTitle:focus{border-color:#68b38b;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
-.textarea{width:100%;min-height:240px;resize:vertical;border:1.5px solid #d6e7dd;border-radius:18px;padding:16px 18px;font-size:14.5px;line-height:1.9;color:#355246;font-family:inherit;outline:none;background:#fbfffd;display:block;text-align:left}
-.textarea:focus{border-color:#68b38b;box-shadow:0 0 0 3px rgba(104,179,139,.16)}
-.body-foot{display:flex;justify-content:flex-end;font-size:11.5px;color:#94aa9e;margin-top:5px}
-.compose-actions{display:flex;align-items:center;gap:10px;margin-top:16px;flex-wrap:wrap}
-.compose-actions .spacer{flex:1}
-.compose-more{text-align:left;margin-top:16px;padding-top:14px;border-top:1px dashed #dcebe2;display:flex;flex-direction:column;gap:12px}
-.nest-sec{background:#f7fbf8;border:1px solid #e2efe7;border-radius:16px;padding:13px 15px}
-.field-lbl{font-size:12.5px;color:#5c7d6c;margin:0 0 8px;letter-spacing:.02em;font-weight:600}
-.vis-pick{display:flex;gap:6px;background:#eaf4ee;border-radius:12px;padding:4px}
-.vis-btn{flex:1;border:1.5px solid transparent;background:transparent;border-radius:9px;padding:7px 2px;font-size:12.5px;color:#5c7d6c;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s;white-space:nowrap}
-.vis-btn.on{background:#fff;border-color:#b4dbc3;color:#2f6f4e;font-weight:700;box-shadow:0 2px 8px rgba(60,100,80,.1)}
-.vis-hint{font-size:12px;color:#759082;margin:7px 2px 0}
-.link-btn{border:0;background:transparent;color:#4f8a6a;font-size:12.5px;padding:6px 0 0;font-family:inherit;cursor:pointer}
-.link-btn:hover{text-decoration:underline}
-.nest-panel.subtle{margin-top:8px;padding:10px 12px;background:#fff;border:1px dashed #d9e8df;border-radius:12px;text-align:left}
-.btn.ghost{background:#fff;border-color:#d5e5f5;color:#4a6887}
-.btn.ghost:hover{background:#eef6ff;border-color:#a5c7eb}
-.btn.ghost.hidden{display:none!important}
-
-/* 两个轻入口 + 折叠内容区 */
-.hub-entries{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.hub-panel{display:flex;flex-direction:column;gap:12px}
-.records-tabs{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
-.rec-tab{border:1px solid #d5e5f5;background:#fff;color:#4a6887;padding:6px 14px;border-radius:999px;font-size:12.5px;font-family:inherit;cursor:pointer;transition:.15s}
-.rec-tab.on{background:#3e9468;color:#fff;border-color:#3e9468;font-weight:600}
-.rec-panel{padding:18px 20px}
-.rec-panel.hidden{display:none!important}
+/* ===== 主体布局 ===== */
+.layout{max-width:1100px;margin:22px auto 60px;padding:0 20px;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:20px;align-items:start}
+.col-left{display:flex;flex-direction:column;gap:16px}
+.card{background:rgba(255,255,255,.92);border:1px solid #e3edf7;border-radius:20px;padding:18px 18px 16px;box-shadow:0 12px 34px rgba(90,122,158,.09),0 2px 6px rgba(90,122,158,.05)}
+.card-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+.card-head h2{margin:0;font-size:16.5px;color:#466485;letter-spacing:.03em}
+.compose-date{font-size:12px;color:#93a5b7}
+.field-lbl{font-size:12.5px;color:#7d90a5;margin:10px 0 6px;letter-spacing:.02em}
+.mood-pick{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.mood-btn{border:1.5px solid #e3edf7;background:#fbfdff;border-radius:999px;padding:5px 11px;font-size:12.5px;color:#5b6f86;display:inline-flex;align-items:center;gap:4px;transition:.15s}
+.mood-btn:hover{border-color:#c4dbf2}
+.mood-btn.on{background:var(--mc,#e8f3ff);border-color:#8fb6e2;color:#3f5c7c;font-weight:700;box-shadow:0 3px 10px rgba(111,159,216,.18)}
+#dTitle{margin-bottom:8px}
+.body-foot{display:flex;justify-content:flex-end;font-size:11.5px;color:#9aabbb;margin-top:4px}
+.vis-pick{display:flex;gap:6px;background:#f2f7fc;border-radius:12px;padding:4px}
+.vis-btn{flex:1;border:1.5px solid transparent;background:transparent;border-radius:9px;padding:7px 2px;font-size:12.5px;color:#72869b;display:flex;align-items:center;justify-content:center;gap:4px;transition:.15s;white-space:nowrap}
+.vis-btn.on{background:#fff;border-color:#cfe1f4;color:#44658a;font-weight:700;box-shadow:0 2px 8px rgba(90,122,158,.12)}
+.vis-hint{font-size:12px;color:#8b9db0;margin:7px 2px 0;min-height:18px}
+.compose-actions{display:flex;align-items:center;gap:8px;margin-top:12px;flex-wrap:wrap}
 
 /* ===== AI 回响 ===== */
 .ai-box{margin-top:12px;background:linear-gradient(160deg,#f3f9ff,#eef8f4);border:1px solid #d9eaf8;border-radius:14px;padding:12px 14px;font-size:13.5px;color:#425872;line-height:1.8}
@@ -344,22 +295,6 @@ button{font-family:inherit;cursor:pointer}
 .gacha-mini-ball{width:18px;height:18px;border-radius:50%;box-shadow:inset -2px -3px 5px rgba(0,0,0,.2),inset 2px 2px 4px rgba(255,255,255,.7);cursor:pointer;transition:transform .15s}
 .gacha-mini-ball:hover{transform:scale(1.25)}
 .modal.wide{max-width:740px;width:94vw}
-.comic-stage{position:relative;border-radius:18px;overflow:hidden;border:1.5px solid #dde8f5;background:#f7fbff;min-height:310px;display:flex;flex-direction:column;justify-content:space-between;padding:18px;transition:background .5s ease}
-.comic-stage.theme-gold{background:linear-gradient(155deg,#fff7d6 0%,#ffe9a8 100%)}
-.comic-stage.theme-red{background:linear-gradient(155deg,#ffe7e6 0%,#ffd0cd 100%)}
-.comic-stage.theme-blue{background:linear-gradient(155deg,#e6f1ff 0%,#cfe2ff 100%)}
-.comic-stage.theme-purple{background:linear-gradient(155deg,#f2e8ff 0%,#e2d0ff 100%)}
-.comic-stage.theme-teal{background:linear-gradient(155deg,#e3f7f4 0%,#cbeee9 100%)}
-.comic-top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#52677d;z-index:2}
-.comic-dots{display:flex;gap:6px}
-.comic-dots i{width:24px;height:5px;border-radius:999px;background:rgba(60,90,120,.2);transition:background .25s}
-.comic-dots i.on{background:#4f83bd}
-.comic-scene{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 10px;text-align:center;position:relative;z-index:2}
-.comic-actor{font-size:66px;line-height:1.1;animation:comicFloat 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 12px rgba(60,90,120,.16))}
-@keyframes comicFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-8px) scale(1.04)}}
-.comic-bubble{margin-top:12px;background:#fff;border:1.5px solid #d9e7f5;border-radius:16px;padding:10px 16px;max-width:90%;font-size:15px;font-weight:600;color:#39516b;box-shadow:0 8px 20px rgba(70,100,135,.12)}
-.comic-cap{margin-top:10px;font-size:13.5px;color:#4e647a;background:rgba(255,255,255,.72);padding:7px 14px;border-radius:10px;max-width:92%;line-height:1.6}
-.comic-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
 .gacha-layout{display:grid;grid-template-columns:1.05fr 1fr;gap:18px;align-items:start}
 @media (max-width:680px){.gacha-layout{grid-template-columns:1fr}}
 .gacha-machine{background:linear-gradient(180deg,#f5faff 0%,#e9f3ff 100%);border:2px solid #d5e5f6;border-radius:24px;padding:16px;text-align:center;position:relative}
@@ -376,14 +311,19 @@ button{font-family:inherit;cursor:pointer}
 .gacha-bar-track i{display:block;height:100%;border-radius:999px}
 .monthly-report{margin-top:12px;background:linear-gradient(145deg,#fffaf0,#f3f9ff);border:1.5px solid #e4edf8;border-radius:16px;padding:14px;font-size:13.5px;line-height:1.7;color:#425870}
 </style>
+<link rel="icon" href="assets/earth.webp">
+<link rel="stylesheet" href="journal.css">
+<link rel="stylesheet" href="memory.css">
 </head>
 <body>
+<script src="portal.js"></script>
 
 <!-- ========== 登录 / 注册 ========== -->
 <div id="viewLogin" class="view">
   <div class="login-wrap">
     <div class="login-card">
-      <div class="brand-big"><span class="ball">🌍</span>小球心情簿</div>
+      <a class="ghost-btn" href="桌宠.html">← 返回桌宠</a>
+      <div class="brand-big"><img class="logo" src="assets/earth.webp" alt="">小球心事簿</div>
       <p class="login-sub">把心事写下来，让小球陪你一起读</p>
 
       <div class="demo-title">演示账号 · 点击直接进入（密码均为 1234）</div>
@@ -405,7 +345,7 @@ button{font-family:inherit;cursor:pointer}
         <button class="btn primary wide" id="loginSubmit" type="submit">登录</button>
       </form>
 
-      <p class="login-note">原型说明：账号、日记与评论都保存在本机浏览器（localStorage）中，用于演示流程与权限逻辑；正式版需接入后端与数据库。</p>
+      <p class="login-note">原型说明：账号、日记与评论都保存在这台设备的浏览器中。请使用演示密码，不要填写其他网站的密码。</p>
     </div>
   </div>
 </div>
@@ -413,87 +353,75 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== 主界面 ========== -->
 <div id="viewApp" class="view hidden">
   <header class="topbar">
-    <div class="brand"><span>📝 日记模式</span><span class="brand-tag">把心事慢慢写下来</span></div>
-    <div class="nav-actions">
-      <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
-      <div class="more-wrap">
-        <button class="pill" id="btnMoreMenu" type="button" aria-expanded="false">⚙️ 更多 <span class="caret">▾</span></button>
-        <div class="more-menu hidden" id="moreMenu">
-          <div class="more-user"><span class="avatar sm" id="meAvatar"></span><span id="meName"></span></div>
-          <button class="ghost-btn" id="btnGacha" type="button" title="查看彩色情绪球、月度统计与月底总结">🫧 情绪扭蛋机</button>
-          <button class="ghost-btn" id="btnInbox" type="button" title="谁给你的日记点了赞或评了论">🔔 消息<span class="badge hidden" id="msgBadge">0</span></button>
-          <button class="ghost-btn" id="btnFriends" type="button">👥 好友<span class="badge hidden" id="friendBadge">0</span></button>
-          <button class="ghost-btn" id="btnAI" type="button">✨ AI：<span id="aiMode">本地模拟</span></button>
-          <button class="ghost-btn" id="btnSwitch" type="button">🔄 切换账号</button>
-        </div>
-      </div>
+    <div class="brand"><img class="logo" src="assets/earth.webp" alt=""><span>小球心事簿</span></div>
+    <div class="top-actions">
+      <button class="btn primary" id="newEntry">＋ 写日记</button>
+      <a class="ghost-btn" href="桌宠.html" title="回到桌面找小球">← 返回桌宠</a>
+      <button class="ghost-btn" id="btnGacha" type="button" title="查看彩色情绪球、月度统计与月底总结">心情扭蛋机</button>
+      <button class="ghost-btn" id="btnInbox" type="button" title="谁给你的日记点了赞或评了论">消息<span class="badge hidden" id="msgBadge">0</span></button>
+      <button class="ghost-btn" id="btnFriends" type="button">好友<span class="badge hidden" id="friendBadge">0</span></button>
+      <button class="ghost-btn" id="btnAI" type="button">AI · <span id="aiMode">本地模拟</span></button>
+      <span class="user-chip"><span class="avatar sm" id="meAvatar"></span><span id="meName"></span></span>
+      <button class="ghost-btn" id="btnSwitch" type="button">切换账号</button>
     </div>
   </header>
 
   <main class="layout">
-    <section class="card compose" id="composeCard">
-      <div class="card-head">
-        <h2 id="composeTitle">写下今天的心情</h2>
-        <span class="compose-date" id="composeDate"></span>
-      </div>
+    <section class="col-left">
+      <div class="card compose" id="composeCard">
+        <div class="edit-bar">
+          <button id="editorBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回</button>
+          <span id="draftState" role="status"></span>
+          <button id="toArchive">我的日记 <svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="card-head">
+          <h2 id="composeTitle">写下今天的心情</h2>
+          <span class="compose-date" id="composeDate"></span>
+        </div>
 
-      <!-- 心情：点开才展开选项 -->
-      <div class="mood-trigger-row">
-        <button type="button" class="mood-chip" id="btnMoodToggle" aria-expanded="false">
-          <span id="moodChipIcon">😌</span><span id="moodChipLabel">平静</span><span class="caret">▾</span>
-        </button>
-        <span class="mood-tip">点一下换心情</span>
-      </div>
-      <div class="nest-panel hidden" id="moodPanel">
+        <div class="field-lbl"><span id="ballHint"></span></div>
         <div class="mood-pick" id="moodPick"></div>
+        <input id="dTitle" class="input" maxlength="30" placeholder="标题（选填）">
+        <textarea id="dBody" class="textarea" maxlength="2000" placeholder="今天有什么想留住的瞬间？"></textarea>
+        <div class="body-foot"><span id="bodyCount">0 / 2000</span></div>
+        <div class="field-lbl"><span class="img-count" id="imgCount"></span></div>
+        <div class="extras"><div class="img-pick" id="imgPick"></div>
+        <button class="btn ghost" id="btnAIHelp" type="button">✧ 帮我梳理</button></div>
+        <input type="file" id="imgInput" accept="image/*" multiple class="hidden">
+
+        <div class="vis-pick" id="visPick"></div>
+        <div class="vis-hint" id="visHint"></div>
+        <label id="tourRow" class="hidden">和读者一起探险
+          <select id="tour"><option value="">不附加景区</option><option value="snow">长白山雪乡</option><option value="lake">西湖苏堤</option><option value="city">长安夜市</option><option value="island">鼓浪屿</option><option value="desert">敦煌鸣沙山</option><option value="forest">西双版纳</option><option value="terrace">元阳梯田</option><option value="aurora">漠河北极村</option></select>
+        </label>
+        <div class="compose-actions">
+          <button type="button" id="aiSettings">分镜设置</button>
+          <button type="button" id="saveQuiet">仅保存日记</button>
+          <span class="spacer"></span>
+          <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
+          <button class="btn primary" id="btnPublish" type="button">保存并生成漫剧</button>
+        </div>
+        <div id="aiHelpBox" class="ai-box hidden"></div>
       </div>
 
-      <input id="dTitle" class="input" maxlength="30" placeholder="给这篇日记起个标题（可以不填）">
-      <textarea id="dBody" class="textarea" maxlength="2000" placeholder="今天发生了什么？开心的事、烦心的事，或者只是脑子里飘过的念头，都可以写在这里……"></textarea>
-      <div class="body-foot"><span id="bodyCount">0 / 2000</span></div>
+      <div class="card stats" id="statsCard"></div>
 
-      <div class="compose-actions">
-        <button class="pill" id="btnMoreOpts" type="button" aria-expanded="false">＋ 更多选项 <span class="caret">▾</span></button>
-        <span class="spacer"></span>
-        <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
-        <button class="pill primary" id="btnPublish" type="button">发布日记</button>
-      </div>
+      <div class="card gacha-entry-card" id="gachaPreviewCard"></div>
 
-      <!-- 嵌套选项：配图 / 可见范围 / AI 梳理 / 隐私说明 -->
-      <div class="nest-panel compose-more hidden" id="composeMore">
-        <div class="nest-sec">
-          <div class="field-lbl">配图（可选，最多 4 张）<span class="img-count" id="imgCount"></span></div>
-          <div class="img-pick" id="imgPick"></div>
-          <input type="file" id="imgInput" accept="image/*" multiple class="hidden">
-        </div>
-        <div class="nest-sec">
-          <div class="field-lbl">谁可以看到</div>
-          <div class="vis-pick" id="visPick"></div>
-          <div class="vis-hint" id="visHint"></div>
-          <button type="button" class="link-btn" id="btnPrivacyToggle" aria-expanded="false">🔐 隐私说明 <span class="caret">▾</span></button>
-          <div class="nest-panel subtle hidden" id="privacyPanel">
-            <ul style="margin:0;padding-left:18px;font-size:12px;color:#6c8096;line-height:1.8">
-              <li><b>仅自己可见</b>：只有你自己能看到，不会出现在任何人的动态里。</li>
-              <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
-              <li><b>全部公开</b>：所有人都能在「公开广场」看到并评论。</li>
-            </ul>
-            <p class="tips-note">原型里的权限校验在前端完成，只用于演示规则；正式上线必须由后端在接口层校验，否则数据仍可能被抓包读取。</p>
-          </div>
-        </div>
-        <div class="nest-sec">
-          <button class="pill" id="btnAIHelp" type="button" title="让小球读读你写的内容，帮你梳理情绪">✨ AI 帮我梳理</button>
-          <div id="aiHelpBox" class="ai-box hidden"></div>
-        </div>
+      <div class="card cal-card" id="calendarCard"></div>
+
+      <div class="card tips">
+        <div class="tips-title">🔐 关于隐私</div>
+        <ul>
+          <li><b>仅自己可见</b>：只有你自己能看到，不会出现在任何人的动态里。</li>
+          <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
+          <li><b>全部公开</b>：所有人都能在「公开广场」看到并评论。</li>
+        </ul>
+        <p class="tips-note">原型里的权限校验在前端完成，只用于演示规则；正式上线必须由后端在接口层校验，否则数据仍可能被抓包读取。</p>
       </div>
     </section>
 
-    <!-- 轻入口：点开才看到日记列表与记录 -->
-    <div class="hub-entries">
-      <button class="pill" id="btnToggleFeed" type="button" aria-expanded="false">📖 我的日记与动态 <span class="caret">▾</span></button>
-      <button class="pill" id="btnToggleRecords" type="button" aria-expanded="false">📊 我的记录 <span class="caret">▾</span></button>
-    </div>
-
-    <section class="nest-panel hub-panel hidden" id="feedPanel">
+    <section class="col-right">
       <div class="card feed-card">
         <div class="feed-tabs" id="feedTabs">
           <button type="button" data-tab="mine" class="on">我的日记</button>
@@ -501,19 +429,11 @@ button{font-family:inherit;cursor:pointer}
           <button type="button" data-tab="public">公开广场</button>
           <span class="feed-hint" id="feedHint"></span>
         </div>
+        <div class="find-entry"><input id="query" class="input" type="search" placeholder="搜索标题或日记内容" aria-label="搜索日记">
+          <select id="moodFilter" aria-label="按心情筛选"><option value="">全部心情</option></select>
+        </div>
         <div id="feedList" class="feed-list"></div>
       </div>
-    </section>
-
-    <section class="nest-panel hub-panel hidden" id="recordsPanel">
-      <div class="records-tabs" id="recordsTabs">
-        <button type="button" class="rec-tab on" data-rec="stats">📈 总览</button>
-        <button type="button" class="rec-tab" data-rec="calendar">🗓 心情日历</button>
-        <button type="button" class="rec-tab" data-rec="gacha">🫧 情绪球</button>
-      </div>
-      <div class="card rec-panel" id="recStats"><div id="statsCard"></div></div>
-      <div class="card rec-panel hidden" id="recCalendar"><div id="calendarCard"></div></div>
-      <div class="card rec-panel gacha-entry-card hidden" id="recGacha"><div id="gachaPreviewCard"></div></div>
     </section>
   </main>
 </div>
@@ -521,7 +441,7 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== 消息收件箱弹窗 ========== -->
 <div class="modal-mask hidden" id="inboxModal">
   <div class="modal">
-    <div class="modal-head"><h3>🔔 消息收件箱</h3><button class="x" type="button" data-close="inboxModal" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h3>消息收件箱</h3><button class="x" type="button" data-close="inboxModal" aria-label="关闭">×</button></div>
     <p class="modal-sub">好友给你的日记点赞或评论后，收件箱会出现红点提醒；打开收件箱后红点消失。点「查看」可以直接跳到对应的日记。</p>
     <div class="f-sec-title">全部消息 <span class="f-count" id="inboxCount">0</span></div>
     <div id="inboxList" class="friends-list"></div>
@@ -547,7 +467,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="modal-mask hidden" id="aiModal">
   <div class="modal">
     <div class="modal-head"><h3>AI 大模型设置</h3><button class="x" type="button" data-close="aiModal" aria-label="关闭">×</button></div>
-    <p class="modal-sub">「AI 帮我梳理」、日记里的「AI 读一读」以及写完日记后的心情判断会调用这里配置的模型。不填则使用内置的本地模拟（无需联网）。</p>
+    <p class="modal-sub">配置后，保存日记时会把标题、心情和正文发给该模型，用于生成四幕分镜与心情分析。「帮我梳理」和「读一读」也会调用它。留空则全程在本地制作。</p>
     <label class="fld">接口地址（OpenAI 兼容的 chat/completions 完整地址）<input id="aiUrl" class="input" placeholder="例如 https://api.deepseek.com/chat/completions"></label>
     <label class="fld">模型名称<input id="aiModel" class="input" placeholder="例如 deepseek-chat"></label>
     <label class="fld">API Key<input id="aiKey" class="input" type="password" placeholder="sk-..."></label>
@@ -563,26 +483,20 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== AI 漫剧短片播放器 ========== -->
 <div class="modal-mask hidden" id="comicModal">
   <div class="modal wide">
-    <div class="modal-head"><h3 id="comicTitle">🎬 AI 漫剧短片</h3><button class="x" type="button" data-close="comicModal" aria-label="关闭">×</button></div>
-    <div id="comicStage" class="comic-stage theme-gold">
-      <div class="comic-top">
-        <span id="comicBallTag" class="ball-chip"></span>
-        <div class="comic-dots" id="comicDots"></div>
-        <span id="comicStepText">1 / 4</span>
-      </div>
-      <div class="comic-scene">
-        <div class="comic-actor" id="comicActor">🌱</div>
-        <div class="comic-bubble" id="comicBubble"></div>
-        <div class="comic-cap" id="comicCap"></div>
-      </div>
+    <div class="modal-head"><h3 id="comicTitle">▶ 心情漫剧短片</h3><button id="comicMode" hidden type="button" class="btn ghost">读四格</button><button class="x" type="button" data-close="comicModal" aria-label="关闭">×</button></div>
+    <div id="storyboard" hidden></div>
+    <canvas id="film" width="1280" height="720" role="img" aria-label="心情漫剧"></canvas>
+    <div class="film-row">
+      <span id="comicBallTag" class="ball-chip"></span><span id="comicInfo" role="status"></span>
+      <span id="sceneText"></span>
     </div>
-    <div class="comic-controls">
-      <div style="display:flex;gap:8px">
-        <button class="btn ghost" id="comicPrev" type="button">‹ 上一幕</button>
-        <button class="btn primary" id="comicPlay" type="button">⏸ 暂停播放</button>
-        <button class="btn ghost" id="comicNext" type="button">下一幕 ›</button>
-      </div>
-      <button class="btn ghost" id="comicOpenGacha" type="button">🫧 查看我的情绪扭蛋机</button>
+    <input type="range" id="filmProgress" min="0" max="18000" step="10" value="0" aria-label="漫剧进度">
+    <div id="filmControls">
+      <button class="btn ghost" id="comicPrev">上一幕</button>
+      <button class="btn primary" id="comicPlay">暂停</button>
+      <button class="btn ghost" id="comicNext">下一幕</button>
+      <button class="btn ghost" id="video">导出视频</button>
+      <button class="btn ghost" id="comicOpenGacha">查看扭蛋机</button>
     </div>
   </div>
 </div>
@@ -590,27 +504,27 @@ button{font-family:inherit;cursor:pointer}
 <!-- ========== 专属情绪扭蛋机 & 月度总结 ========== -->
 <div class="modal-mask hidden" id="gachaModal">
   <div class="modal wide">
-    <div class="modal-head"><h3>🫧 我的情绪扭蛋机 · 月度统计与总结</h3><button class="x" type="button" data-close="gachaModal" aria-label="关闭">×</button></div>
+    <div class="modal-head"><h3>我的心情扭蛋机</h3><button class="x" type="button" data-close="gachaModal" aria-label="关闭">×</button></div>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap">
       <div style="display:flex;align-items:center;gap:8px">
         <button class="btn ghost" id="gachaPrevM" type="button">‹ 上月</button>
         <strong id="gachaMonthLabel" style="font-size:15px;color:#354e6b"></strong>
         <button class="btn ghost" id="gachaNextM" type="button">下月 ›</button>
       </div>
-      <span class="modal-sub" style="margin:0">点击扭蛋机里的任意彩色球，即可重温它的 AI 漫剧短片</span>
+      <span class="modal-sub" style="margin:0">点击扭蛋机里的任意彩色球，即可重温它的心情漫剧</span>
     </div>
     <div class="gacha-layout">
       <div class="gacha-machine">
         <div class="gacha-dome" id="gachaDome"></div>
         <div class="gacha-base">
           <span id="gachaCountText" style="font-size:13px;color:#52677d">本月已封存 0 颗球</span>
-          <button class="btn primary" id="gachaSpinBtn" type="button">🎲 扭一颗回忆球</button>
+          <button class="btn primary" id="gachaSpinBtn" type="button">扭一颗回忆球</button>
         </div>
       </div>
       <div class="gacha-stats-box">
-        <div style="font-weight:700;color:#354e6b;font-size:14px">🎨 本月情绪球颜色统计</div>
+        <div style="font-weight:700;color:#354e6b;font-size:14px">本月心情分布</div>
         <div id="gachaColorBars"></div>
-        <button class="btn ghost" id="gachaSummaryBtn" type="button">📊 生成本月月底总结</button>
+        <button class="btn ghost" id="gachaSummaryBtn" type="button">生成月度总结</button>
         <div id="gachaReport" class="monthly-report hidden"></div>
       </div>
     </div>
@@ -628,7 +542,13 @@ button{font-family:inherit;cursor:pointer}
 
 <div id="toast" role="status" aria-live="polite"></div>
 
-<script src="鼠标特效.js"></script>
+<script src="assets/journey.js"></script>
+<script src="assets/horizon.js"></script>
+<script src="assets/film.js"></script>
+<dialog id="memory" aria-label="心情球动画"><i></i><canvas aria-hidden="true"></canvas><strong></strong><button type="button">跳过</button></dialog>
+<script src="memory.js"></script>
+<script src="marbles.js"></script>
+<script src="film.js"></script>
 <script>
 (function () {
   'use strict';
@@ -776,6 +696,8 @@ button{font-family:inherit;cursor:pointer}
     function svgImg(w, h, body) {
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' + body + '</svg>');
     }
+    diaries[4].tour='terrace';
+    diaries[5].tour='snow';
     diaries[4].images = [
       svgImg(800, 500, '<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a0"/><stop offset="0.55" stop-color="#ffb48a"/><stop offset="1" stop-color="#f7e3c8"/></linearGradient></defs><rect width="800" height="500" fill="url(#a)"/><circle cx="560" cy="225" r="74" fill="#fff3c4"/><ellipse cx="170" cy="160" rx="90" ry="26" fill="#fff" opacity="0.75"/><ellipse cx="255" cy="132" rx="60" ry="20" fill="#fff" opacity="0.7"/><path d="M0 380 L170 220 L300 340 L430 190 L640 390 L800 290 L800 500 L0 500 Z" fill="#a7b8d6"/><path d="M0 425 L140 320 L280 415 L400 340 L560 440 L800 375 L800 500 L0 500 Z" fill="#6f86ad"/>'),
       svgImg(800, 500, '<defs><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#89bdf0"/><stop offset="1" stop-color="#dff0ff"/></linearGradient></defs><rect width="800" height="500" fill="url(#b)"/><circle cx="160" cy="115" r="50" fill="#fff7cf"/><ellipse cx="460" cy="160" rx="120" ry="34" fill="#fff" opacity="0.9"/><ellipse cx="560" cy="132" rx="80" ry="26" fill="#fff" opacity="0.85"/><ellipse cx="360" cy="195" rx="70" ry="22" fill="#fff" opacity="0.7"/><path d="M0 500 L0 400 L230 260 L430 410 L600 310 L800 440 L800 500 Z" fill="#6d8fb8"/><path d="M230 260 L290 305 L252 320 L230 305 L205 326 Z" fill="#fff" opacity="0.85"/>')
@@ -805,7 +727,7 @@ button{font-family:inherit;cursor:pointer}
       });
     });
     notices.sort(function (a, b) { return b.ts - a.ts; });
-    return { v: 6, users: users, diaries: diaries, requests: requests, notices: notices, session: null };
+    return { v: 6, users: users, diaries: diaries, requests: requests, notices: notices, session: 'u_man' };
   }
 
   function load() {
@@ -824,9 +746,17 @@ button{font-family:inherit;cursor:pointer}
     try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { }
     return s;
   }
-  var DB = load();
+  var DB = load(), lastRecord;
+  try {lastRecord=localStorage.getItem(KEY);}catch(e){}
+  addEventListener('storage',function(e){
+    if(e.key===KEY && e.newValue!==lastRecord && !document.body.classList.contains('editing'))location.reload();
+  });
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(DB)); return true; }
+    try {
+      if (localStorage.getItem(KEY)!==lastRecord) {toast('另一个窗口已更新日记，请刷新后继续。');return false;}
+      var next=JSON.stringify(DB);
+      localStorage.setItem(KEY,next);lastRecord=next;return true;
+    }
     catch (e) { toast('保存失败：浏览器本地存储空间不足（图片太多或太大），请删掉几张再试'); return false; }
   }
   function userById(id) {
@@ -853,9 +783,12 @@ button{font-family:inherit;cursor:pointer}
   }
 
   /* ================= AI 模块：本地模拟 / OpenAI 兼容接口 ================= */
+  function configKey() {
+    return !me() || me().id==='u_man'?AI_KEY:AI_KEY+'.'+me().id;
+  }
   function getAIConfig() {
     try {
-      var c = JSON.parse(localStorage.getItem(AI_KEY) || 'null');
+      var c = JSON.parse(localStorage.getItem(configKey()) || 'null');
       if (c && c.url && c.model && c.key) return c;
     } catch (e) { }
     return null;
@@ -964,7 +897,7 @@ button{font-family:inherit;cursor:pointer}
     for (var i = 0; i < EMOTIONS.length; i++) if (EMOTIONS[i].id === id) return EMOTIONS[i];
     return EMOTIONS[3];
   }
-  function emotionForDiary(d) { return emotionOf(d.aiMood || d.mood); }
+  function emotionForDiary(d) { return emotionOf(d.mood || d.aiMood); }
   function localEmotion(text) {
     var t = String(text || ''), best = null, bestScore = 0;
     EMOTIONS.forEach(function (e) {
@@ -1013,11 +946,12 @@ button{font-family:inherit;cursor:pointer}
     });
   }
   function detectEmotionFor(d, silent) {
+    var revision = d.updatedAt;
     var text = ((d.title || '') + '\n' + (d.body || '')).trim();
     if (getAIConfig() && text) { ui.emotionBusy[d.id] = true; renderFeed(); }
     analyzeEmotion(text, d.mood).then(function (res) {
       delete ui.emotionBusy[d.id];
-      var cur = findDiary(d.id); if (!cur) return;
+      var cur = findDiary(d.id); if (!cur || cur.updatedAt !== revision) return;
       cur.aiMood = res.id; cur.aiMoodSrc = res.src;
       save();
       var u = me(); if (!u || u.id !== cur.authorId) return;
@@ -1076,6 +1010,7 @@ button{font-family:inherit;cursor:pointer}
     }
   }
   function showLogin() {
+    document.body.classList.remove('editing');
     $('#viewApp').classList.add('hidden');
     $('#viewLogin').classList.remove('hidden');
     renderDemo();
@@ -1086,30 +1021,37 @@ button{font-family:inherit;cursor:pointer}
   function enterApp() {
     $('#viewLogin').classList.add('hidden');
     $('#viewApp').classList.remove('hidden');
-    ui.tab = 'mine'; ui.editId = null; ui.replyTo = null;
+    resetFilters();ui.tab = 'mine'; ui.editId = null; ui.replyTo = null;
     ui.openComments = {}; ui.aiOpen = {}; ui.aiCache = {}; ui.emotionBusy = {};
     calY = null; calM = null;
     resetCompose();
     renderAll();
+    loadDraft();
+    followLink();
   }
 
   /* ================= 写日记 ================= */
+  function face(id) {
+    var lips={happy:'M10 18 Q16 28 22 18Z',calm:'M12 20 Q16 23 20 20',down:'M11 22 Q16 17 21 22',angry:'M12 21 L20 21',anxious:'M12 21 q2-3 4 0t4 0',tired:'M14 21 a2 2 0 1 0 4 0a2 2 0 1 0-4 0',hopeful:'M11 19 Q16 26 21 19'};
+    var eyes=id==='happy'||id==='hopeful'?'M8 15q2-5 4 0m8 0q2-5 4 0':id==='tired'||id==='calm'?'M8 14q2 3 4 0m8 0q2 3 4 0':'M10 14v2m12-2v2';
+    return '<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14.5" fill="var(--mc)"/><path stroke="#455773" stroke-width="1.9" stroke-linecap="round" fill="none" d="'+eyes+' '+lips[id]+(id==='angry'?' M8 10l4 2m8 0 4-2':'')+'"/><path d="M6 19h2m16 0h2" stroke="#ee9696" stroke-width="2.5" stroke-linecap="round"/></svg>';
+  }
   function renderMoodPick(sel) {
-    var cur = moodOf(sel);
-    $('#moodChipIcon').textContent = cur.emoji;
-    $('#moodChipLabel').textContent = cur.label;
-    $('#btnMoodToggle').style.setProperty('--mc', cur.color);
+    var selectedBall = ballMeta({mood:sel});
+    $('#ballHint').innerHTML = '<i style="--tone:'+selectedBall.color+'"></i>'+selectedBall.label;
+    $('#composeCard').style.setProperty('--tone',selectedBall.color);
     $('#moodPick').innerHTML = MOODS.map(function (m) {
-      return '<button type="button" class="mood-btn' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '"><span>' + m.emoji + '</span>' + m.label + '</button>';
+      return '<button type="button" class="mood-btn' + (m.id === sel ? ' on' : '') + '" data-mood="' + m.id + '" style="--mc:' + m.color + '" aria-pressed="'+(sel===m.id)+'">' + face(m.id) + m.label + '</button>';
     }).join('');
   }
   function renderVisPick(sel) {
     $('#visPick').innerHTML = Object.keys(VIS).map(function (k) {
       var v = VIS[k];
-      return '<button type="button" class="vis-btn' + (k === sel ? ' on' : '') + '" data-vis="' + k + '">' + v.icon + ' ' + v.label + '</button>';
+      return '<button type="button" class="vis-btn' + (k === sel ? ' on' : '') + '" data-vis="' + k + '">' + v.label + '</button>';
     }).join('');
   }
   function updateVisHint() {
+    $('#tourRow').classList.toggle('hidden',composeVis!=='public');
     $('#visHint').textContent = VIS[composeVis].icon + ' ' + VIS[composeVis].label + '：' + VIS[composeVis].desc;
   }
   function updateCount() {
@@ -1166,7 +1108,7 @@ button{font-family:inherit;cursor:pointer}
         imgBusy--;
         if (data) composeImgs.push(data);
         else toast('有一张图片读取失败了，换一张试试');
-        renderImgPick();
+        renderImgPick();stash();
       });
     });
     renderImgPick();
@@ -1174,42 +1116,100 @@ button{font-family:inherit;cursor:pointer}
   function resetCompose() {
     ui.editId = null; composeMood = 'calm'; composeVis = 'private';
     composeImgs = []; imgBusy = 0;
-    $('#dTitle').value = ''; $('#dBody').value = '';
-    $('#composeTitle').textContent = '写下今天的心情';
-    $('#btnPublish').textContent = '发布日记';
+    $('#dTitle').value = ''; $('#dBody').value = ''; $('#tour').value='';
+    $('#composeTitle').textContent = '今天的心情';
+    $('#btnPublish').textContent = '保存并生成漫剧';
     $('#btnCancelEdit').classList.add('hidden');
     hideAIHelp();
     renderImgPick();
     if (me()) { renderMoodPick(composeMood); renderVisPick(composeVis); updateVisHint(); updateCount(); }
   }
+  function draftKey(){return 'xq.draft.v1.'+me().id;}
+  function stash(){
+    if (!me() || ui.editId || memory.busy() || !document.body.classList.contains('editing')) return;
+    var draft = {title:$('#dTitle').value,body:$('#dBody').value,mood:composeMood,vis:composeVis,tour:$('#tour').value,images:composeImgs};
+    try {
+      if(draft.title || draft.body || draft.images.length){
+        localStorage.setItem(draftKey(),JSON.stringify(draft));
+        $('#draftState').textContent='草稿已保存到本机';
+      }else{
+        localStorage.removeItem(draftKey());$('#draftState').textContent='';
+      }
+    } catch(e){$('#draftState').textContent='空间不足，草稿未保存';}
+  }
+  function loadDraft(){
+    $('#draftState').textContent='';
+    try{
+      var draft=JSON.parse(localStorage.getItem(draftKey()));
+      if(!draft)return;
+      $('#dTitle').value=draft.title;$('#dBody').value=draft.body;
+      composeMood=draft.mood;composeVis=draft.vis;$('#tour').value=draft.tour||'';composeImgs=draft.images||[];
+      renderImgPick();renderMoodPick(composeMood);renderVisPick(composeVis);updateVisHint();updateCount();
+      $('#draftState').textContent='已恢复上次草稿';
+    }catch(e){}
+  }
+  var returnToFeed=false;
+  function editing(on){
+    document.body.classList.toggle('editing',on);
+    window.scrollTo(0,0);
+    if(on && !matchMedia('(pointer:coarse)').matches)$('#dBody').focus({preventScroll:true});
+  }
+  function leaveEditor(){
+    stash();
+    if(ui.editId){resetCompose();loadDraft();}
+    editing(false);
+  }
+  $('#editorBack').onclick=function(){ if(returnToFeed)leaveEditor();else {stash();goHome();} };
+  $('#toArchive').onclick=function(){leaveEditor();switchTab('mine');};
+  $('#newEntry').onclick=function(){returnToFeed=true;editing(true);};
+  $('#aiSettings').onclick=function(){openModal('aiModal');};
+  $('#composeCard').addEventListener('input',stash);
+  $('#composeCard').addEventListener('click',function(e){if(e.target.closest('[data-mood],[data-vis],[data-act="rm-img"]'))stash();});
+  document.addEventListener('keydown',function(e){
+    if(memory.busy()){
+      if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();memory.finish();}
+      return;
+    }
+    if(e.key==='Escape' && !document.querySelector('.modal-mask:not(.hidden),#imgModal:not(.hidden)')){
+      if(document.body.classList.contains('editing')) $('#editorBack').click();
+      else goHome();
+    }
+    if((e.ctrlKey||e.metaKey)&&e.key==='Enter' && document.body.classList.contains('editing') && !document.querySelector('.modal-mask:not(.hidden)')) {
+      e.preventDefault();publish();
+    }
+  },true);
   function startEdit(d) {
     var u = me(); if (!u || d.authorId !== u.id) return;
-    ui.editId = d.id; composeMood = d.mood; composeVis = d.visibility;
+    returnToFeed=true;editing(true);$('#draftState').textContent='';
+    $('#tour').value=d.tour||'';ui.editId = d.id; composeMood = d.mood; composeVis = d.visibility;
     composeImgs = (d.images || []).slice(); imgBusy = 0;
     $('#dTitle').value = d.title || ''; $('#dBody').value = d.body || '';
     $('#composeTitle').textContent = '编辑日记';
-    $('#btnPublish').textContent = '保存修改';
+    $('#btnPublish').textContent = '保存并更新漫剧';
     $('#btnCancelEdit').classList.remove('hidden');
     hideAIHelp();
     renderImgPick();
     renderMoodPick(composeMood); renderVisPick(composeVis); updateVisHint(); updateCount();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
-  function publish() {
+  function publish(quiet) {
+    if(memory.busy())return;
     var u = me(); if (!u) return;
     if (imgBusy > 0) { toast('图片还在处理中，稍等一下再发布'); return; }
     var title = $('#dTitle').value.trim();
     var body = $('#dBody').value.trim();
     if (!body && !composeImgs.length) { toast('先写点什么或加张图片再发布吧～'); $('#dBody').focus(); return; }
     var touched = null;
+    var tour=composeVis==='public'?$('#tour').value:'';
     if (ui.editId) {
       var d = findDiary(ui.editId);
       if (d && d.authorId === u.id) {
-        var old = { title: d.title, body: d.body, mood: d.mood, visibility: d.visibility, images: d.images, updatedAt: d.updatedAt };
+        var old = { title: d.title, body: d.body, mood: d.mood, visibility: d.visibility, images: d.images, updatedAt: d.updatedAt, film: d.film, tour:d.tour };
+        delete d.film; d.tour=tour;
         d.title = title; d.body = body; d.mood = composeMood; d.visibility = composeVis; d.updatedAt = Date.now();
         if (composeImgs.length) d.images = composeImgs.slice(); else delete d.images;
         if (!save()) {
-          d.title = old.title; d.body = old.body; d.mood = old.mood; d.visibility = old.visibility; d.updatedAt = old.updatedAt;
+          d.title = old.title; d.body = old.body; d.mood = old.mood; d.visibility = old.visibility; d.updatedAt = old.updatedAt; d.film = old.film; d.tour=old.tour;
           if (old.images) d.images = old.images; else delete d.images;
           return;
         }
@@ -1221,18 +1221,26 @@ button{font-family:inherit;cursor:pointer}
     } else {
       var nd = {
         id: uid(), authorId: u.id, title: title, body: body,
-        mood: composeMood, visibility: composeVis, ts: Date.now(), likes: [], comments: []
+        tour:tour, mood: composeMood, visibility: composeVis, ts: Date.now(), likes: [], comments: []
       };
       if (composeImgs.length) nd.images = composeImgs.slice();
       DB.diaries.push(nd);
-      if (!save()) { DB.diaries.pop(); return; }
+      try { localStorage.removeItem(draftKey()); } catch(e){}
+      if (!save()) { DB.diaries.pop(); stash(); return; }
       ui.tab = 'mine';
-      toast('日记已发布 · ' + VIS[composeVis].label + (composeVis === 'private' ? '，只有你自己能看到' : ''));
+      toast('已保存 · ' + VIS[composeVis].label);
       touched = nd;
     }
-    resetCompose();
-    renderAll();
-    if (touched) detectEmotionFor(touched);
+    if (!touched)return;
+    const anchor=$('#dBody').getBoundingClientRect();
+    function complete(){
+      resetCompose(); resetFilters();
+      renderAll();
+      detectEmotionFor(touched,true);
+      editing(false); loadDraft();
+      if (quiet!==true) film.open(touched,true);
+    }
+    memory.effect(ballMeta(touched),anchor,touched.body,complete);
   }
   function composeAIHelp() {
     var u = me(); if (!u) return;
@@ -1289,8 +1297,8 @@ button{font-family:inherit;cursor:pointer}
   ];
   function ballMeta(d) {
     var key = 'teal';
-    var e = d.aiMood || d.mood || 'calm';
-    if (e === 'happy' || e === 'excited' || e === 'grateful') key = 'gold';
+    var e = d.mood || d.aiMood || 'calm';
+    if (e === 'happy' || e === 'hopeful' || e === 'grateful') key = 'gold';
     else if (e === 'angry') key = 'red';
     else if (e === 'sad' || e === 'down') key = 'blue';
     else if (e === 'anxious' || e === 'fear') key = 'purple';
@@ -1356,16 +1364,20 @@ button{font-family:inherit;cursor:pointer}
     h += '<div class="cal-legend">' + EMOTIONS.map(function (e) {
       return '<span class="cal-lg"><i style="background:' + e.color + '"></i>' + e.emoji + ' ' + e.label + '</span>';
     }).join('') + '</div>';
-    h += '<div class="cal-note">写完日记后，AI 会自动判断内容里的心情，对应颜色和表情的小球会出现在当天格子里；点小球可以跳到那篇日记。</div>';
+    h += '<div class="cal-note">这里记录你选的心情。点小球可以跳到当天的日记。</div>';
     box.innerHTML = h;
   }
 
   /* ================= 动态列表 ================= */
   function feedHint(tab) {
-    if (tab === 'mine') return '只在这里出现的日记，其他人看不到';
+    if (tab === 'mine') return '仅自己、好友与公开日记';
     if (tab === 'friends') return '好友的「仅好友可见」与「公开」日记';
-    return '所有人公开的日记 · 不包含你自己的';
+    return '看看他人的公开日记';
   }
+  function resetFilters(){$('#query').value='';$('#moodFilter').value='';}
+  MOODS.forEach(function(m){$('#moodFilter').add(new Option(m.label,m.id));});
+  $('#query').oninput=renderFeed;
+  $('#moodFilter').onchange=renderFeed;
   function renderFeed() {
     var u = me(); if (!u) return;
     Array.prototype.forEach.call(document.querySelectorAll('#feedTabs button[data-tab]'), function (b) {
@@ -1384,11 +1396,19 @@ button{font-family:inherit;cursor:pointer}
         return d.authorId !== u.id && d.visibility === 'public' && canView(u, d);
       });
     }
+    var query=$('#query').value.trim().toLowerCase(), mood=$('#moodFilter').value;
+    if(query || mood){
+      list=list.filter(function(d){return (!mood||d.mood===mood) && (d.title+' '+d.body).toLowerCase().includes(query);});
+      if(!list.length){
+        $('#feedList').innerHTML='<div class="empty">没找到匹配的日记。<br><button class="btn ghost" id="resetFilter">清除筛选</button></div>';
+        $('#resetFilter').onclick=function(){resetFilters();renderFeed();};return;
+      }
+    }
     list.sort(function (a, b) { return b.ts - a.ts; });
     if (!list.length) {
-      if (ui.tab === 'mine') $('#feedList').innerHTML = '<div class="empty"><b>还没有日记</b>在左边写下第一篇吧，小球会认真读的 🌱</div>';
+      if (ui.tab === 'mine') $('#feedList').innerHTML = '<div class="empty"><b>还没有日记</b>点击「写日记」，记录今天的心情。</div>';
       else if (ui.tab === 'friends') $('#feedList').innerHTML = '<div class="empty"><b>好友动态是空的</b>还没有好友，或者好友只把日记设为了「仅自己可见」<br><button class="btn ghost sm" type="button" data-act="open-friends">去添加好友</button></div>';
-      else $('#feedList').innerHTML = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开发布日记，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
+      else $('#feedList').innerHTML = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开保存并生成漫剧，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
       return;
     }
     $('#feedList').innerHTML = list.map(function (d) { return diaryCard(d, u); }).join('');
@@ -1457,7 +1477,7 @@ button{font-family:inherit;cursor:pointer}
     h += '<div class="d-mood" style="--mc:' + m.color + '">' + m.emoji + ' ' + m.label + '</div>';
     if (ui.emotionBusy[d.id]) {
       h += '<span class="d-ai-mood busy" style="--ec:#9db4cc"><i></i>AI 正在判断心情…</span>';
-    } else if (d.aiMood) {
+    } else if (mine && d.aiMood && d.aiMoodSrc==='ai' && d.aiMood!==d.mood) {
       var emo = emotionOf(d.aiMood);
       h += '<span class="d-ai-mood" style="--ec:' + emo.color + '" title="AI 根据日记内容自动判断的心情' + (d.aiMoodSrc === 'ai' ? '' : d.aiMoodSrc === 'manual' ? '（没有文字，按你选的心情）' : '（本地模拟判断）') + '"><i></i>AI 心情：' + emo.emoji + ' ' + emo.label + '</span>';
     }
@@ -1475,13 +1495,16 @@ button{font-family:inherit;cursor:pointer}
       '<button type="button" class="act' + (liked ? ' on' : '') + '" data-act="like" data-id="' + esc(d.id) + '">' + (liked ? '❤️' : '🤍') + ' 赞 ' + ((d.likes || []).length) + '</button>' +
       '<button type="button" class="act' + (openC ? ' on' : '') + '" data-act="toggle-cmt" data-id="' + esc(d.id) + '">💬 评论 ' + cs.length + '</button>' +
       '<button type="button" class="act" data-act="toggle-ai" data-id="' + esc(d.id) + '">✨ AI 读一读</button>' +
-      '<button type="button" class="act" data-act="play-comic" data-id="' + esc(d.id) + '">🎬 AI 漫剧</button>' +
+      '<button type="button" class="act" data-act="play-comic" data-id="' + esc(d.id) + '">▶ 心情漫剧</button>' +
       '<span class="spacer"></span>';
     if (mine) {
       h += '<button type="button" class="act" data-act="edit" data-id="' + esc(d.id) + '">✏️ 编辑</button>' +
         '<button type="button" class="act danger" data-act="del" data-id="' + esc(d.id) + '">🗑 删除</button>';
     }
     h += '</div>';
+    if (d.visibility==='public' && d.tour && /^[a-z]+$/.test(d.tour)) {
+      h += '<a class="journey-link" href="探险模式.html?story='+encodeURIComponent(d.id)+'#'+d.tour+'">跟着这篇日记出发 →</a>';
+    }
 
     if (openAI) {
       h += '<div class="ai-box">';
@@ -1507,7 +1530,7 @@ button{font-family:inherit;cursor:pointer}
     return h;
   }
 
-  function switchTab(tab) { ui.tab = tab; renderFeed(); }
+  function switchTab(tab) { resetFilters();ui.tab = tab; renderFeed(); }
 
   function focusCommentInput(diaryId) {
     var el = document.querySelector('.diary[data-did="' + cssEsc(diaryId) + '"]');
@@ -1532,7 +1555,7 @@ button{font-family:inherit;cursor:pointer}
     }
     $('#' + id).classList.remove('hidden');
   }
-  function closeModal(id) { $('#' + id).classList.add('hidden'); }
+  function closeModal(id) { if (id === 'comicModal') return closeComicModal(); $('#' + id).classList.add('hidden'); }
   var lb = { imgs: [], idx: 0 };
   function renderLightbox() {
     var n = lb.imgs.length, multi = n > 1;
@@ -1743,67 +1766,20 @@ button{font-family:inherit;cursor:pointer}
     }
   });
 
-  // 嵌套折叠面板：点开才显示更多选项
-  function toggleNest(panelId, btnId, onOpen) {
-    var panel = $('#' + panelId), btn = $('#' + btnId);
-    if (!panel || !btn) return;
-    var willOpen = panel.classList.contains('hidden');
-    panel.classList.toggle('hidden', !willOpen);
-    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-    if (willOpen && onOpen) onOpen();
-  }
-  function openNest(panelId, btnId) {
-    var panel = $('#' + panelId), btn = $('#' + btnId);
-    if (!panel || panel.classList.contains('hidden')) toggleNest(panelId, btnId);
-  }
-  $('#btnMoreMenu').addEventListener('click', function (e) {
-    e.stopPropagation();
-    toggleNest('moreMenu', 'btnMoreMenu');
-  });
-  $('#moreMenu').addEventListener('click', function (e) {
-    if (e.target.closest('button')) toggleNest('moreMenu', 'btnMoreMenu');
-  });
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.more-wrap')) {
-      $('#moreMenu').classList.add('hidden');
-      $('#btnMoreMenu').setAttribute('aria-expanded', 'false');
-    }
-  });
-  $('#btnMoodToggle').addEventListener('click', function () { toggleNest('moodPanel', 'btnMoodToggle'); });
-  $('#btnMoreOpts').addEventListener('click', function () { toggleNest('composeMore', 'btnMoreOpts'); });
-  $('#btnPrivacyToggle').addEventListener('click', function () { toggleNest('privacyPanel', 'btnPrivacyToggle'); });
-  $('#btnToggleFeed').addEventListener('click', function () { toggleNest('feedPanel', 'btnToggleFeed'); });
-  $('#btnToggleRecords').addEventListener('click', function () { toggleNest('recordsPanel', 'btnToggleRecords'); });
-  $('#recordsTabs').addEventListener('click', function (e) {
-    var b = e.target.closest('button[data-rec]'); if (!b) return;
-    var k = b.getAttribute('data-rec');
-    Array.prototype.forEach.call(document.querySelectorAll('#recordsTabs .rec-tab'), function (x) {
-      x.classList.toggle('on', x === b);
-    });
-    $('#recStats').classList.toggle('hidden', k !== 'stats');
-    $('#recCalendar').classList.toggle('hidden', k !== 'calendar');
-    $('#recGacha').classList.toggle('hidden', k !== 'gacha');
-  });
-  // 从日历小球或消息「查看」跳到日记时，先自动展开日记列表
-  document.addEventListener('click', function (e) {
-    if (e.target.closest('.cal-ball, [data-nact="view"], [data-act="open-friends"], [data-act="go-mine"]')) {
-      openNest('feedPanel', 'btnToggleFeed');
-    }
-  }, true);
-
   // 写日记
   $('#moodPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-mood]'); if (!b) return;
     composeMood = b.getAttribute('data-mood'); renderMoodPick(composeMood);
-    toggleNest('moodPanel', 'btnMoodToggle');
+    $('#moodPick button.on').focus({preventScroll:true});
   });
   $('#visPick').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-vis]'); if (!b) return;
     composeVis = b.getAttribute('data-vis'); renderVisPick(composeVis); updateVisHint();
   });
   $('#dBody').addEventListener('input', updateCount);
-  $('#btnPublish').addEventListener('click', publish);
-  $('#btnCancelEdit').addEventListener('click', function () { resetCompose(); toast('已取消编辑'); });
+  $('#btnPublish').onclick=function(){publish(false);};
+  $('#saveQuiet').onclick=function(){publish(true);};
+  $('#btnCancelEdit').addEventListener('click', function () { leaveEditor(); toast('已取消编辑'); });
   $('#btnAIHelp').addEventListener('click', composeAIHelp);
   $('#imgPick').addEventListener('click', function (e) {
     if (e.target.closest('#btnAddImg')) { $('#imgInput').click(); return; }
@@ -1826,7 +1802,7 @@ button{font-family:inherit;cursor:pointer}
     var b = e.target.closest('.cal-ball'); if (!b) return;
     var u = me(); if (!u) return;
     var d = findDiary(b.getAttribute('data-cal-jump')); if (!d) return;
-    ui.tab = 'mine'; renderFeed();
+    resetFilters();ui.tab = 'mine'; renderFeed();
     var el = document.querySelector('.diary[data-did="' + cssEsc(d.id) + '"]');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1840,7 +1816,7 @@ button{font-family:inherit;cursor:pointer}
   $('#btnFriends').addEventListener('click', function () { openModal('friendsModal'); });
   $('#btnAI').addEventListener('click', function () { openModal('aiModal'); });
   $('#btnSwitch').addEventListener('click', function () {
-    DB.session = null; save(); showLogin(); toast('已退出，选择账号重新进入');
+    location.hash='account'; DB.session = null; save(); showLogin(); toast('已退出，选择账号重新进入');
   });
 
   // 动态列表：点击
@@ -1851,7 +1827,7 @@ button{font-family:inherit;cursor:pointer}
     var u = me(); if (!u) return;
 
     if (act === 'open-friends') { openModal('friendsModal'); return; }
-    if (act === 'go-mine') { switchTab('mine'); setTimeout(function () { $('#dBody').focus(); }, 50); return; }
+    if (act === 'go-mine') { $('#newEntry').click(); return; }
     if (act === 'cancel-reply') { ui.replyTo = null; renderFeed(); return; }
 
     var d = findDiary(b.getAttribute('data-id'));
@@ -1970,7 +1946,7 @@ button{font-family:inherit;cursor:pointer}
     var d = findDiary(n.did);
     if (!d) { toast('这篇日记已经被删除了'); renderFeed(); return; }
     if (!canView(u, d)) { toast('这篇日记当前不可见'); renderFeed(); return; }
-    ui.tab = d.authorId === u.id ? 'mine' : (u.friends.indexOf(d.authorId) >= 0 ? 'friends' : 'public');
+    resetFilters();ui.tab = d.authorId === u.id ? 'mine' : (u.friends.indexOf(d.authorId) >= 0 ? 'friends' : 'public');
     if (n.type === 'comment' || n.type === 'reply') ui.openComments[d.id] = true;
     renderFeed();
     var el = document.querySelector('.diary[data-did="' + cssEsc(d.id) + '"]');
@@ -2040,13 +2016,13 @@ button{font-family:inherit;cursor:pointer}
     var url = $('#aiUrl').value.trim(), model = $('#aiModel').value.trim(), key = $('#aiKey').value.trim();
     if (!url || !model || !key) { toast('接口地址、模型名称、API Key 三项都填好才能启用'); return; }
     if (!/^https?:\/\//i.test(url)) { toast('接口地址需要以 http:// 或 https:// 开头'); return; }
-    try { localStorage.setItem(AI_KEY, JSON.stringify({ url: url, model: model, key: key })); }
+    try { localStorage.setItem(configKey(), JSON.stringify({ url: url, model: model, key: key })); }
     catch (e) { toast('保存失败'); return; }
     closeModal('aiModal'); renderAIMode();
     toast('已启用真实大模型：' + model);
   });
   $('#aiClear').addEventListener('click', function () {
-    try { localStorage.removeItem(AI_KEY); } catch (e) { }
+    try { localStorage.removeItem(configKey()); } catch (e) { }
     closeModal('aiModal'); renderAIMode();
     toast('已改回本地模拟回复');
   });
@@ -2076,86 +2052,19 @@ button{font-family:inherit;cursor:pointer}
   });
 
   /* ================= AI 漫剧短片播放器 ================= */
-  var comicState = { scenes: [], idx: 0, playing: false, timer: null, diary: null };
-  function buildComicScenes(d) {
-    var b = ballMeta(d);
-    var a = userById(d.authorId) || { name: '我', emoji: '🌱' };
-    var title = d.title || '今日心情片段';
-    var raw = (d.body || '').replace(/\s+/g, ' ').trim();
-    var p1 = raw ? raw.slice(0, 42) + (raw.length > 42 ? '…' : '') : '今天静静地拍下了一张生活剪影。';
-    var p2 = raw.length > 42 ? raw.slice(42, 92) + (raw.length > 92 ? '…' : '') : '小球悄悄记下了这一刻的微光与情绪。';
-    var lineByBall = {
-      gold:   ['哇！今天的空气都是甜的呢 ✨', '把这份闪闪发光的快乐封进金色球里！'],
-      red:    ['哼，真是让人火冒三丈的一件事！', '深呼吸，把坏情绪装进红色球里释放掉吧 🔥'],
-      blue:   ['心里好像下起了一场小雨……', '没关系，小球撑伞陪你把眼泪装进蓝色球 💧'],
-      purple: ['脑海里飘着好多小小的问号和担心。', '让紫色记忆球帮你把思绪慢慢理顺吧 🔮'],
-      teal:   ['平平淡淡的一天，也有温柔的微风。', '把这份安宁收进青色记忆球里好好保存 🍃']
-    };
-    var lines = lineByBall[b.key] || lineByBall.teal;
-    return [
-      { actor: a.emoji || '🌱', bubble: '《' + title + '》开拍啦！', cap: '第一幕 · 故事开场：' + fmtTime(d.ts) },
-      { actor: b.emoji, bubble: p1, cap: '第二幕 · 画面定格：' + a.name + ' 正在经历这一刻' },
-      { actor: '🫧', bubble: lines[0], cap: '第三幕 · 情绪共鸣：' + p2 },
-      { actor: '🌍', bubble: lines[1], cap: '第四幕 · 封存记忆：已生成「' + b.label + '」并收入扭蛋机' }
-    ];
+  var memory = createMemoryTransition();
+  var film = createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me});
+  function openComicModal(d,source) {
+    if (memory.busy())return;
+    if (!source) {film.open(d);return;}
+    const anchor=source.getBoundingClientRect();
+    memory.effect(ballMeta(d),anchor,'',function(){
+      closeModal('gachaModal');
+      film.open(d);
+    },true);
   }
-  function renderComicStep() {
-    var s = comicState.scenes[comicState.idx]; if (!s) return;
-    $('#comicActor').textContent = s.actor;
-    $('#comicBubble').textContent = s.bubble;
-    $('#comicCap').textContent = s.cap;
-    $('#comicStepText').textContent = (comicState.idx + 1) + ' / ' + comicState.scenes.length;
-    $('#comicDots').innerHTML = comicState.scenes.map(function (_, i) {
-      return '<i class="' + (i === comicState.idx ? 'on' : '') + '"></i>';
-    }).join('');
-  }
-  function stopComicTimer() {
-    if (comicState.timer) { clearInterval(comicState.timer); comicState.timer = null; }
-  }
-  function setComicPlaying(on) {
-    comicState.playing = on;
-    $('#comicPlay').textContent = on ? '⏸ 暂停播放' : '▶ 继续播放';
-    stopComicTimer();
-    if (on) {
-      comicState.timer = setInterval(function () {
-        comicState.idx = (comicState.idx + 1) % comicState.scenes.length;
-        renderComicStep();
-      }, 2800);
-    }
-  }
-  function closeComicModal() {
-    stopComicTimer();
-    comicState.playing = false;
-    closeModal('comicModal');
-  }
-  function openComicModal(d) {
-    var b = ballMeta(d);
-    comicState.diary = d;
-    comicState.scenes = buildComicScenes(d);
-    comicState.idx = 0;
-    $('#comicTitle').textContent = '🎬 AI 漫剧短片 · ' + (d.title || '今日心事');
-    var stage = $('#comicStage');
-    stage.className = 'comic-stage ' + b.theme;
-    var tag = $('#comicBallTag');
-    tag.style.background = b.color;
-    tag.innerHTML = '<i class="ball-dot"></i>' + b.label;
-    renderComicStep();
-    openModal('comicModal');
-    setComicPlaying(true);
-  }
-  $('#comicPrev').addEventListener('click', function () {
-    setComicPlaying(false);
-    comicState.idx = (comicState.idx - 1 + comicState.scenes.length) % comicState.scenes.length;
-    renderComicStep();
-  });
-  $('#comicNext').addEventListener('click', function () {
-    setComicPlaying(false);
-    comicState.idx = (comicState.idx + 1) % comicState.scenes.length;
-    renderComicStep();
-  });
-  $('#comicPlay').addEventListener('click', function () { setComicPlaying(!comicState.playing); });
-  $('#comicOpenGacha').addEventListener('click', function () { closeComicModal(); openGachaModal(); });
-  document.querySelector('#comicModal [data-close="comicModal"]').addEventListener('click', closeComicModal);
+  function closeComicModal() { film.close(); }
+  $('#comicOpenGacha').onclick = function () { closeComicModal(); openGachaModal(); };
 
   /* ================= 专属情绪扭蛋机 & 月度总结 ================= */
   var gachaY = new Date().getFullYear(), gachaM = new Date().getMonth();
@@ -2177,7 +2086,7 @@ button{font-family:inherit;cursor:pointer}
     } else {
       dome.innerHTML = list.map(function (d) {
         var b = ballMeta(d);
-        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '">' + b.emoji + '</button>';
+        return '<button type="button" class="gacha-sphere" data-did="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" aria-label="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="--tone:' + b.color + '"></button>';
       }).join('');
     }
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
@@ -2204,13 +2113,13 @@ button{font-family:inherit;cursor:pointer}
     var mb = e.target.closest('.gacha-mini-ball');
     if (mb) {
       var d = findDiary(mb.getAttribute('data-gid'));
-      if (d) openComicModal(d);
+      if (d && d.authorId===me().id) openComicModal(d,mb);
     }
   });
   $('#gachaDome').addEventListener('click', function (e) {
     var b = e.target.closest('.gacha-sphere'); if (!b) return;
     var d = findDiary(b.getAttribute('data-did'));
-    if (d) { closeModal('gachaModal'); openComicModal(d); }
+    if (d) openComicModal(d,b);
   });
   $('#gachaPrevM').addEventListener('click', function () {
     gachaM--; if (gachaM < 0) { gachaM = 11; gachaY--; }
@@ -2225,13 +2134,15 @@ button{font-family:inherit;cursor:pointer}
     var list = monthDiaries(u, gachaY, gachaM);
     if (!list.length) { toast('这个月还没有记忆球，先去写一篇日记吧～'); return; }
     var dome = $('#gachaDome');
+    if (dome.classList.contains('spinning'))return;
+    var spinMonth=gachaM,spinYear=gachaY;
     dome.classList.add('spinning');
     setTimeout(function () {
       dome.classList.remove('spinning');
+      if($('#gachaModal').classList.contains('hidden')||spinMonth!==gachaM||spinYear!==gachaY||me()!==u)return;
       var picked = pick(list);
-      closeModal('gachaModal');
-      openComicModal(picked);
-    }, 680);
+      openComicModal(picked,$('#gachaDome .gacha-sphere[data-did="'+cssEsc(picked.id)+'"]'));
+    }, document.documentElement.classList.contains('quiet-motion')?0:680);
   });
   $('#gachaSummaryBtn').addEventListener('click', function () {
     var u = me(); if (!u) return;
@@ -2244,22 +2155,59 @@ button{font-family:inherit;cursor:pointer}
     }
     var counts = { gold: 0, red: 0, blue: 0, purple: 0, teal: 0 };
     list.forEach(function (d) { counts[ballMeta(d).key]++; });
-    var topBall = BALL_TYPES.slice().sort(function (a, b) { return counts[b.key] - counts[a.key]; })[0];
-    var goldN = counts.gold, releaseN = counts.red + counts.blue + counts.purple;
-    rep.innerHTML = '<b>📅 ' + gachaY + '年' + (gachaM + 1) + '月 · 月底情绪总结</b><br>' +
-      '这个月你一共在扭蛋机里封存了 <b>' + list.length + '</b> 颗回忆球，主色调是 <b style="color:' + topBall.color + '">' + topBall.emoji + ' ' + topBall.label + '</b>。<br>' +
-      '其中有 <b>' + goldN + '</b> 次闪耀开心的金色时刻，也有 <b>' + releaseN + '</b> 次勇敢面对与释放的瞬间。<br>' +
-      '🐾 小球想对你说：无论金色还是红色、蓝色，每一颗球都是你认真生活的证据，下个月也要继续好好爱自己呀！';
+    var days = new Set(list.map(function(d){return dayKey(d.ts);}));
+    var happiest=list.filter(function(d){return d.mood==='happy';});
+    var keepsake=(happiest[0] || list[0]);
+    rep.innerHTML = '<b>'+gachaY+' 年 '+(gachaM+1)+' 月 · 小球的月末来信</b><br>这个月，你在 '+days.size+' 天里记下了 '+list.length+' 件事。其中有 '+happiest.length+' 件开心的事，'+counts.red+' 件让你生气的事。<br>记得 '+new Date(keepsake.ts).getDate()+' 日写下的「'+esc((keepsake.title||keepsake.body||'一张照片').slice(0,20))+'」吗？<br><button class="btn ghost" id="revisit">重温这一天</button>';
+    $('#revisit').onclick=function(){closeModal('gachaModal');openComicModal(keepsake);};
     rep.classList.remove('hidden');
+    rep.scrollIntoView({block:'nearest'});
   });
 
-  /* ================= 启动 ================= */
-  if (me()) {
-    enterApp();
-    if (window.location.hash === '#gacha') openGachaModal();
-  } else {
-    showLogin();
+  // Routes work both on first load and immediately after choosing an account.
+  function followLink() {
+    var route = location.hash;
+    returnToFeed=false;
+    if(route==='#mine')switchTab('mine');
+    editing(!['#mine','#gacha','#public','#calendar','#account'].includes(route));
+    if (route === '#gacha') openGachaModal();
+    if (route === '#public') {
+      switchTab('public');
+      var story=findDiary(new URLSearchParams(location.search).get('story'));
+      if (story && story.visibility==='public'){
+        if(story.authorId===me().id)ui.tab='mine';
+        ui.openComments[story.id]=true;renderFeed();focusCommentInput(story.id);
+      }
+      else if (matchMedia('(max-width: 900px)').matches) $('#feedTabs').scrollIntoView();
+    }
+    if (route === '#calendar') $('#calendarCard').scrollIntoView({block:'center'});
+    var from = new URLSearchParams(location.search).get('from');
+    if (from === 'adventure' || from === 'focus') {
+      try {
+        var draft = JSON.parse(localStorage.getItem('xq.inspiration.v1'));
+        if (draft && draft.from===from && Date.now()-draft.ts < 1800000 && (!draft.uid || draft.uid===me().id)) {
+          if (!$('#dTitle').value) $('#dTitle').value = draft.title.slice(0,30);
+          var combined = [$('#dBody').value,draft.body].filter(Boolean).join('\n\n');
+          if(combined.length>2000){toast('当前草稿太长，先保存草稿再带入灵感');return;}
+          $('#dBody').value = combined;
+          composeVis='private';renderVisPick(composeVis);updateVisHint();stash();
+          updateCount();
+          localStorage.removeItem('xq.inspiration.v1');
+          toast('已带入草稿，写完再保存吧');
+        }
+      } catch (e) {}
+    }
+    try { history.replaceState(null,'',location.pathname); } catch (e) {}
   }
+  window.addEventListener('hashchange',function(){
+    if (!me() || !location.hash) return;
+    if (location.hash==='#account') {showLogin();return;}
+    closeComicModal();closeModal('gachaModal');followLink();
+  });
+  if (location.hash==='#account') {
+    showLogin();
+  } else if (me()) enterApp();
+  else showLogin();
 })();
 </script>
 </body>
