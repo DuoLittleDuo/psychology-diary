@@ -1,0 +1,146 @@
+body{background:linear-gradient(#f1faff65,#f1faffba),url(assets/meadow.webp) center/cover fixed;color:#334e6d}
+.logo{height:42px;width:auto;vertical-align:middle}
+.topbar{background:#fffffff2;box-shadow:0 4px 24px #45699016}
+.brand{color:#305883;font-size:20px}
+.card,.modal,.login-card{box-shadow:0 12px 38px #304f7021;border:1px solid #fff;background:#fffefcfa}
+.layout{max-width:1200px;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;margin-top:28px}
+.card{border-radius:24px}
+.compose{padding:24px}
+.pet-tip{display:flex;align-items:center;gap:12px;padding:10px 14px;margin:12px 0;border-radius:18px;background:#eef7ff;color:#46698e;line-height:1.6;font-size:14px}
+.pet-tip img{width:52px;height:64px;object-fit:cover}
+.btn.primary{background:linear-gradient(#579fec,#3c80da);box-shadow:0 3px 0 #2867b6;font-weight:bold}
+#ballHint{display:inline-flex;gap:4px;align-items:center;font-weight:500;font-size:12px;margin-left:8px}
+#ballHint i{width:12px;height:12px;border-radius:100%;box-shadow:inset 1px 2px 3px #fff8,inset -1px -1px 2px #0002}
+.ball-chip{text-shadow:0 1px 3px #20273588}
+.textarea{min-height:150px;line-height:1.9}
+.journey-link{display:inline-block;margin-top:10px;font-size:14px;color:#276baf;text-decoration:none}
+.d-actions [data-act=play-comic]{background:#e5f2ff;color:#2966ab;font-weight:700}
+#feedTabs,#calendarCard{scroll-margin-top:132px}
+#film{width:100%;height:auto;aspect-ratio:16/9;border-radius:16px;display:block;background:#daeafb}
+#comicModal .modal{max-width:860px}
+#comicTitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.film-row,#filmControls:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px;color:#506888;font-size:14px}
+#sceneText{margin-left:auto}
+#filmProgress{width:100%;margin:12px auto 0;accent-color:#4685d3;cursor:pointer}
+#video{margin-left:auto}
+#comicPlay{min-width:80px}
+.gacha-machine{padding:8px 12px 16px;background:linear-gradient(#c84857 0 4%,#ff9e8b 5%,#f06867 10% 93%,#d4525a 98%);border:3px solid #c74f51;border-radius:110px 110px 34px 34px;box-shadow:inset 2px 4px 8px #fff9,0 4px #b7494f,0 10px 18px #9b57492e}
+.gacha-dome{margin-top:14px;background:radial-gradient(ellipse at 20% 24%,#fffe 1%,#fffa 8%,transparent 10%),linear-gradient(155deg,#b1ddf6,#f4fafe 55%,#a3d4ff);border:5px solid #fff3d7;box-shadow:inset 0 -12px 21px #4875a55c;overflow-y:auto;align-content:safe flex-end;padding:24px 10px 12px}
+.gacha-sphere{width:42px;height:42px;flex:none;background-image:radial-gradient(circle at 28% 25%,white,transparent 25%,#fff1 50%,#0003)!important}
+.gacha-base{background:#fff6df;border-color:#fbbe9c;flex-wrap:wrap;justify-content:center;gap:8px}
+#gachaSpinBtn{background:linear-gradient(#ffba55,#ec8b2c);box-shadow:0 3px 0 #ce702e}
+.gacha-stats-box{padding-top:10px;gap:15px}
+#gachaColorBars{display:grid;gap:12px}
+#revisit{margin-top:10px}
+@media(max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr);padding:0 12px;margin-top:14px;gap:16px}
+  .col-left{display:contents}
+  .compose{grid-row:1}
+  .col-right{grid-row:2}
+  .topbar{position:relative}
+  .top-actions{flex-wrap:wrap}
+  .compose{padding:17px}
+  .modal-mask{padding:8px}
+  .modal{padding:14px}
+  #filmControls:not([hidden]){justify-content:center;gap:6px}
+  #filmControls button{font-size:13px;padding:8px 12px}
+  #video{margin-left:0}
+  #feedTabs{scroll-margin-top:6px}
+}
+/* A quiet writing surface, independent of feed and calendar scrolling. */
+.embedded body{background:transparent}
+body:not(.editing) #composeCard,.editing .topbar,.editing .col-right,.editing .col-left>.card:not(.compose){display:none}
+.embedded body:not(.editing){background:#ecf5fbca}
+.editing #viewApp{display:grid;min-height:100dvh;align-items:center}
+.editing .layout{display:block;width:min(714px,96vw);margin:24px auto;padding:0}
+.editing .compose{padding:24px 36px 30px;position:relative;border-radius:30px;background:#fff;box-shadow:0 24px 90px #152f5330}
+.edit-bar,.edit-bar button,.extras{display:flex;align-items:center}
+.edit-bar{justify-content:space-between;margin-bottom:28px}
+.edit-bar button,#saveQuiet,#aiSettings{border:0;background:none;color:#476483;font-size:14px;cursor:pointer;padding:6px 0;gap:4px}
+.edit-bar button:hover,#saveQuiet:hover,#aiSettings:hover{color:#236ac5}
+#draftState{color:#63857b;font-size:13px}
+.edit-bar svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.compose .card-head{justify-content:flex-start;align-items:center;gap:16px;margin:0}
+#composeTitle{font-size:23px;color:#2b4361}
+#composeDate{font-size:14px;color:#62819f}
+.compose .field-lbl{margin:0}
+#ballHint{position:absolute;right:36px;top:88px;color:#506c8a}
+#moodPick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:18px 0 14px;gap:7px}
+#moodPick button{flex-direction:column;justify-content:center;gap:4px;border:1.5px solid transparent;padding:8px 0 6px;font-size:13px;border-radius:16px;transition:background .18s,border-color .18s,transform .18s;background:none;color:#52667b}
+#moodPick button:is(.on,:hover){background:color-mix(in srgb,var(--mc),white 56%);border-color:var(--mc);box-shadow:none}
+#moodPick button:hover svg{transform:translateY(-2px) scale(1.09)}
+#moodPick button.on{color:#263f5f;box-shadow:inset 0 -3px var(--mc)}
+#moodPick svg{width:36px;height:36px;transition:transform .25s}
+#dTitle,#dBody{border:none;box-shadow:none;border-radius:0;background:none;display:block;margin:0;padding:0;color:#263f5f}
+#dTitle{height:54px;font-size:21px;font-weight:600;border-top:1px solid #e5edf5}
+#dBody{font-size:16px;line-height:34px;height:clamp(136px,21vh,272px);min-height:136px;background:repeating-linear-gradient(transparent 0 33px,#edf1f6 33px 34px);resize:vertical}
+#dTitle::placeholder,#dBody::placeholder{color:#8899ac}
+.extras{margin:8px 0 16px;gap:16px}
+#imgPick{margin-bottom:0}
+#btnAddImg,#btnAIHelp{display:flex;align-items:center;flex-direction:row;height:36px;padding:0 12px;gap:4px;width:auto;font-size:14px;background:#f1f6fc;color:#40648b;border:none;box-shadow:none;white-space:nowrap}
+#btnAddImg span{font-size:14px;color:inherit}
+#visPick{max-width:388px;border-radius:16px;background:#eef3f8;padding:4px}
+#visPick button{font-size:13px;transition:background .2s}
+#visHint{margin-top:8px;color:#61778e}
+.compose-actions{padding-top:15px;border-top:1px solid #e3ecf4;margin-top:17px;gap:14px}
+#btnPublish{border-radius:30px;padding:11px 23px}
+#btnCancelEdit{font-size:13px}
+#saveQuiet{margin-left:5px}
+#aiSettings{color:#54779e}
+.editing:has(#comicModal:not(.hidden)) .compose{pointer-events:none}
+@media(min-width:901px){body:not(.editing) .layout{grid-template-columns:minmax(320px,390px) minmax(0,1fr)}}
+@media(max-width:700px){
+  .editing .layout{margin:0;width:100%}
+  .editing .compose{padding:18px 16px;min-height:100dvh;border-radius:0}
+  .edit-bar{margin-bottom:16px}
+  #composeTitle{font-size:18px}
+  #composeDate{font-size:12px}
+  #ballHint{top:70px;right:16px;font-size:11px}
+  #moodPick{gap:2px}#moodPick svg{width:30px;height:30px}
+  #moodPick button{font-size:12px}
+  #visPick button{white-space:nowrap;font-size:12px}
+  #dBody{height:26vh}
+  #btnPublish{padding:10px 13px;font-size:13px}
+  .compose-actions{gap:8px}
+  .compose-actions:has(#btnCancelEdit:not(.hidden)) #aiSettings{display:none}
+  #saveQuiet,#aiSettings{font-size:12px}
+  #draftState{font-size:12px}
+  .topbar{padding:10px}
+  .brand-tag,.top-actions .user-chip,#feedHint{display:none}
+  .top-actions{gap:5px}
+  .top-actions button,.top-actions .ghost-btn{font-size:12px;padding:6px 9px}
+}
+@media(max-width:375px){#ballHint{position:static;margin:6px 0 0}#moodPick{margin-top:6px}}
+@media(prefers-reduced-motion:no-preference){
+  .modal,.editing .compose,.diary{animation:arrive .28s cubic-bezier(.16,.78,.4,1)}
+  @keyframes arrive{from{opacity:0;transform:translateY(9px)}}
+}
+
+#tourRow{display:flex;align-items:center;gap:14px;font-size:14px;color:#466485;margin-top:12px}
+#tour{font:inherit;color:inherit;border:1px solid #d6e5f4;border-radius:10px;padding:5px 8px;background:white}
+@media(max-height:800px) and (min-width:701px){
+  .editing .layout{margin:10px auto}
+  .edit-bar{margin-bottom:12px}
+  #ballHint{top:65px}
+  .editing .compose{padding-top:18px;padding-bottom:20px}
+  #moodPick{margin:10px 0}
+  #dBody{height:136px}
+}
+
+.find-entry{display:flex;gap:10px;align-items:center;padding:14px 16px 0}
+#query,#moodFilter{background:#f3f7fb;border:1px solid transparent;box-shadow:none;border-radius:12px;margin:0;padding:9px 12px;font:inherit;font-size:14px;color:#4a627d}
+#query{min-width:0;flex:1}
+#query:focus{border-color:#90b9ef}
+#feedTabs{scroll-margin-top:88px}
+@media(max-width:900px){
+  .col-right{grid-row:1}
+  #feedTabs{scroll-margin-top:8px}
+  .col-left .tips{display:none}
+}
+@media(max-width:700px) and (max-height:740px){
+  .editing .compose{padding:12px 14px}
+  #dBody{height:136px}
+  #moodPick{margin:8px 0}
+  .extras{margin:4px 0 8px}
+  .compose-actions{margin-top:10px;padding-top:10px}
+}

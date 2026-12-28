@@ -238,24 +238,74 @@ button{font-family:inherit}
   .scene-bottom{padding:0 12px 12px}
   .clue-btn{padding:6px 10px;font-size:12px}
 }
+html{background:#f2f8fc}
+body{background:linear-gradient(#ebf6ffba,#f4fafcdf),url(assets/meadow.webp) center/cover fixed}
+.topbar{background:#fffffff5}
+.wrap{max-width:1210px}
+.hero,.earth-panel,.passport,.stage,.fav-panel,.spot-card{border:none;box-shadow:0 5px 16px #23456910}
+.spot-thumb{height:auto;aspect-ratio:1.9}
+.landscape{position:absolute;inset:0;background:var(--journey) 0% 0% / 201% 201%;transition:transform .45s}
+.art-desert,.art-forest,.art-terrace,.art-aurora{background-image:var(--horizon)}
+.art-lake,.art-forest{background-position:100% 0}
+.art-city,.art-terrace{background-position:0 100%}
+.art-island,.art-aurora{background-position:100% 100%}
+.spot-card:hover .landscape{transform:scale(1.05)}
+.spot-head{position:absolute;right:12px;top:12px}
+.spot-card{position:relative}
+.spot-ico,.spot-foot{display:none}
+.spot-card .spot-badge{background:#fffffff2;color:#354e67}
+.spot-body{padding:14px}
+.stage{scroll-margin-top:80px;margin-bottom:26px}
+.scene-box{height:auto;min-height:360px}
+.scene-art{overflow:hidden}
+.scene-art .landscape{min-width:100%;min-height:100%;inset:auto;aspect-ratio:16/9;left:50%;top:50%;transform:translate(-50%,-50%);height:100%}
+.diary-body{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(min-width:940px){
+  .stage{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+  .stage-head,.diary-unlock,.diary-locked,.done-banner{grid-column:1/-1}
+  .puzzle-box{margin:0}
+  .scene-box:has(+.done-banner){grid-column:1/-1}
+  .scene-box:has(+.done-banner) .landscape{width:100%;height:auto}
+}
+@media(max-width:939px){
+  .topbar{position:relative}
+  .scene-box{min-height:410px}
+  .stage{scroll-margin-top:12px}
+}
+@media(max-width:560px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .spot-card h3{font-size:14px}
+  .spot-card p{display:none}
+  .spot-body{padding:9px}
+  .spot-head{top:5px;right:5px}
+  .hero h1{font-size:20px}
+  .scene-top{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>
+<script src="portal.js"></script>
+<script src="assets/journey.js"></script>
+<script src="assets/horizon.js"></script>
+<script>
+document.documentElement.style.setProperty('--journey','url('+window.journeySheet+')');
+document.documentElement.style.setProperty('--horizon','url('+window.horizonSheet+')');
+</script>
 <header class="topbar">
-  <div class="brand"><span>🧭 探险模式</span><span class="brand-tag">景区解谜 · 体验他人日记</span></div>
+  <div class="brand"><span>日记探险</span><span class="brand-tag">旅人手记</span></div>
   <div class="nav-actions">
-    <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
-    <a class="pill" href="写日记.html">📝 写日记</a>
-    <a class="pill" href="专注模式.html">🌱 专注森林</a>
-    <a class="pill primary" href="../only地球任务簿-环游谜境/earth.html" target="_blank">🌍 进入《地球任务簿》12关完整版</a>
+    <a class="pill" href="桌宠.html">← 返回桌宠</a>
+    <a class="pill" href="写日记.html">写日记</a>
+    <a class="pill" href="专注模式.html">专注森林</a>
+    <a class="pill primary" href="../only地球任务簿-环游谜境/earth.html" target="_blank">地球任务簿 · 12 关 ↗</a>
   </div>
 </header>
 
 <main class="wrap">
   <section class="hero">
     <div>
-      <h1>🗺️ 环游谜境 · 体验不同景区的旅人日记</h1>
-      <p>挑选一个景区出发：看氛围场景、找线索、连解三道机关，就能盖下旅行印章，打开旅人留下的心情日记。喜欢的话可以点赞、收藏，也可以把这份心情带去写自己的日记。</p>
+      <h1>下一站，去哪里？</h1>
+      <p>找齐线索，解开三道机关。每枚印章背后，都有一篇旅人留下的日记。</p>
     </div>
     <div class="hero-stats">
       <div class="stat-box green"><small>🏅 景区印章</small><b id="stampCount">0 / 8</b></div>
@@ -264,6 +314,14 @@ button{font-family:inherit}
     </div>
   </section>
 
+  <div class="passport" id="passport" aria-label="旅行印章册"></div>
+  <section class="fav-panel" id="favPanel">
+    <h2 class="section-title" style="margin-bottom:8px">⭐ 我的旅人收藏 <small id="favCount"></small></h2>
+    <div class="fav-list" id="favList"></div>
+  </section>
+
+  <section class="grid" id="spotGrid"></section>
+  <section class="stage" id="stageArea"></section>
   <section class="earth-panel">
     <div class="earth-head">
       <div>
@@ -275,14 +333,7 @@ button{font-family:inherit}
     <div class="earth-grid" id="earthGrid"></div>
   </section>
 
-  <div class="passport" id="passport" aria-label="旅行印章册"></div>
-  <section class="fav-panel" id="favPanel">
-    <h2 class="section-title" style="margin-bottom:8px">⭐ 我的旅人收藏 <small id="favCount"></small></h2>
-    <div class="fav-list" id="favList"></div>
-  </section>
 
-  <section class="grid" id="spotGrid"></section>
-  <section class="stage" id="stageArea"></section>
 </main>
 
 <div class="modal hidden" id="inspireModal" role="dialog" aria-modal="true" aria-labelledby="inspTitleHead">
@@ -298,7 +349,7 @@ button{font-family:inherit}
       <textarea id="inspBody"></textarea>
     </div>
     <div class="modal-actions">
-      <button type="button" class="pill primary" id="inspOpen">📝 复制并去写日记</button>
+      <button type="button" class="pill primary" id="inspOpen">带入日记草稿</button>
       <button type="button" class="pill" id="inspCopy">📋 只复制灵感</button>
       <button type="button" class="pill" id="inspClose">先不写</button>
     </div>
@@ -310,8 +361,22 @@ button{font-family:inherit}
 (function () {
   'use strict';
   var KEY = 'xq.adventure.v1';
+  try {
+    var owner = JSON.parse(localStorage.getItem('xq.diary.v6'))?.session;
+    if(owner && owner!=='u_man')KEY+='.'+owner;
+  } catch(e){}
   var EARTH_KEY = 'earth-atlas-v1';
-  var INSPIRE_KEY = 'xq.inspiration.v1';
+  // Only explicitly public stories can accompany a journey.
+  var storyId = new URLSearchParams(location.search).get('story');
+  function readStory(spot) {
+    if(!storyId)return null;
+    try {
+      var db=JSON.parse(localStorage.getItem('xq.diary.v6'));
+      var d=db.diaries.find(function(d){return d.id===storyId && d.tour===spot && d.visibility==='public';});
+      if(!d)return null;
+      return {entry:d,author:db.users.find(function(u){return u.id===d.authorId;}).name};
+    }catch(e){return null;}
+  }
 
   var EARTH_LEVELS = [
     { region: '雪境', title: '雪夜灯笼' },
@@ -604,7 +669,7 @@ button{font-family:inherit}
       var elv = EARTH_LEVELS[s.earthLevel];
       var est = earthStars(earthData, s.earthLevel);
       var stageBadge = done ? '✓ 已通关' : (prog > 0 ? '机关 ' + prog + '/' + s.stages.length : '待探险');
-      return '<article class="spot-card' + (state.activeId === s.id ? ' active' : '') + '" data-id="' + s.id + '">' +
+      return '<article tabindex="0" role="button" class="spot-card' + (state.activeId === s.id ? ' active' : '') + '" data-id="' + s.id + '">' +
         '<div class="spot-thumb scene-' + s.scene + '">' + sceneSvg(s.scene) + '</div>' +
         '<div class="spot-body">' +
           '<div class="spot-head"><span class="spot-ico">' + s.ico + '</span>' +
@@ -620,62 +685,7 @@ button{font-family:inherit}
   }
 
   function sceneSvg(kind) {
-    if (kind === 'snow') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<circle cx="646" cy="66" r="32" fill="#fff7d6" opacity=".92"/>' +
-      '<path d="M0 250 L140 128 L262 220 L392 108 L524 228 L652 150 L800 258 L800 320 L0 320Z" fill="#1b3555" opacity=".86"/>' +
-      '<path d="M0 268 Q200 222 400 260 T800 248 L800 320 L0 320Z" fill="#dce9f7"/>' +
-      '<g fill="#20364d"><path d="M322 264 L400 184 L478 264Z"/><rect x="326" y="262" width="148" height="11" rx="4"/><rect x="346" y="273" width="9" height="38"/><rect x="444" y="273" width="9" height="38"/></g>' +
-      '<circle cx="400" cy="244" r="26" fill="#ffcb6b" opacity=".26"/><circle cx="400" cy="244" r="11" fill="#ffdd96"/></svg>';
-    if (kind === 'lake') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<circle cx="164" cy="74" r="30" fill="#fff5cf" opacity=".85"/>' +
-      '<path d="M0 196 Q140 120 290 190 T620 176 T800 200 L800 320 L0 320Z" fill="#1f584f" opacity=".74"/>' +
-      '<rect x="0" y="205" width="800" height="115" fill="#4e8f84" opacity=".55"/>' +
-      '<g fill="#f6fbf8"><path d="M300 246 Q400 222 500 246 L470 270 L330 270Z"/><rect x="382" y="216" width="34" height="34" rx="5"/><path d="M330 270 L470 270" stroke="#d7efe6" stroke-width="5"/></g>' +
-      '<path d="M0 292 Q130 282 260 292 T520 292 T800 290" stroke="#e6f7ef" stroke-width="3" fill="none" opacity=".55"/>' +
-      '<g stroke="#9fd2c4" stroke-width="4" fill="none" opacity=".6"><path d="M90 230 Q150 214 220 230"/><path d="M560 236 Q630 218 700 236"/></g></svg>';
-    if (kind === 'city') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<g fill="#3a1d2c" opacity=".9"><path d="M60 250 L150 250 L150 150 L105 150Z"/><path d="M70 150 L105 108 L140 150Z"/><path d="M620 250 L760 250 L760 170 L660 170Z"/><path d="M650 170 L700 120 L750 170Z"/><rect x="280" y="150" width="200" height="110"/><path d="M260 150 L380 76 L500 150Z"/></g>' +
-      '<g fill="#ffd27a"><circle cx="150" cy="120" r="8"/><circle cx="240" cy="90" r="7"/><circle cx="560" cy="96" r="7"/><circle cx="650" cy="126" r="8"/><circle cx="380" cy="120" r="9"/></g>' +
-      '<path d="M110 120 Q250 150 380 110 T690 122" stroke="#c98a45" stroke-width="2" fill="none" opacity=".8"/>' +
-      '<g fill="#2a1520"><rect x="80" y="270" width="150" height="50" rx="6"/><rect x="560" y="268" width="170" height="52" rx="6"/></g>' +
-      '<g fill="#ffb347"><rect x="100" y="282" width="42" height="22" rx="4"/><rect x="160" y="282" width="42" height="22" rx="4"/><rect x="590" y="282" width="46" height="22" rx="4"/><rect x="656" y="282" width="46" height="22" rx="4"/></g></svg>';
-    if (kind === 'island') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<rect x="0" y="206" width="800" height="114" fill="#1d5680" opacity=".55"/>' +
-      '<path d="M0 228 Q120 214 240 228 T480 228 T720 228 T800 226" stroke="#a9d9f2" stroke-width="3" fill="none" opacity=".5"/>' +
-      '<path d="M0 262 Q140 250 280 262 T560 262 T800 260" stroke="#8fc6e8" stroke-width="2" fill="none" opacity=".4"/>' +
-      '<g><path d="M392 210 L428 210 L438 110 L382 110Z" fill="#f3f8fb"/><rect x="378" y="88" width="64" height="26" rx="5" fill="#fff"/><rect x="378" y="100" width="64" height="8" fill="#ffd27a"/><path d="M378 92 L292 62 L292 78 L378 104Z" fill="#fff3c4" opacity=".55"/><path d="M442 92 L528 62 L528 78 L442 104Z" fill="#fff3c4" opacity=".55"/></g>' +
-      '<path d="M300 236 Q360 214 420 236 Q480 250 520 236 L520 252 L300 252Z" fill="#2b5f86" opacity=".8"/>' +
-      '<g fill="#fff"><circle cx="150" cy="90" r="2"/><circle cx="220" cy="62" r="1.6"/><circle cx="660" cy="80" r="2"/><circle cx="600" cy="132" r="1.6"/></g></svg>';
-    if (kind === 'desert') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<circle cx="646" cy="74" r="38" fill="#ffe2a6" opacity=".9"/>' +
-      '<path d="M0 236 Q170 154 340 218 T680 200 T800 224 L800 320 L0 320Z" fill="#7a3f24" opacity=".62"/>' +
-      '<path d="M0 264 Q180 212 360 256 T740 246 L800 268 L800 320 L0 320Z" fill="#c98343" opacity=".85"/>' +
-      '<path d="M0 288 Q220 250 440 282 T800 276 L800 320 L0 320Z" fill="#e8b06a"/>' +
-      '<path d="M330 292 Q360 254 420 258 Q480 262 492 292 Q430 306 330 292Z" fill="#8fd6e8" opacity=".92"/>' +
-      '<path d="M392 252 Q420 240 450 250" stroke="#fff2c9" stroke-width="5" stroke-linecap="round" fill="none"/></svg>';
-    if (kind === 'forest') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<g fill="#174538" opacity=".9"><path d="M80 320 L80 140 Q120 60 160 140 L160 320Z"/><path d="M200 320 L200 160 Q250 70 300 160 L300 320Z"/><path d="M520 320 L520 150 Q570 62 620 150 L620 320Z"/><path d="M650 320 L650 132 Q700 50 750 132 L750 320Z"/></g>' +
-      '<g fill="#2c7258" opacity=".92"><path d="M330 320 Q320 180 400 110 Q480 180 470 320Z"/><path d="M0 320 Q30 210 100 190 Q170 210 200 320Z"/><path d="M600 320 Q630 200 700 184 Q770 204 800 320Z"/></g>' +
-      '<g stroke="#9ad6a2" stroke-width="3" fill="none" opacity=".6"><path d="M120 64 Q130 140 110 210"/><path d="M690 56 Q700 140 680 210"/></g>' +
-      '<g fill="#a6e3ad" opacity=".8"><ellipse cx="400" cy="64" rx="14" ry="8" transform="rotate(-24 400 64)"/><ellipse cx="440" cy="82" rx="14" ry="8" transform="rotate(22 440 82)"/></g>' +
-      '<rect x="0" y="292" width="800" height="28" fill="#1c4c3d" opacity=".8"/></svg>';
-    if (kind === 'terrace') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<circle cx="642" cy="86" r="34" fill="#fff0c2" opacity=".95"/>' +
-      '<path d="M0 210 Q200 148 400 196 T800 182 L800 320 L0 320Z" fill="#3b6684" opacity=".55"/>' +
-      '<path d="M0 238 Q200 196 420 232 T800 220 L800 320 L0 320Z" fill="#7fb0c7" opacity=".75"/>' +
-      '<path d="M0 262 Q220 228 440 258 T800 250 L800 320 L0 320Z" fill="#d8eef7" opacity=".8"/>' +
-      '<path d="M0 282 Q240 256 480 282 T800 276 L800 320 L0 320Z" fill="#f6e6b8" opacity=".9"/>' +
-      '<g stroke="#fff9df" stroke-width="2" fill="none" opacity=".75"><path d="M0 262 Q220 230 440 260 T800 252"/><path d="M0 282 Q240 258 480 284 T800 278"/></g>' +
-      '<g fill="#fff" opacity=".5"><ellipse cx="210" cy="170" rx="52" ry="14"/><ellipse cx="560" cy="150" rx="66" ry="16"/></g></svg>';
-    if (kind === 'aurora') return '<svg class="art-svg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<path d="M0 150 Q160 58 330 128 T660 96 T800 132" stroke="#7effc7" stroke-width="30" fill="none" opacity=".5" stroke-linecap="round"/>' +
-      '<path d="M60 174 Q220 88 400 154 T720 120 T800 150" stroke="#8f8cff" stroke-width="20" fill="none" opacity=".42" stroke-linecap="round"/>' +
-      '<path d="M140 202 Q300 126 470 186 T780 166" stroke="#6fe7ff" stroke-width="14" fill="none" opacity=".38" stroke-linecap="round"/>' +
-      '<g fill="#fff"><circle cx="120" cy="58" r="2"/><circle cx="240" cy="32" r="1.6"/><circle cx="420" cy="52" r="2"/><circle cx="600" cy="36" r="1.6"/><circle cx="720" cy="70" r="2"/></g>' +
-      '<path d="M0 262 Q180 238 360 258 T800 252 L800 320 L0 320Z" fill="#cfdff2" opacity=".92"/>' +
-      '<g><path d="M330 262 L400 216 L470 262Z" fill="#1c3550"/><rect x="356" y="262" width="88" height="34" fill="#223e5c"/><rect x="388" y="278" width="24" height="18" fill="#ffd98a"/></g>' +
-      '<circle cx="400" cy="280" r="26" fill="#ffd98a" opacity=".2"/></svg>';
-    return '';
+    return '<div class="landscape art-'+kind+'"></div>';
   }
 
   function ambientHtml(kind) {
@@ -776,6 +786,25 @@ button{font-family:inherit}
         '</div>' +
       '</div>' +
       puzzleHtml + diaryHtml;
+    var story=readStory(s.id);
+    if(story) {
+      var panel=document.createElement('div');
+      panel.className='diary-unlock';
+      var heading=document.createElement('h4');
+      heading.textContent=story.author+' · '+(story.entry.title||'旅行记忆');
+      var text=document.createElement('p');
+      text.className='diary-body';
+      text.textContent=done ? story.entry.body : '解开机关，再回到这篇日记，给作者留一句话吧。';
+      panel.append(heading,text);
+      if(done){
+        var respond=document.createElement('a');
+        respond.className='pill primary';
+        respond.href='写日记.html?story='+encodeURIComponent(storyId)+'#public';
+        respond.textContent='去给 '+story.author+' 留言';
+        panel.append(respond);
+      }
+      stageArea.insertBefore(panel,stageArea.querySelector('.diary-unlock,.diary-locked'));
+    }
   }
 
   function renderAll() {
@@ -799,6 +828,9 @@ button{font-family:inherit}
     }
   }
 
+  spotGrid.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click();}
+  });
   spotGrid.addEventListener('click', function (e) {
     var card = e.target.closest('.spot-card');
     if (!card) return;
@@ -994,40 +1026,7 @@ button{font-family:inherit}
     if (!inspireSpot) return;
     var title = inspTitle.value.trim();
     var body = inspBody.value.trim();
-    var spotId = inspireSpot.id;
-    try {
-      localStorage.setItem(INSPIRE_KEY, JSON.stringify({ from: 'adventure', spotId: spotId, title: title, body: body, ts: Date.now() }));
-    } catch (e) {}
-    copyText(title + '\n\n' + body);
-    closeInspire();
-    var url = '写日记.html?from=adventure&spot=' + encodeURIComponent(spotId) +
-      '&title=' + encodeURIComponent(title) + '&body=' + encodeURIComponent(body);
-    var w = window.open(url, '_blank');
-    if (!w) { toast('浏览器拦住了新窗口，请允许弹出窗口，或直接点「写日记」粘贴已复制的灵感'); return; }
-    toast('已复制灵感，正在打开写日记…');
-    // 同源可访问时（例如通过本地服务器打开），自动帮写日记页填好标题和正文；被浏览器拦截时已复制到剪贴板，可直接粘贴
-    var tries = 0;
-    var timer = setInterval(function () {
-      tries++;
-      if (tries > 40 || w.closed) { clearInterval(timer); return; }
-      try {
-        var doc = w.document;
-        if (!doc || doc.readyState !== 'complete') return;
-        var app = doc.getElementById('viewApp');
-        var t = doc.getElementById('dTitle');
-        var b = doc.getElementById('dBody');
-        if (app && !app.classList.contains('hidden') && t && b) {
-          if (!t.value && !b.value) {
-            t.value = title;
-            b.value = body;
-            t.dispatchEvent(new Event('input', { bubbles: true }));
-            b.dispatchEvent(new Event('input', { bubbles: true }));
-            if (typeof doc.defaultView.focus === 'function') doc.defaultView.focus();
-          }
-          clearInterval(timer);
-        }
-      } catch (err) { clearInterval(timer); }
-    }, 300);
+    carryToDiary('adventure',title,body);
   });
 
   /* ---------- 地球进度刷新 ---------- */
@@ -1056,6 +1055,8 @@ button{font-family:inherit}
 
   renderEarth();
   renderAll();
+  var target=location.hash.slice(1);
+  if (SPOTS.some(function(s){return s.id===target;})) selectSpot(target,true);
 })();
 </script>
 </body>

@@ -81,15 +81,40 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fffdf5,#eef8ff);
   border:1.5px solid #e1ebf5;border-radius:18px;padding:14px;font-size:13px;color:#48617a;line-height:1.6;
 }
+html{background:#e1f1ee}
+body{background:linear-gradient(120deg,#f4fbff88,#edffd755),url(assets/meadow.webp) center/cover fixed;min-height:100dvh}
+.topbar{background:#fffffff2}
+.wrap{padding-top:clamp(24px,6vh,80px)}
+.card{box-shadow:0 12px 28px #17496b22;border:1px solid white;background:#ffffffef;backdrop-filter:blur(14px)}
+.pet-cheer{background:#f6fff1f7}
+.pet-cheer img{width:64px;height:78px;object-fit:cover}
+.custom{display:flex;align-items:center;gap:10px;justify-content:center;color:#526c61;font-size:14px;margin-bottom:18px}
+.custom input{width:68px;border:1px solid #d5e6dc;border-radius:10px;padding:6px;color:#3e714e}
+#btnStart{font-size:16px;padding:10px 24px}
+button:disabled{opacity:.5;cursor:default}
+#focusDiary{margin-top:18px;border:none;background:transparent;color:#227658;font-size:15px;cursor:pointer}
+.tree-item{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:560px){
+  .wrap{padding:14px 9px}
+  .topbar{position:relative}
+  .card{padding:16px 10px}
+}
+.plant{width:105px;height:90px}
+.stem{transform-origin:60px 65px;transform:scale(var(--growth,.52));transition:transform 1s ease-out}
+.tree-emoji{display:none}
+.tree-emoji.resting{display:block}
+.resting+.plant{display:none}
+@media(prefers-reduced-motion:no-preference){.plant{animation:growIn .5s ease-out}@keyframes growIn{from{opacity:0;transform:translateY(5px)}}}
 </style>
 </head>
 <body>
+<script src="portal.js"></script>
 <header class="topbar">
-  <div class="brand"><span>🌱 专注模式</span><span class="brand-tag">番茄钟 · 治愈小森林</span></div>
+  <div class="brand"><span>专注森林</span><span class="brand-tag">番茄钟</span></div>
   <div class="nav-actions">
-    <a class="pill" href="桌宠.html">🐾 返回桌宠</a>
-    <a class="pill" href="写日记.html">📝 写日记</a>
-    <a class="pill" href="探险模式.html">🧭 探险模式</a>
+    <a class="pill" href="桌宠.html">← 返回桌宠</a>
+    <a class="pill" href="写日记.html">写日记</a>
+    <a class="pill" href="探险模式.html">日记探险</a>
   </div>
 </header>
 
@@ -104,28 +129,43 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
       <button type="button" class="preset-btn" data-min="1">⚡ 1分钟体验</button>
     </div>
 
+    <div class="custom"><label>自定义 <input id="minutes" type="number" min="1" max="180" value="30" step="1"> 分钟</label><button class="preset-btn" id="setMinutes">设定</button></div>
     <div class="ring-wrap">
       <svg class="ring-svg" viewBox="0 0 248 248">
         <circle class="ring-bg" cx="124" cy="124" r="110"></circle>
         <circle class="ring-fg" id="ringFg" cx="124" cy="124" r="110" stroke-dasharray="691.15" stroke-dashoffset="0"></circle>
       </svg>
       <div class="tree-stage">
-        <div class="tree-emoji" id="treeEmoji">🌰</div>
+        <div class="tree-emoji" id="treeEmoji"></div>
+        <svg class="plant" viewBox="0 0 120 100" aria-hidden="true">
+          <ellipse cx="60" cy="93" rx="32" ry="5" fill="#d4e6d8"/>
+          <g class="stem" stroke="#3d795d" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M60 70V29" fill="none"/>
+            <path fill="#acd97e" d="M60 56Q28 59 24 27Q61 27 60 56Z"/>
+            <path fill="#71c899" d="M60 41Q61 7 97 10Q96 44 60 41Z"/>
+            <path d="M60 56 41 40M60 41 79 24" fill="none"/>
+          </g>
+          <g stroke="#93573f" stroke-width="3">
+            <path d="M34 65H86L81 87Q80 93 74 93H46Q40 93 39 87Z" fill="#ef9e77"/>
+            <rect x="30" y="58" width="60" height="11" rx="4" fill="#ffc6a2"/>
+            <path d="M49 77v2m22-2v2m-15 2q4 4 8 0" stroke-linecap="round" fill="none"/>
+          </g>
+        </svg>
         <div class="time-text" id="timeText">25:00</div>
       </div>
     </div>
 
-    <div class="stage-hint" id="stageHint">种下一颗小种子，专注期间它会慢慢长成大树～</div>
+    <div class="stage-hint" id="stageHint">开始专注，陪这株小芽一起长大。</div>
     <div class="timer-btns">
       <button type="button" class="pill primary" id="btnStart">▶ 开始专注</button>
       <button type="button" class="pill" id="btnPause" disabled>⏸ 暂停</button>
       <button type="button" class="pill" id="btnGiveUp" disabled>🥀 放弃本次</button>
     </div>
+    <button id="focusDiary" hidden>记下刚才的收获 →</button>
   </section>
-
   <section class="side-col">
     <div class="card">
-      <div style="font-weight:700;font-size:15px;color:#2f5443">🎧 沉浸白噪音（离线合成）</div>
+      <div style="font-weight:700;font-size:15px;color:#2f5443">环境音</div>
       <div class="noise-grid" id="noiseGrid">
         <button type="button" class="noise-btn on" data-noise="none">🔇 保持安静</button>
         <button type="button" class="noise-btn" data-noise="rain">🌧️ 窗外细雨</button>
@@ -141,7 +181,7 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
 
     <div class="card">
       <div style="display:flex;align-items:center;justify-content:space-between">
-        <span style="font-weight:700;font-size:15px;color:#2f5443">🌲 我的专注森林</span>
+        <span style="font-weight:700;font-size:15px;color:#2f5443">我的专注森林</span>
         <button type="button" class="pill" id="btnClearForest" style="padding:4px 10px;font-size:12px">清空记录</button>
       </div>
       <div class="forest-stats">
@@ -153,7 +193,7 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     </div>
 
     <div class="pet-cheer">
-      <span style="font-size:32px">🌍</span>
+      <img src="assets/pet/idle_00.png" alt="小球">
       <div>
         <b>小球陪学中：</b><span id="petMsg">别着急，我们一起把注意力慢慢收回来。专注结束后可以去写一篇日记哦！</span>
       </div>
@@ -161,21 +201,35 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   </section>
 </main>
 
-<script src="鼠标特效.js"></script>
+
 <script>
 (function () {
   'use strict';
   var KEY = 'xq.focus.v1';
+  function currentUser(){
+    try {return JSON.parse(localStorage.getItem('xq.diary.v6'))?.session || 'u_man';}catch(e){return 'u_man';}
+  }
+  var viewer=currentUser();
+  if(viewer!=='u_man') KEY+='.'+viewer;
+  var endAt=0, rest=false;
+  var note=document.getElementById('focusDiary');
   var CIRC = 2 * Math.PI * 110;
   var data = { trees: [] };
   try {
     var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (raw && Array.isArray(raw.trees)) data.trees = raw.trees;
+    if (raw && Array.isArray(raw.trees)) data=raw;
   } catch (e) {}
   function save() {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
   }
 
+  var task=document.getElementById('taskInput');
+  function checkpoint(){
+    data.session={totalSec:totalSec, leftSec:leftSec, rest:rest, task:task.value,
+      endAt:running?endAt:0, custom:document.getElementById('setMinutes').classList.contains('on')};
+    save();
+  }
+  task.addEventListener('change',function(){if(data.session)checkpoint();});
   var totalSec = 25 * 60, leftSec = totalSec, running = false, timer = null;
   var ringFg = document.getElementById('ringFg');
   var timeText = document.getElementById('timeText');
@@ -192,9 +246,13 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
   }
   function updateVisual() {
     timeText.textContent = fmt(leftSec);
+    if(rest){treeEmoji.textContent='☕';stageHint.textContent='放松肩膀，看看窗外。';}
     var p = totalSec > 0 ? (totalSec - leftSec) / totalSec : 0;
     ringFg.style.strokeDashoffset = (CIRC * (1 - p)).toFixed(2);
-    if (p === 0) { treeEmoji.textContent = '🌰'; stageHint.textContent = '种下一颗小种子，专注期间它会慢慢长成大树～'; }
+    treeEmoji.classList.toggle('resting',rest);
+    document.querySelector('.plant').style.setProperty('--growth',.52+.52*p);
+    if(rest)return;
+    if (p === 0) { treeEmoji.textContent = '🌰'; stageHint.textContent = '开始专注，陪这株小芽一起长大。'; }
     else if (p < 0.25) { treeEmoji.textContent = '🌱'; stageHint.textContent = '嫩芽破土而出啦，保持专注！'; }
     else if (p < 0.55) { treeEmoji.textContent = '🌿'; stageHint.textContent = '小树苗正在舒展叶片～'; }
     else if (p < 0.9) { treeEmoji.textContent = '🌳'; stageHint.textContent = '枝繁叶茂！再坚持一下就要结果啦'; }
@@ -208,34 +266,46 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
 
   function finishFocus() {
     stopTimer();
+    delete data.session;
     treeEmoji.textContent = '🌲';
     stageHint.textContent = '🎉 太棒了！你种下了一棵新树苗！';
     petMsg.textContent = '专注完成！真为你骄傲～要不要去「写日记」记下刚刚的收获？';
     btnStart.disabled = false; btnStart.textContent = '▶ 再来一轮';
     btnPause.disabled = true; btnGiveUp.disabled = true;
+    if(rest){
+      treeEmoji.textContent='☕';
+      stageHint.textContent='休息结束，准备好就开始下一轮吧。';
+      petMsg.textContent='选一段时间，继续一起学习吧。';
+      leftSec=totalSec;save();return;
+    }
     var mins = Math.max(1, Math.round(totalSec / 60));
     data.trees.unshift({
       task: (document.getElementById('taskInput').value || '专注学习').trim(),
       mins: mins,
-      ts: Date.now(),
+      ts: endAt,
       ico: mins >= 45 ? '🌳' : (mins >= 20 ? '🌲' : '🌿')
     });
     save();
     renderForest();
+    note.hidden=false;
+    var tree=data.trees[0];
+    note.onclick=function(){carryToDiary('focus',tree.task,'刚刚专注了 '+tree.mins+' 分钟，完成了「'+tree.task+'」。\n');};
     leftSec = totalSec;
   }
 
-  btnStart.addEventListener('click', function () {
+  function startFocus(deadline) {
     if (running) return;
     if (leftSec <= 0) leftSec = totalSec;
-    running = true;
+    running = true;note.hidden=true;
+    endAt=deadline||Date.now()+leftSec*1000;
+    if(!deadline)checkpoint();
     btnStart.disabled = true;
     btnPause.disabled = false;
     btnGiveUp.disabled = false;
     petMsg.textContent = '小球正安静地坐在桌角陪你一起学习，不打扰你哦～';
     updateVisual();
     timer = setInterval(function () {
-      leftSec--;
+      leftSec=Math.max(0,Math.ceil((endAt-Date.now())/1000));
       if (leftSec <= 0) {
         leftSec = 0;
         updateVisual();
@@ -244,20 +314,21 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
         updateVisual();
       }
     }, 1000);
-  });
+  }
+  btnStart.onclick=function(){startFocus();};
 
   btnPause.addEventListener('click', function () {
     if (!running) return;
-    stopTimer();
-    btnStart.disabled = false; btnStart.textContent = '▶ 继续专注';
+    stopTimer();checkpoint();
+    btnStart.disabled = false; btnStart.textContent = rest?'继续休息':'▶ 继续专注';
     btnPause.disabled = true;
     petMsg.textContent = '稍微歇一口气也没关系，准备好再点继续～';
   });
 
   btnGiveUp.addEventListener('click', function () {
-    stopTimer();
+    stopTimer();delete data.session;save();
     leftSec = totalSec;
-    treeEmoji.textContent = '🥀';
+    document.querySelector('.plant').style.setProperty('--growth',.52);
     stageHint.textContent = '这次小树苗先休息了，没关系，下次再来！';
     petMsg.textContent = '偶尔走神很正常，不要责怪自己，调整好状态再出发～';
     btnStart.disabled = false; btnStart.textContent = '▶ 重新开始';
@@ -266,17 +337,29 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     timeText.textContent = fmt(totalSec);
   });
 
-  document.getElementById('presets').addEventListener('click', function (e) {
-    var b = e.target.closest('.preset-btn'); if (!b) return;
-    stopTimer();
+  function setDuration(b,minutes) {
+    if (!btnGiveUp.disabled && !confirm('切换时长会结束这一轮，继续吗？')) return;
+    rest=b.dataset.min==='5';
+    note.hidden=true;
+    stopTimer();delete data.session;save();
     Array.prototype.forEach.call(document.querySelectorAll('.preset-btn'), function (x) { x.classList.remove('on'); });
     b.classList.add('on');
-    totalSec = parseInt(b.getAttribute('data-min'), 10) * 60;
+    totalSec = minutes * 60;
     leftSec = totalSec;
     btnStart.disabled = false; btnStart.textContent = '▶ 开始专注';
     btnPause.disabled = true; btnGiveUp.disabled = true;
+    if(rest)btnStart.textContent='开始休息';
     updateVisual();
-  });
+  }
+  document.getElementById('presets').onclick=function(e){
+    var b=e.target.closest('[data-min]');
+    if(b)setDuration(b,+b.dataset.min);
+  };
+  document.getElementById('setMinutes').onclick=function(){
+    var input=document.getElementById('minutes');
+    input.required=true;
+    if(input.reportValidity()) setDuration(this,Number(input.value));
+  };
 
   /* ---------- Web Audio API 离线白噪音 ---------- */
   var actx = null, noiseNode = null, gainNode = null, filterNode = null, curNoise = 'none';
@@ -347,20 +430,49 @@ html,body{margin:0;min-height:100%;font-family:"Microsoft YaHei","PingFang SC","
     if (!data.trees.length) {
       grid.innerHTML = '<span style="font-size:12.5px;color:#738c7e;margin:auto">还没有种下小树，完成一次番茄钟就能收获第一棵树～</span>';
     } else {
-      grid.innerHTML = data.trees.slice(0, 18).map(function (t) {
-        return '<span class="tree-item">' + (t.ico || '🌲') + ' ' + t.task + ' (' + t.mins + 'm)</span>';
-      }).join('');
+      grid.replaceChildren();
+      data.trees.slice(0,18).forEach(function(t){
+        var item=document.createElement('span');
+        item.className='tree-item';
+        item.textContent=(t.ico||'🌲')+' '+t.task+' ('+t.mins+' 分钟)';
+        grid.appendChild(item);
+      });
     }
   }
   document.getElementById('btnClearForest').addEventListener('click', function () {
     if (!window.confirm('确定清空专注森林记录吗？')) return;
-    data.trees = [];
+    data.trees = [];note.hidden=true;
     save();
     renderForest();
   });
 
+  function restoreSession(){
+    var session=data.session;
+    if(!session)return;
+    totalSec=session.totalSec;rest=session.rest;task.value=session.task;
+    var minutes=totalSec/60;
+    var preset=session.custom?document.getElementById('setMinutes'):document.querySelector('[data-min="'+minutes+'"]');
+    if(preset){
+      document.querySelector('.preset-btn.on').classList.remove('on');
+      preset.classList.add('on');
+      if(session.custom)document.getElementById('minutes').value=minutes;
+    }
+    leftSec=session.endAt ? Math.max(0,Math.ceil((session.endAt-Date.now())/1000)) : session.leftSec;
+    updateVisual();
+    if(!leftSec){endAt=session.endAt;finishFocus();}
+    else if(session.endAt)startFocus(session.endAt);
+    else{
+      btnGiveUp.disabled=false;
+      btnStart.textContent=rest?'继续休息':'继续专注';
+      stageHint.textContent='已暂停，准备好后继续。';
+    }
+  }
+  window.addEventListener('storage',function(e){
+    if(e.key===KEY && JSON.stringify(data)!==e.newValue) location.reload();
+  });
   updateVisual();
   renderForest();
+  restoreSession();
 })();
 </script>
 </body>
