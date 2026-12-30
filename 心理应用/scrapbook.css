@@ -1,0 +1,159 @@
+/* 保留八张模板的装饰和真实照片位，使用可适应屏幕和字数的便签。 */
+body[data-style] {
+  background: radial-gradient(ellipse at 50% 15%, #fffcf4cc, #fffcf447), var(--paper-bg);
+  --note-shadow: 1px 3px 8px #38271629;
+}
+html[data-theme=pixel] body[data-style] {
+  background:linear-gradient(#24245669,#43334b33),url("assets/pixel-sky.png") center/cover fixed;
+}
+#viewApp .topbar {
+  max-width:1120px; margin:0 auto; padding:14px 24px; gap:10px;
+  align-items:center;
+}
+#viewApp .brand { color:var(--ink); display:flex; align-items:center; gap:8px; font-size:20px; line-height:1.4; font-weight:700 }
+html[data-theme=pixel] #viewApp .brand, html[data-theme=pixel] #draftState { color:white; text-shadow:0 1px 3px #25244c }
+#viewApp .pill,#viewApp .brand,#viewApp button,#viewApp input,#viewApp textarea { font-family:"Microsoft YaHei","PingFang SC",sans-serif }
+#viewApp .pill { border-width:1px; padding:7px 13px; white-space:nowrap; font-size:13px; min-height:34px; box-shadow:0 2px 0 #38271638 }
+#viewApp .pill.primary { background:var(--ink); color:var(--paper); border:1px solid var(--ink); box-shadow:none }
+#viewApp .pill.primary:hover { filter:brightness(1.25) }
+html[data-theme=pixel] #viewApp .pill { border-radius:8px; box-shadow:0 3px #38284680 }
+#viewApp .layout { max-width:1120px; margin:0 auto; padding:0 16px 22px }
+body.drawer-open #viewApp :is(.topbar,.layout) { padding-right:16px }
+body:not(.cover-closed) #bookToolbar { display:none }
+#bookToolbar { width:min(940px,100%); display:flex; align-items:center; margin:0 auto 12px; gap:10px }
+#bookDateInput { padding:6px; height:34px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); border-radius:9px; font-size:14px }
+#draftState { font-size:13px; color:var(--ink) }
+.book-cover { width:min(100%,442px,62dvh); min-width:min(290px,100%) }
+.cover-label { background:#fffbeeeb; box-shadow:var(--note-shadow); border-radius:6px; width:46%; left:27%; height:15% }
+.cover-label .cl-en { font:italic 700 clamp(20px,3vw,26px)/1.1 Georgia,serif }
+.cover-hint { font-size:14px; line-height:1.6 }
+.cover-swatches { gap:clamp(4px,1.2vw,8px) }
+.cover-sw { width:clamp(26px,7vw,33px); height:clamp(26px,7vw,33px) }
+#viewApp .book-stage { max-width:1090px; margin:0 auto; padding:0 }
+body.cover-closed #viewApp .book-stage { padding-bottom:70px }
+#viewApp .book { min-width:0; width:min(960px,100%); grid-template-columns:minmax(0,1fr) 16px minmax(0,1fr) }
+body[data-style] .book-page { width:100%; min-height:395px; min-width:0 }
+body[data-style] .book-page .page-head {
+  top:5%; left:6%; width:auto; gap:9px; padding:5px 13px; background:#fffaf0f2;
+  box-shadow:var(--note-shadow); border-radius:4px; transform:rotate(-2deg)
+}
+body[data-style] .page-head .page-date { font:700 17px/1.3 Georgia,serif }
+body[data-style] .page-head .page-week { display:block!important; font:13px/1.2 "Microsoft YaHei",sans-serif; color:var(--ink) }
+.noteZoom { border:none; background:none; border-left:1px solid var(--line); color:var(--ink); padding:2px 0 2px 9px; font-size:12px }
+.noteZoom:hover { text-decoration:underline }
+#viewApp .book-page.expanded .page-box {
+  left:4%!important; width:92%!important; top:17%!important;
+  height:66%!important; z-index:5; background:var(--paper);
+}
+body[data-style] .book-page .page-box {
+  min-height:0; display:flex; flex-direction:column; margin:0; position:absolute; z-index:2;
+  border:0; border-radius:5px; padding:10px 12px; box-shadow:var(--note-shadow);
+  background:#fffdf6f7; color:var(--ink); text-align:left;
+}
+body[data-style] .book-page .page-box::before {
+  position:absolute; content:""; background:var(--accent); width:30%; height:13px;
+  left:35%; top:-7px; opacity:.96; transform:rotate(-3deg); box-shadow:0 1px 0 #38271621;
+}
+body[data-style] #composeCard .page-box #dTitle,body[data-style] .book-page .page-box .left-page-title {
+  display:block; min-height:0; position:static; width:100%; padding:3px 0 5px;
+  border:0; border-radius:0; border-bottom:1px dashed var(--line);
+  font:600 16px/1.45 "Microsoft YaHei",sans-serif; text-align:left; flex:none;
+  text-overflow:ellipsis; white-space:nowrap; overflow:hidden; color:var(--ink);
+}
+body[data-style] #composeCard .page-box #dBody,body[data-style] .book-page .page-box .left-page-text {
+  position:static; width:100%; min-height:0; height:auto; padding:5px 0 0; flex:1;
+  white-space:pre-wrap; word-break:break-word; overflow-wrap:anywhere;
+  font:15px/26px "Microsoft YaHei",sans-serif; border-radius:0;
+  overflow:auto; scrollbar-width:thin; text-align:left;
+  background:repeating-linear-gradient(transparent 0 25px,#a4936c29 25px 26px) 0 5px local;
+}
+body[data-style] #composeCard .page-box :is(#dTitle,#dBody)::placeholder { color:#847970 }
+body[data-style] .book-page .page-box:focus-within { outline:2px solid var(--accent) }
+body[data-style] .book-page .mood-dots {
+  top:auto; bottom:3%; left:50%; transform:translateX(-50%); padding:6px 9px;
+  height:auto; width:max-content; max-width:98%; background:#fffaf0f2; border-radius:28px;
+  box-shadow:var(--note-shadow); gap:5px; overflow:visible;
+}
+body[data-style] #viewApp .mood-dots .mood-dot { width:32px; height:32px; border:1px solid transparent; background:none }
+body[data-style] #viewApp .mood-dots .mood-dot.on { background:var(--mc); border-color:var(--ink); transform:scale(1.04); box-shadow:0 1px 0 var(--ink) }
+body[data-style] #viewApp #leftMoodDots .mood-dot:not(.on) { opacity:.48 }
+.mood-dot-label { display:none }
+body[data-style] .slot-photo { padding:3px; border:2px dashed #85715065; background:#fffaf0c7; border-radius:3px; box-shadow:var(--note-shadow); transform:rotate(2deg) }
+body[data-style] .slot-photo.has { border-style:solid; border-color:white; background:white }
+body[data-style] .slot-photo .ph-tip { font:13px/1.55 "Microsoft YaHei",sans-serif; color:var(--ink) }
+body[data-style] .slot-photo img { pointer-events:none }
+body[data-style] .slot-cal {
+  background:#fffdf5; box-shadow:var(--note-shadow); padding:6px;
+  grid-auto-rows:minmax(0,1fr); text-align:center; font-size:12px; border-radius:4px;
+}
+body[data-style] .slot-cal .sc-day {
+  display:flex; flex-direction:row; min-width:0; padding:0; border:0; background:transparent;
+  font-size:12px; cursor:pointer; position:relative;
+}
+body[data-style] .sc-day img { position:absolute; inset:auto -2px -1px auto; width:12px; height:12px; border-radius:50% }
+body[data-style] .sc-day:disabled { cursor:default; opacity:.55 }
+body[data-style] .sc-day[aria-current],body[data-style] .sc-day:hover:enabled { background:var(--accent) }
+body[data-style] .book-page .page-foot {
+  bottom:-58px; left:0; right:0; height:46px; border:0; gap:6px;
+  border-radius:14px; background:var(--paper); box-shadow:var(--note-shadow); padding:4px 8px;
+}
+body[data-style] #viewApp .page-foot button { white-space:nowrap; font-size:13px; flex:none; padding:5px 8px }
+body[data-style] #viewApp .page-foot .page-plus { padding:0; font-size:20px; border-width:1px }
+body[data-style] #viewApp .page-foot .page-more { color:var(--ink); padding:4px 0; letter-spacing:0 }
+body[data-style] #viewApp .page-foot .btn { color:var(--ink); border-color:var(--line) }
+#viewApp #composeMore { top:auto; bottom:0; max-height:94%; height:auto; padding:12px; gap:6px; overflow:auto; border-width:1px }
+#viewApp #composeMore .nest-sec { margin:0; padding:6px }
+#viewApp #composeMore .img-pick { flex-wrap:wrap }
+#viewApp #composeMore .vis-pick { flex-wrap:wrap; padding:0; gap:3px }
+#viewApp #composeMore .vis-btn { font-size:12px; padding:6px 3px; white-space:nowrap }
+#viewApp .layout .hub-entries { margin-top:14px; gap:10px; opacity:1 }
+#viewApp .drawer-body,#viewApp .side-drawer .hub-panel { overflow:auto; scrollbar-width:thin }
+#viewApp .side-drawer { border-width:1px }
+#viewApp .style-swatch { background-size:cover; background-position:center }
+@media (max-width:940px) {
+  #viewApp .book { grid-template-columns:minmax(0,1fr); width:min(100%,490px) }
+  #viewApp .book-spine,#bookLeftPage { display:none }
+  #viewApp .book-stage { max-width:620px }
+  #bookToolbar { max-width:490px }
+  #viewApp .brand { font-size:17px }
+  #viewApp .nav-actions { gap:6px }
+}
+@media (max-width:610px) {
+  #viewApp .topbar,#viewApp .layout { padding-inline:10px }
+  #viewApp .topbar { padding-block:14px; justify-content:center }
+  #viewApp .topbar .brand { display:none }
+  #viewApp .pill { font-size:13px; padding:6px 10px }
+  #viewApp .book-stage { max-width:490px }
+  #bookToolbar { justify-content:center; gap:5px; flex-wrap:wrap }
+  #draftState { font-size:12px }
+  #viewApp .page-nav { position:absolute; top:-47px; width:34px; height:34px; border-width:1px; z-index:5 }
+  #bookPrev { left:0 } #bookNext { right:0 }
+  #bookToolbar { position:relative; padding:0 36px; margin:0 auto 12px }
+  #bookToolbar .spacer { display:none }
+  #draftState { position:absolute; top:calc(100% + 24px); right:6%; z-index:10; background:#fffaf2; padding:3px 6px; border-radius:6px; color:var(--ink)!important; text-shadow:none!important }
+  #draftState:empty { display:none }
+  #bookDateInput { font-size:13px; padding:5px }
+  body[data-style] .book-page { min-height:415px }
+  #viewApp .layout .hub-entries { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:8px auto 0; gap:8px; max-width:410px }
+  #viewApp .layout .hub-entries button { justify-content:center }
+  #viewApp .book .book-page .page-box { padding:9px }
+  #viewApp .side-drawer { top:8px; bottom:8px; right:8px; width:calc(100% - 16px) }
+  body[data-style] #viewApp .page-foot button { padding:5px 6px; font-size:12px }
+  body[data-style] .book-page .page-foot { gap:4px; padding-inline:6px }
+  body[data-style] .page-foot .spacer { min-width:0 }
+}
+@media(max-width:365px) {
+  #viewApp .pill { padding-inline:7px; font-size:12px }
+  #viewApp .book-page .page-head { left:3%; gap:6px; padding-inline:8px }
+  #draftState { font-size:11px; right:4% }
+  body[data-style] .sc-day img { width:9px; height:9px; bottom:-3px }
+  body[data-style] #viewApp .page-foot button { padding:4px 3px }
+  body[data-style] #viewApp .page-foot .page-plus { width:23px; height:23px; font-size:15px }
+  body[data-style] .book-page .page-foot { gap:2px; padding-inline:4px }
+  #bookDateInput { max-width:120px }
+  #bookToolbar .pill { padding-inline:5px }
+  #viewApp #composeMore .vis-btn { font-size:11px }
+}
+@media (prefers-reduced-motion:reduce) {
+  #viewApp *, #viewApp *::before, #viewApp *::after { transition:none!important; animation:none!important }
+}

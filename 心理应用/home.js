@@ -63,6 +63,27 @@ apply();
 addEventListener('resize',()=>place(prefs.dx,prefs.dy));
 $('#center').onclick=()=>{ place(0,0); save(); $('#preferences').close(); };
 
+// The pixel renderer samples the same IP animation frames as the illustrated theme.
+// Keeping both in sync avoids restarting a gesture when the theme changes.
+const pixelPet = document.createElement('canvas');
+pixelPet.id = 'pixelPet';
+pixelPet.setAttribute('aria-hidden','true');
+pet.append(pixelPet);
+function paintPet(){
+  const sprite = $('#sprite');
+  if(document.documentElement.dataset.theme !== 'pixel' || !sprite.naturalWidth) return;
+  pixelPet.width = pet.classList.contains('active') ? 60 : 82;
+  pixelPet.height = Math.round(pixelPet.width * sprite.naturalHeight / sprite.naturalWidth);
+  const ctx = pixelPet.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(sprite,0,0,pixelPet.width,pixelPet.height);
+}
+$('#sprite').addEventListener('load',paintPet);
+window.addEventListener('xq-theme',paintPet);
+for(const link of document.querySelectorAll('nav [data-house]')){
+  const art = window.pixelHouses[link.dataset.house];
+  link.style.setProperty('--house','url(' + art + ')');
+}
 const anims = {idle:[6,340],wave:[12,120],heart:[10,150]};
 const frames = {};
 for(const [name,[count]] of Object.entries(anims)){
@@ -75,7 +96,7 @@ for(const [name,[count]] of Object.entries(anims)){
 let state='idle', frameTimer, helloTimer, drag=null;
 function animate(name) {
   clearTimeout(frameTimer);
-  if(state!==name && prefs.motion){
+  if(state!==name && prefs.motion && document.documentElement.dataset.theme!=='pixel'){
     const layer=$('#sprite').cloneNode();
     layer.removeAttribute('id');
     layer.alt='';
@@ -195,13 +216,19 @@ $('#music').onclick=async function(){
   chime();beat=setInterval(chime,520);this.title='关闭背景音乐';this.setAttribute('aria-pressed','true');
 };
 
+$('#audioSwitch').onclick=()=>$('#music').click();
+new MutationObserver(()=>{ $('#audioSwitch').textContent=$('#music').title; })
+  .observe($('#music'),{attributes:true,attributeFilter:['title']});
+
 // Keep the pet page alive behind the editor, including in a file:// launch.
-const sheet=$('#sheet'), frame=sheet.querySelector('iframe');
-const pagePattern=/^(写日记|探险模式|专注模式)\.html(?:[?#][a-zA-Z0-9=?&#_-]+)?$/;
+const sheet=$('#sheet');
+let frame=sheet.querySelector('iframe');
+const pagePattern=/^(写日记|拼贴手账|探险模式|专注模式)\.html(?:[?#][a-zA-Z0-9=?&#_-]+)?$/;
 let exitTimer;
 function openPage(url){
   if(!pagePattern.test(url))return;
   $('#map').hidePopover();
+  menu.hidePopover();
   document.body.classList.add('travel');
   document.body.classList.toggle('writing',url==='写日记.html');
   clearTimeout(exitTimer);
@@ -211,17 +238,34 @@ function openPage(url){
     if(!sheet.open || !frame.hasAttribute('src'))return;
     requestAnimationFrame(()=>sheet.classList.add('ready'));
   };
-  if(!sheet.open)sheet.showModal();
+  if(!sheet.open) {
+    sheet.showModal();
+    // A browser or phone Back action should close the sheet before leaving the site.
+    if(!history.state?.xqPage)history.pushState({xqPage:url},'');
+  }
   frame.src=url;
+  frame.focus();
 }
 function dismiss(){
+  if (!sheet.open || !document.body.classList.contains('travel')) return;
   sheet.classList.remove('ready');
   document.body.classList.remove('travel','writing');
   exitTimer=setTimeout(()=>{
-    sheet.close();frame.removeAttribute('src');refresh();
+    sheet.close();
+    // Reusing a navigated frame adds about:blank to the browser's Back history.
+    const fresh = frame.cloneNode(false);
+    fresh.removeAttribute('src');
+    frame.replaceWith(fresh);
+    frame=fresh;
+    if(history.state?.xqPage) history.back();
+    refresh();
     if(state==='wave')animate('idle');
   },prefs.motion?260:0);
 }
+addEventListener('popstate',e=>{
+  if(e.state?.xqPage && !sheet.open)openPage(e.state.xqPage);
+  else if(!e.state?.xqPage && sheet.open)dismiss();
+});
 sheet.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
 document.addEventListener('click',e=>{
   if(e.defaultPrevented)return;

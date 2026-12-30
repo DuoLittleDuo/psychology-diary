@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>小球心事簿 · 小球的星球</title>
 <link rel="icon" href="assets/earth.webp">
-<link rel="preload" as="image" href="assets/planet.png">
-<link rel="preload" as="image" href="assets/village.png">
+<script src="theme.js"></script>
+<script defer src="pixel-houses.js"></script>
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="theme.css">
 <script defer src="chat.js"></script>
 <script defer src="home.js"></script>
 <script defer src="planet.js"></script>
@@ -27,7 +28,8 @@
 <header>
   <h1><img src="assets/earth.webp" alt="">小球心事簿</h1>
   <div class="tools">
-    <a class="glass mail" href="写日记.html#public" aria-label="日记广场" title="日记广场"><svg viewBox="0 0 24 24"><path d="M3 7q0-2 2-2h14q2 0 2 2v10q0 2-2 2H5q-2 0-2-2zM4 7l8 6 8-6"/></svg><span>日记广场</span></a>
+    <button class="glass mail" type="button" data-find aria-label="查找" title="查找日记和功能 (Ctrl + K)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><span>查找</span></button>
+    <button class="glass" type="button" id="themeToggle"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM13 7l4-5 5 4-4 5z"/></svg><span>画风</span></button>
     <button class="glass round" data-open="chat" title="和小球聊聊" aria-label="和小球聊聊"><svg><use href="#dots"/></svg></button>
     <button class="glass round" id="music" aria-label="背景音乐" aria-pressed="false" title="播放背景音乐"><svg><use href="#note"/></svg></button>
     <button class="glass round" data-open="preferences" aria-label="桌宠设置" title="桌宠设置"><svg><use href="#gear"/></svg></button>
@@ -46,7 +48,7 @@
   </div>
   <div class="write">
     <a href="写日记.html"><svg><use href="#pen"/></svg>写日记</a>
-    <small><svg><use href="#mouse"/></svg><span class="desktop">右键小球 · 拖动星球</span><span class="touch">长按小球 · 滑动星球</span></small>
+    <small><svg><use href="#mouse"/></svg><span class="desktop">右键小球<span class="drag-hint"> · 拖动星球</span></span><span class="touch">长按小球<span class="drag-hint"> · 滑动星球</span></span></small>
   </div>
 </main>
 <nav aria-label="小球的世界">
@@ -66,11 +68,12 @@
 <div id="map" popover aria-label="星球地图">
   <div class="map-title">星球地图<button popovertarget="map" popovertargetaction="hide" aria-label="关闭地图">×</button></div>
   <div class="places"></div>
+  <div class="map-links"><a href="拼贴手账.html">拼贴手账</a><a href="写日记.html#calendar">心情日历</a><button data-find>查找</button></div>
   <p>左右拖动星球，或按方向键切换位置</p>
 </div>
 <dialog id="sheet" aria-label="小球心事簿"><iframe title="小球心事簿" allow="autoplay"></iframe></dialog>
 <div id="menu" popover="manual">
-  <a href="写日记.html">写日记</a><a href="写日记.html#mine">我的日记</a><a href="写日记.html#gacha">心情扭蛋机</a>
+  <a href="写日记.html">写日记</a><a href="写日记.html#mine">我的日记</a><a href="拼贴手账.html">拼贴手账</a><a href="写日记.html#gacha">心情扭蛋机</a>
   <a href="写日记.html#public">日记广场</a><a href="探险模式.html">日记探险</a><a href="专注模式.html">专注森林</a>
   <hr><button data-open="chat">和小球聊聊</button><button id="heart">比个心</button>
   <button data-open="preferences">桌宠设置</button>
@@ -78,9 +81,11 @@
 <dialog id="preferences">
   <form method="dialog"><button aria-label="关闭">×</button></form>
   <h2>桌宠设置</h2>
+  <div id="stylePick" role="group" aria-label="选择画风"><button type="button" data-theme-choice="pixel">像素风</button><button type="button" data-theme-choice="classic">插画风</button></div>
   <label>小球大小<input type="range" id="size" min="75" max="115" value="100" aria-label="小球大小"></label>
   <label>显示星球建筑<input type="checkbox" id="showNav" checked></label>
   <label>桌宠和背景动画<input type="checkbox" id="motion" checked></label>
+  <button type="button" id="audioSwitch">播放背景音乐</button>
   <button class="blue" id="center">让小球回到中心</button>
   <p>点击小球写日记，拖动它可以换位置。右键或长按小球打开菜单。左右拖动星球可以移动建筑。</p>
   <p>想让小球留在 Windows 桌面？在作品文件夹里双击「启动桌宠.cmd」。</p>

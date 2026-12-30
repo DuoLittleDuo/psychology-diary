@@ -99,7 +99,15 @@ function createDiaryBook({ esc, moodOf, ballMeta, face, visibility, maxImages, o
     entries = list;
     first = Math.max(0, entries.findIndex(d => d.id === anchor));
     view.classList.toggle('hidden', !entries.length);
-    if (entries.length) paint();
-    else paper.replaceChildren();
+    if (!entries.length) { paper.replaceChildren(); return; }
+    paint();
+    // Point to the exact result even when the other entry on this spread is similar.
+    if (targetId) {
+      const target = [...paper.querySelectorAll('[data-entry]')].find(leaf => leaf.dataset.entry === targetId);
+      if (target) {
+        target.setAttribute('data-current','');
+        setTimeout(() => target.removeAttribute('data-current'), 3600);
+      }
+    }
   };
 }

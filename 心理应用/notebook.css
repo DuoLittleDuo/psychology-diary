@@ -95,6 +95,52 @@
   #query:placeholder-shown { background:#f3f7fb url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23647b98' stroke-width='1.5'%3E%3Ccircle cx='6' cy='6' r='5'/%3E%3Cpath d='m10 10 5 5'/%3E%3C/svg%3E") no-repeat 10px center; padding-left:30px }
 }
 
+/* 手账入口和更多操作 */
+.edit-bar { gap:12px }
+.scrap-link { color:#48517e; text-decoration:none; font-size:14px; white-space:nowrap; padding:6px 0 }
+.scrap-link:hover { text-decoration:underline }
+#feedTabs .scrap-link { margin-left:auto; margin-right:5px; padding:5px 10px; color:#7b4874; background:#ffebee; border-radius:8px; font-size:13px }
+#accountMenu { position:relative }
+.top-actions:has(#socialMenu .badge:not(.hidden)) #activityDot {
+  position:absolute; top:-2px; right:0; width:9px; height:9px; border-radius:50%; background:#e56a71; border:1px solid white;
+}
+#socialMenu { position:fixed; inset:66px 16px auto auto; margin:0; width:208px; padding:12px; background:#fffefb; border:1px solid #ddddef; border-radius:18px; box-shadow:0 12px 40px #18153635 }
+#socialMenu:popover-open { display:flex; align-items:stretch; flex-direction:column; gap:8px }
+#socialMenu .user-chip { display:flex; order:-1 }
+#socialMenu .ghost-btn { justify-content:center; padding:10px }
+#draftState { margin-right:auto; margin-left:auto }
+#feedTabs .feed-hint { display:none }
+#viewLogin a.ghost-btn { text-decoration:none }
+#bookView .nb-byline { color:#64606a }
+.mb-emoji svg,.d-mood svg { display:inline-block; width:19px; height:19px; vertical-align:middle }
+.cal-ball { background:radial-gradient(circle at 35% 25%,#fff,var(--ec) 35%,var(--ec) 68%,#112b6638); width:15px; height:15px }
+@media(min-width:1051px) {
+  .book-mode .cal-cell { min-height:38px }
+}
+.nb-leaf[data-current] { box-shadow:inset 0 0 0 3px var(--tone),0 3px 0 #cdbf9d }
+.nb-leaf[data-current] .nb-title { text-decoration:underline; text-decoration-color:var(--tone); text-underline-offset:4px }
+@media(max-width:735px) {
+  .topbar .brand { font-size:16px }
+  .topbar .logo { height:32px }
+  .topbar .top-actions { gap:5px; flex-wrap:wrap; justify-content:center }
+  .topbar .top-actions>*:not(#socialMenu) { padding:7px 9px; font-size:12px }
+  .edit-bar { gap:8px; flex-wrap:wrap }
+  .edit-bar button, .scrap-link { font-size:13px }
+  #draftState { order:4; width:100%; min-height:18px; line-height:18px; text-align:center }
+  .editing .compose .edit-bar { margin-bottom:10px }
+}
+@media(max-width:560px) {
+  .topbar .brand { display:none }
+  .topbar .top-actions { width:100%; justify-content:space-between }
+  .feed-tabs button { font-size:13px; padding:8px 6px }
+  #feedTabs .scrap-link { font-size:12px; padding:5px 7px; margin:0 3px 0 auto }
+}
+@media(max-width:374px) {
+  .topbar .top-actions>*:not(#socialMenu) { padding:6px 5px; font-size:11px }
+  .feed-tabs button { font-size:12px; padding:8px 3px }
+  .topbar { padding:8px 5px }
+}
+
 /* 螺旋手账，窄屏时线圈移到左侧，每次只载入一页 */
 #bookView { margin-top:18px; --ink:#323856 }
 .nb-spread {
@@ -140,7 +186,7 @@
   scrollbar-width:thin; scrollbar-color:#ded7c8 transparent;
   background:repeating-linear-gradient(transparent 0 calc(var(--line) - 1px),#e8e1d0 calc(var(--line) - 1px) var(--line)) local;
 }
-.nb-title,.nb-byline { background:#fffdf5; background:linear-gradient(90deg,#fffdf5 95%,transparent) }
+.nb-title,.nb-byline { background:#fffdf5 }
 .nb-title { margin:0; font:700 24px/var(--line) "Songti SC","STSong","SimSun",serif; color:#303653 }
 .nb-title::after { content:""; display:block; height:5px; margin-top:-5px; width:68px; background:var(--tone); border-radius:100%; opacity:.5; transform:rotate(-2deg) }
 .nb-byline { color:#746b65; font-size:13px; line-height:var(--line) }

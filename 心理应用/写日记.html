@@ -315,6 +315,8 @@ button{font-family:inherit;cursor:pointer}
 <link rel="stylesheet" href="journal.css">
 <link rel="stylesheet" href="memory.css">
 <link rel="stylesheet" href="notebook.css">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <script src="portal.js"></script>
@@ -358,12 +360,16 @@ button{font-family:inherit;cursor:pointer}
     <div class="top-actions">
       <button class="btn primary" id="newEntry">＋ 写日记</button>
       <a class="ghost-btn" href="桌宠.html" title="回到桌面找小球">← 返回桌宠</a>
+      <button type="button" class="ghost-btn" data-find>查找</button>
       <button class="ghost-btn" id="btnGacha" type="button" title="查看彩色情绪球、月度统计与月底总结">心情扭蛋机</button>
+      <button class="ghost-btn" id="accountMenu" popovertarget="socialMenu">更多<span id="activityDot" aria-hidden="true"></span></button>
+      <div id="socialMenu" popover>
       <button class="ghost-btn" id="btnInbox" type="button" title="谁给你的日记点了赞或评了论">消息<span class="badge hidden" id="msgBadge">0</span></button>
       <button class="ghost-btn" id="btnFriends" type="button">好友<span class="badge hidden" id="friendBadge">0</span></button>
       <button class="ghost-btn" id="btnAI" type="button">AI · <span id="aiMode">本地模拟</span></button>
       <span class="user-chip"><span class="avatar sm" id="meAvatar"></span><span id="meName"></span></span>
       <button class="ghost-btn" id="btnSwitch" type="button">切换账号</button>
+      </div>
     </div>
   </header>
 
@@ -372,7 +378,9 @@ button{font-family:inherit;cursor:pointer}
       <div class="card compose" id="composeCard">
         <div class="edit-bar">
           <button id="editorBack" aria-label="返回"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg>返回</button>
+          <button type="button" data-find>查找</button>
           <span id="draftState" role="status"></span>
+          <a href="拼贴手账.html" class="scrap-link">拼贴手账</a>
           <button id="toArchive">我的日记 <svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
         </div>
         <div class="card-head">
@@ -382,8 +390,8 @@ button{font-family:inherit;cursor:pointer}
           <span id="ballHint"></span>
         </div>
         <div id="moodPanel" class="nest-panel hidden"><div class="mood-pick" id="moodPick"></div></div>
-        <input id="dTitle" class="input" maxlength="30" placeholder="标题（选填）">
-        <textarea id="dBody" class="textarea" maxlength="2000" placeholder="今天有什么想留住的瞬间？"></textarea>
+        <input id="dTitle" aria-label="日记标题" class="input" maxlength="30" placeholder="标题（选填）">
+        <textarea id="dBody" aria-label="日记正文" class="textarea" maxlength="2000" placeholder="今天有什么想留住的瞬间？"></textarea>
         <div class="body-foot"><span id="bodyCount">0 / 2000</span></div>
         <div class="write-tools">
           <div class="attachments">
@@ -424,7 +432,7 @@ button{font-family:inherit;cursor:pointer}
       <div class="card cal-card" id="calendarCard"></div>
 
       <div class="card tips">
-        <div class="tips-title">🔐 关于隐私</div>
+        <div class="tips-title">关于隐私</div>
         <ul>
           <li><b>仅自己可见</b>：只有你自己能看到，不会出现在任何人的动态里。</li>
           <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
@@ -440,6 +448,7 @@ button{font-family:inherit;cursor:pointer}
           <button type="button" data-tab="mine" class="on">我的日记</button>
           <button type="button" data-tab="friends">好友动态</button>
           <button type="button" data-tab="public">公开广场</button>
+          <a class="scrap-link" href="拼贴手账.html">拼贴手账</a>
           <span class="feed-hint" id="feedHint"></span>
         </div>
         <div class="find-entry">
@@ -1089,6 +1098,7 @@ button{font-family:inherit;cursor:pointer}
 
   function renderMoodPick(sel) {
     var cur = moodOf(sel);
+    $('#btnMoodToggle').setAttribute('aria-label', '更换心情，当前' + cur.label);
     $('#btnMoodToggle').style.setProperty('--mc', cur.color);
     $('#btnMoodToggle').innerHTML = face(cur.id) + cur.label + '<span class="caret"></span>';
     var selectedBall = ballMeta({mood:sel});
@@ -1110,7 +1120,7 @@ button{font-family:inherit;cursor:pointer}
     summary.textContent = VIS[composeVis].icon + ' ' + VIS[composeVis].label +
       (composeVis === 'public' && tour.value ? ' · ' + tour.selectedOptions[0].text : '');
     $('#tourRow').classList.toggle('hidden',composeVis!=='public');
-    $('#visHint').textContent = VIS[composeVis].icon + ' ' + VIS[composeVis].label + '：' + VIS[composeVis].desc;
+    $('#visHint').textContent = VIS[composeVis].label + '：' + VIS[composeVis].desc;
   }
   function updateCount() {
     $('#bodyCount').textContent = $('#dBody').value.length + ' / 2000';
@@ -1234,7 +1244,7 @@ button{font-family:inherit;cursor:pointer}
       if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();memory.finish();}
       return;
     }
-    if(e.key==='Escape' && !document.querySelector('.modal-mask:not(.hidden),#imgModal:not(.hidden)')){
+    if(e.key==='Escape' && !document.querySelector('.modal-mask:not(.hidden),#imgModal:not(.hidden),:popover-open')){
       var expanded = $('#composeCard [aria-expanded="true"]');
       if (expanded) {
         e.preventDefault(); e.stopImmediatePropagation();
@@ -1323,7 +1333,7 @@ button{font-family:inherit;cursor:pointer}
     var btn = $('#btnAIHelp'); btn.disabled = true;
     reflect({ title: title, body: body, mood: composeMood, visibility: composeVis }, u).then(function (r) {
       btn.disabled = false;
-      box.innerHTML = '<div class="ai-head">✨ 小球的回响' + (r.mock ? '<span class="ai-badge">本地模拟</span>' : '<span class="ai-badge real">大模型</span>') + '</div><div class="ai-text">' + esc(r.text) + '</div>';
+      box.innerHTML = '<div class="ai-head">小球的回响' + (r.mock ? '<span class="ai-badge">本地模拟</span>' : '<span class="ai-badge real">大模型</span>') + '</div><div class="ai-text">' + esc(r.text) + '</div>';
     });
   }
 
@@ -1348,11 +1358,11 @@ button{font-family:inherit;cursor:pointer}
       '<div class="stat"><b>' + u.friends.length + '</b><span>位好友</span></div></div>';
     if (top.length) {
       h += '<div class="mood-bars">' + top.map(function (x) {
-        return '<div class="mood-bar"><span class="mb-emoji">' + x.m.emoji + '</span><span class="mb-label">' + x.m.label + '</span>' +
+        return '<div class="mood-bar"><span class="mb-emoji" style="--mc:' + x.m.color + '">' + face(x.m.id) + '</span><span class="mb-label">' + x.m.label + '</span>' +
           '<div class="mb-track"><i style="width:' + Math.max(6, Math.round(x.c / mine.length * 100)) + '%;background:' + x.m.color + '"></i></div>' +
           '<span class="mb-num">' + x.c + '</span></div>';
       }).join('') + '</div>';
-      h += '<div class="vis-summary">🔒 仅自己 ' + vis.private + ' 篇 · 👥 仅好友 ' + vis.friends + ' 篇 · 🌍 公开 ' + vis.public + ' 篇</div>';
+      h += '<div class="vis-summary">仅自己 ' + vis.private + ' 篇 · 仅好友 ' + vis.friends + ' 篇 · 公开 ' + vis.public + ' 篇</div>';
     }
     $('#statsCard').innerHTML = h;
     renderGachaPreview();
@@ -1390,7 +1400,7 @@ button{font-family:inherit;cursor:pointer}
       return '<span class="gacha-mini-ball" data-gid="' + esc(d.id) + '" title="' + esc((d.title || '无题') + ' · ' + b.label) + '" style="background:' + b.color + '"></span>';
     }).join('');
     if (!monthList.length) ballsHtml = '<span style="font-size:12px;color:#8aa0b8">本月还没有封存情绪球，写一篇日记就会自动装进来～</span>';
-    box.innerHTML = '<div class="gacha-entry-row"><div><div class="stats-title" style="margin:0">🫧 我的情绪扭蛋机</div>' +
+    box.innerHTML = '<div class="gacha-entry-row"><div><div class="stats-title" style="margin:0">我的情绪扭蛋机</div>' +
       '<div style="font-size:12px;color:#7389a1;margin-top:3px">本月已封存 <b>' + monthList.length + '</b> 颗彩色记忆球</div></div>' +
       '<button class="btn primary" type="button" id="btnOpenGachaCard" style="padding:7px 14px;font-size:13px">打开扭蛋机</button></div>' +
       '<div class="gacha-mini-balls">' + ballsHtml + '</div>';
@@ -1411,7 +1421,7 @@ button{font-family:inherit;cursor:pointer}
         (byDay[dt.getDate()] = byDay[dt.getDate()] || []).push(d);
       }
     });
-    var h = '<div class="card-head"><h2>🗓 心情日历</h2><div class="cal-nav">' +
+    var h = '<div class="card-head"><h2>心情日历</h2><div class="cal-nav">' +
       '<button type="button" id="calPrev" aria-label="上个月">‹</button>' +
       '<span class="cal-title">' + calY + '年' + (calM + 1) + '月</span>' +
       '<button type="button" id="calNext" aria-label="下个月">›</button></div></div>';
@@ -1423,8 +1433,8 @@ button{font-family:inherit;cursor:pointer}
       var list = (byDay[day] || []).slice().sort(function (a, b) { return a.ts - b.ts; });
       var balls = list.slice(0, 3).map(function (d) {
         var e = emotionForDiary(d);
-        var label = (d.title || '无标题') + ' · ' + e.emoji + ' ' + e.label + (d.aiMood ? '' : '（按手动心情）');
-        return '<button type="button" class="cal-ball" data-cal-jump="' + esc(d.id) + '" style="--ec:' + e.color + '" title="' + esc(label) + '">' + e.emoji + '</button>';
+        var label = (d.title || '无标题') + ' · ' + e.label + (d.aiMood ? '' : '（按手动心情）');
+        return '<button type="button" class="cal-ball" data-cal-jump="' + esc(d.id) + '" style="--ec:' + e.color + '" title="' + esc(label) + '" aria-label="' + esc(label) + '"></button>';
       }).join('');
       if (list.length > 3) balls += '<span class="cal-more">+' + (list.length - 3) + '</span>';
       h += '<div class="cal-cell' + (isToday ? ' today' : '') + '"><span class="cal-day">' + day + '</span><div class="cal-balls">' + balls + '</div></div>';
@@ -1432,8 +1442,8 @@ button{font-family:inherit;cursor:pointer}
     var tail = (7 - (startWd + daysInMonth) % 7) % 7;
     for (var j = 0; j < tail; j++) h += '<div class="cal-cell blank"></div>';
     h += '</div>';
-    h += '<div class="cal-legend">' + EMOTIONS.map(function (e) {
-      return '<span class="cal-lg"><i style="background:' + e.color + '"></i>' + e.emoji + ' ' + e.label + '</span>';
+    h += '<div class="cal-legend">' + MOODS.map(function (m) {
+      return '<span class="cal-lg"><i style="background:' + emotionOf(m.id).color + '"></i>' + m.label + '</span>';
     }).join('') + '</div>';
     h += '<div class="cal-note">这里记录你选的心情。点小球可以跳到当天的日记。</div>';
     box.innerHTML = h;
@@ -1579,7 +1589,7 @@ button{font-family:inherit;cursor:pointer}
       '<div class="d-who"><div class="d-name">' + esc(a.name) + (mine ? '<span class="mine-tag">我</span>' : '') + '</div>' +
       '<div class="d-meta">' + fmtTime(d.ts) + (d.updatedAt ? ' · 已编辑' : '') + '</div></div>' +
       '<span class="vis-tag ' + esc(d.visibility) + '">' + v.icon + ' ' + v.label + '</span></div>';
-    h += '<div class="d-mood" style="--mc:' + m.color + '">' + m.emoji + ' ' + m.label + '</div>';
+    h += '<div class="d-mood" style="--mc:' + m.color + '">' + face(m.id) + ' ' + m.label + '</div>';
     if (ui.emotionBusy[d.id]) {
       h += '<span class="d-ai-mood busy" style="--ec:#9db4cc"><i></i>AI 正在判断心情…</span>';
     } else if (mine && d.aiMood && d.aiMoodSrc==='ai' && d.aiMood!==d.mood) {
@@ -1597,14 +1607,14 @@ button{font-family:inherit;cursor:pointer}
     }
 
     h += '<div class="d-actions">' +
-      '<button type="button" class="act' + (liked ? ' on' : '') + '" data-act="like" data-id="' + esc(d.id) + '">' + (liked ? '❤️' : '🤍') + ' 赞 ' + ((d.likes || []).length) + '</button>' +
-      '<button type="button" class="act' + (openC ? ' on' : '') + '" data-act="toggle-cmt" data-id="' + esc(d.id) + '">💬 评论 ' + cs.length + '</button>' +
-      '<button type="button" class="act" data-act="toggle-ai" data-id="' + esc(d.id) + '">✨ AI 读一读</button>' +
+      '<button type="button" class="act' + (liked ? ' on' : '') + '" data-act="like" data-id="' + esc(d.id) + '">' + (liked ? '♥ 已赞' : '♡ 赞') + ' ' + ((d.likes || []).length) + '</button>' +
+      '<button type="button" class="act' + (openC ? ' on' : '') + '" data-act="toggle-cmt" data-id="' + esc(d.id) + '">评论 ' + cs.length + '</button>' +
+      '<button type="button" class="act" data-act="toggle-ai" data-id="' + esc(d.id) + '">AI 读一读</button>' +
       '<button type="button" class="act" data-act="play-comic" data-id="' + esc(d.id) + '">▶ 心情漫剧</button>' +
       '<span class="spacer"></span>';
     if (mine) {
-      h += '<button type="button" class="act" data-act="edit" data-id="' + esc(d.id) + '">✏️ 编辑</button>' +
-        '<button type="button" class="act danger" data-act="del" data-id="' + esc(d.id) + '">🗑 删除</button>';
+      h += '<button type="button" class="act" data-act="edit" data-id="' + esc(d.id) + '">编辑</button>' +
+        '<button type="button" class="act danger" data-act="del" data-id="' + esc(d.id) + '">删除</button>';
     }
     h += '</div>';
     if (d.visibility==='public' && d.tour && /^[a-z]+$/.test(d.tour)) {
@@ -1824,7 +1834,6 @@ button{font-family:inherit;cursor:pointer}
     renderAIMode();
     renderFriendBadge();
     renderMsgBadge();
-    setComposeDate(new Date());
     renderMoodPick(composeMood);
     renderVisPick(composeVis);
     updateVisHint();
@@ -1925,6 +1934,9 @@ button{font-family:inherit;cursor:pointer}
   });
 
   // 顶栏
+  $('#socialMenu').addEventListener('click', function(e) {
+    if (e.target.closest('button')) this.hidePopover();
+  });
   $('#btnInbox').addEventListener('click', function () { openModal('inboxModal'); });
   $('#btnFriends').addEventListener('click', function () { openModal('friendsModal'); });
   $('#btnAI').addEventListener('click', function () { openModal('aiModal'); });
@@ -2281,9 +2293,17 @@ button{font-family:inherit;cursor:pointer}
   // Routes work both on first load and immediately after choosing an account.
   function followLink() {
     var route = location.hash;
+    if (ui.editId) {resetCompose();loadDraft();}
     returnToFeed=false;
-    if(route==='#mine' || route==='#book') { ui.book = true; switchTab('mine'); }
-    editing(!['#mine','#book','#gacha','#public','#calendar','#account'].includes(route));
+    var target = findDiary(new URLSearchParams(location.search).get('story'));
+    if (route==='#mine' || route==='#book' || route==='#film') {
+      ui.book = true;
+      if (target && target.authorId === me().id) ui.bookTarget = target.id;
+      switchTab('mine');
+    }
+    if (route==='#friends') switchTab('friends');
+    editing(!['#mine','#book','#film','#friends','#gacha','#public','#calendar','#account'].includes(route));
+    if (route === '#film' && target && canView(me(), target)) openComicModal(target);
     if (route === '#gacha') openGachaModal();
     if (route === '#public') {
       switchTab('public');
