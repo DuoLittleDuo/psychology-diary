@@ -1,0 +1,150 @@
+/* Shared quick finder, also used by the pages launched directly from disk. */
+#xqFinder {
+  position:fixed; inset:0; margin:min(13dvh,98px) auto auto; padding:0; border:1px solid #dddff4;
+  background:#fffefa; border-radius:22px; box-shadow:0 22px 90px #11163f51; color:#313759;
+  width:min(550px,94vw); max-width:none; max-height:82dvh; overflow:hidden; text-align:left;
+  font:500 15px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif;
+}
+#xqFinder::backdrop { background:#16194070; backdrop-filter:blur(8px) }
+#xqFinder * { box-sizing:border-box }
+#xqFinder .xq-search-row { display:flex; align-items:center; padding:10px 15px; gap:8px; border-bottom:1px solid #e5e6f0 }
+#xqFinder input { margin:0; width:100%; min-width:0; padding:9px; border:0; outline:none; box-shadow:none; background:none; color:#27294a; font:inherit; font-size:17px }
+#xqFinder button { background:#eff0f6; padding:0; width:36px; height:36px; border-radius:50%; color:#465078; font:22px Arial; border:0; flex:none; cursor:pointer }
+#xqResults { max-height:min(54dvh,440px); overflow-y:auto; overscroll-behavior:contain; padding:6px 12px 14px }
+#xqResults h3 { font-size:12px; letter-spacing:.05em; margin:12px; color:#73799b }
+#xqResults a { display:flex; justify-content:space-between; align-items:center; gap:14px; min-height:43px; margin:2px 0; padding:10px 14px; border-radius:10px; text-decoration:none; color:#313759 }
+#xqResults a span:first-child { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#xqResults a span:last-child { color:#707a9c; flex:none; font-size:13px }
+#xqResults a:is(.xq-active,:hover,:focus-visible) { color:#303e86; background:#eceefa }
+#xqResults p { margin:22px 12px; color:#606987 }
+#xqResults .xq-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 8px }
+#xqResults .xq-grid a { background:#f2f1f8; margin:3px 0; padding:9px 12px }
+#xqResults .xq-grid a:is(.xq-active,:hover,:focus-visible) { background:#dedffc; color:#293479 }
+#xqFinder .xq-keys { padding:11px 24px; color:#686d87; font-size:12px; border-top:1px solid #e5e6f0 }
+body:has(#xqFinder[open]) { overflow:hidden }
+@media(pointer:coarse) { .xq-keys { display:none } }
+@media(max-height:460px) {
+  #xqFinder { margin-top:3dvh; max-height:95dvh }
+  #xqResults { max-height:58dvh }
+}
+
+#stylePick, .map-links { display:flex; gap:6px; margin:14px 0; justify-content:center }
+#stylePick button, .map-links>* { color:#3c4773; padding:8px 15px; font-size:14px; border-radius:12px; background:#e8edff }
+#stylePick button { flex:1 }
+#stylePick [aria-pressed=true] { background:#4c5494; color:white }
+#preferences #audioSwitch { display:none }
+#pixelPet { display:none }
+#themeToggle { white-space:nowrap }
+@media(max-aspect-ratio:11/10), (max-width:950px) {
+  #themeToggle span { display:none }
+  #themeToggle { width:40px; padding:0 }
+}
+@media(max-width:700px) {
+  #music { display:none }
+  #preferences #audioSwitch { display:block; margin-bottom:16px; color:#44558e }
+}
+@media(max-width:480px) { .write .drag-hint { display:none } }
+@media(max-width:365px) {
+  .tools .profile { display:none }
+}
+
+/* Pixel art. Square corners and the same dark outlines tie the controls to the sprites. */
+html[data-theme=pixel] { --pixel-edge:#2c2556; --pixel-light:#fff6da; --pixel-shadow:#181843 }
+[data-theme=pixel] #sky {
+  background:linear-gradient(#14134a 0% 7%,transparent 11%), #161450 url(assets/pixel-sky.png) center bottom/100% 94% no-repeat;
+  image-rendering:pixelated;
+}
+[data-theme=pixel] #sky:after { background:linear-gradient(#1315453b,transparent 27%,transparent 68%,#151a464d) }
+[data-theme=pixel] #sprite { visibility:hidden }
+[data-theme=pixel] #pixelPet {
+  display:block; width:116%; bottom:-41%; left:-8%; position:absolute; pointer-events:none;
+  image-rendering:pixelated; clip-path:inset(5% 0 18%); animation:pixel-idle 3.4s steps(4) infinite;
+  filter:contrast(1.15) saturate(1.24) drop-shadow(0 3px #30204766);
+}
+[data-theme=pixel] #pet.active #pixelPet { bottom:-15%; width:80%; left:10%; clip-path:inset(5% 0 10%); animation:none }
+@keyframes pixel-idle {50% {translate:0 -2%}}
+[data-theme=pixel] #world .spark { clip-path:polygon(42% 0,58% 0,58% 35%,73% 35%,73% 43%,100% 43%,100% 57%,73% 57%,73% 65%,58% 65%,58% 100%,42% 100%,42% 65%,27% 65%,27% 57%,0 57%,0 43%,27% 43%,27% 35%,42% 35%) }
+[data-theme=pixel] #world header { top:max(2.6%,env(safe-area-inset-top)) }
+[data-theme=pixel] #world h1 { font-weight:800; text-shadow:2px 3px #242352 }
+[data-theme=pixel] #world .glass, [data-theme=pixel] #turn button {
+  color:#fff9e9; border:2px solid #afa3e8; border-radius:8px; backdrop-filter:none;
+  background:#383368ee; box-shadow:0 0 0 2px #211f4c,0 4px 0 2px #211f4c,inset 0 -3px #2c2854;
+}
+[data-theme=pixel] #world .glass:hover, [data-theme=pixel] #turn button:hover { background:#595092; translate:0 -2px }
+[data-theme=pixel] #world .glass:active, [data-theme=pixel] .write a:active, [data-theme=pixel] #turn button:active { translate:0 2px }
+[data-theme=pixel] #world #music[aria-pressed=true] { background:#975338; border-color:#ffd078 }
+[data-theme=pixel] #world .profile { padding-left:5px }
+@media(min-width:1120px) {
+  [data-theme=pixel] #world .date { font-size:17px }
+  [data-theme=pixel] #world .write small { font-size:14px; margin-top:1.23em }
+  [data-theme=pixel] #world .tools svg { width:23px; height:23px }
+  [data-theme=pixel] #world .profile svg { width:15px; height:15px }
+}
+@media(max-width:374px) {
+  [data-theme=pixel] #world .tools { gap:6px }
+  [data-theme=pixel] #world .tools button { width:33px; min-height:34px }
+}
+[data-theme=pixel] #avatar { border-radius:5px }
+[data-theme=pixel] .date { text-shadow:1px 2px #28204d }
+[data-theme=pixel] #world .greeting, [data-theme=pixel] .write a,
+[data-theme=pixel] #map, [data-theme=pixel] #menu, [data-theme=pixel] #xqFinder,
+[data-theme=pixel] :is(#preferences,#chat) {
+  border:3px solid var(--pixel-edge); border-radius:9px; box-shadow:0 4px 0 var(--pixel-edge),inset 0 -4px #e9ddc5;
+  background:#fff8e5; color:#3e3458;
+}
+[data-theme=pixel] #world .greeting::after {
+  top:100%; border-radius:0; clip-path:none; background:#fff8e5; border:solid var(--pixel-edge); border-width:0 3px 3px 0;
+  width:14px; height:14px; transform:translateY(-9px) rotate(45deg); box-shadow:4px 4px 0 -1px var(--pixel-edge);
+}
+[data-theme=pixel] .write a {
+  background:#ffd57b; color:#522840; box-shadow:0 5px var(--pixel-edge),inset 0 -6px #f19743,inset 0 5px #fff5b1;
+}
+[data-theme=pixel] .write a:hover { background:#ffe59a }
+[data-theme=pixel] .write small { text-shadow:1px 2px #10303e; font-weight:600 }
+[data-theme=pixel] [data-house] i { background:var(--house) center bottom/contain no-repeat; image-rendering:pixelated }
+[data-theme=pixel] #world nav a:before { bottom:-2%; height:14% }
+[data-theme=pixel] #world nav a span {
+  background:#29284ee8; border:2px solid #a59cd2; border-radius:6px; text-shadow:1px 2px #191a32; top:105%;
+  color:#fff7e3; backdrop-filter:none; padding:.29em .82em .32em; box-shadow:0 2px 0 1px #262447;
+}
+[data-theme=pixel] #world nav a:is(:hover,:focus-visible,[data-time]) span { background:#ffe9ac; color:#3f3250; text-shadow:none }
+[data-theme=pixel] #world nav a:is(:hover,:focus-visible) i { translate:0 -3%; filter:drop-shadow(0 6px #13193b33) }
+@media(max-aspect-ratio:11/10) {
+  [data-theme=pixel] #sky { background-size:100% 100%,max(117%,110vh) 100%; background-position:center,52% center }
+}
+@media(max-width:700px) {
+  [data-theme=pixel] #world #avatar { width:26px; height:26px }
+  [data-theme=pixel] #world .profile { padding:0 }
+  [data-theme=pixel] #world .tools { gap:8px }
+  [data-theme=pixel] .write small { margin-top:14px }
+  [data-theme=pixel] #world nav a span { font-size:12px; padding-inline:.6em; top:102% }
+}
+
+/* The journal and focus timer share the same reading surface. */
+html[data-theme=pixel]:is([data-page=写日记],[data-page=专注模式]) body {
+  background:linear-gradient(#15134735,#24194055),#2a255d url(assets/pixel-sky.png) center/cover fixed;
+}
+html[data-theme=pixel][data-page=写日记].embedded body.editing { background:#24195025 }
+[data-theme=pixel]:is([data-page=写日记],[data-page=专注模式]) .topbar {
+  background:#fff9eb; border-bottom:3px solid var(--pixel-edge); backdrop-filter:none;
+}
+[data-theme=pixel]:is([data-page=写日记],[data-page=专注模式]) :is(.card,.modal,.login-card),
+[data-theme=pixel] .book-mode .col-left .card:not(.compose) {
+  border-radius:10px; border:3px solid var(--pixel-edge); background:#fffdf5; box-shadow:0 5px #252345b3;
+}
+[data-theme=pixel] body.book-mode .feed-card { background:none; border:0; box-shadow:none }
+[data-theme=pixel] .book-mode .feed-tabs { border-radius:9px 9px 0 0 }
+[data-theme=pixel] .book-mode .find-entry { border-radius:0 0 9px 9px }
+[data-theme=pixel] .book-mode .feed-tabs, [data-theme=pixel] .book-mode .find-entry { background:#fffdf5 }
+[data-theme=pixel] .book-mode .nb-spread { background:#443967; border-radius:10px }
+[data-theme=pixel] #composeCard { box-shadow:0 4px #f9e5c5,0 7px #362956,0 10px 40px #29204955 }
+[data-theme=pixel][data-page=写日记] :is(.ghost-btn,.btn,#btnPublish,.diary),
+[data-theme=pixel][data-page=专注模式] :is(.pill,.preset-btn,.noise-btn) { border-radius:7px }
+[data-theme=pixel][data-page=写日记] #btnPublish, [data-theme=pixel][data-page=写日记] #comicPlay,
+[data-theme=pixel][data-page=写日记] .btn.primary, [data-theme=pixel][data-page=专注模式] .pill.primary {
+  color:#482a4b; background:#ffda85; border:2px solid #583353; box-shadow:0 2px #583353,inset 0 -3px #fcb566;
+}
+#dBody::placeholder, #dTitle::placeholder { color:#6d7991 }
+[data-theme=pixel][data-page=写日记] #dBody { background:repeating-linear-gradient(transparent 0 33px,#e9e2d5 33px 34px) local }
+[data-theme=pixel][data-page=专注模式] .brand { color:#423862 }
+@media(prefers-reduced-motion:reduce) { #pixelPet { animation:none!important } }

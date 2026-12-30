@@ -106,6 +106,8 @@ button:disabled{opacity:.5;cursor:default}
 .resting+.plant{display:none}
 @media(prefers-reduced-motion:no-preference){.plant{animation:growIn .5s ease-out}@keyframes growIn{from{opacity:0;transform:translateY(5px)}}}
 </style>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
 <script src="portal.js"></script>
@@ -113,6 +115,7 @@ button:disabled{opacity:.5;cursor:default}
   <div class="brand"><span>专注森林</span><span class="brand-tag">番茄钟</span></div>
   <div class="nav-actions">
     <a class="pill" href="桌宠.html">← 返回桌宠</a>
+    <button type="button" class="pill" data-find>查找</button>
     <a class="pill" href="写日记.html">写日记</a>
     <a class="pill" href="探险模式.html">日记探险</a>
   </div>
@@ -122,11 +125,11 @@ button:disabled{opacity:.5;cursor:default}
   <section class="card timer-card">
     <input id="taskInput" class="task-input" maxlength="24" placeholder="写下此刻要专注的事（如：高数复习）" value="沉下心学习一会儿">
     <div class="presets" id="presets">
-      <button type="button" class="preset-btn on" data-min="25">🍅 25分钟专注</button>
-      <button type="button" class="preset-btn" data-min="15">🌿 15分钟轻学</button>
-      <button type="button" class="preset-btn" data-min="45">🌳 45分钟心流</button>
-      <button type="button" class="preset-btn" data-min="5">☕ 5分钟休息</button>
-      <button type="button" class="preset-btn" data-min="1">⚡ 1分钟体验</button>
+      <button type="button" class="preset-btn on" data-min="25">25分钟专注</button>
+      <button type="button" class="preset-btn" data-min="15">15分钟轻学</button>
+      <button type="button" class="preset-btn" data-min="45">45分钟心流</button>
+      <button type="button" class="preset-btn" data-min="5">5分钟休息</button>
+      <button type="button" class="preset-btn" data-min="1">1分钟体验</button>
     </div>
 
     <div class="custom"><label>自定义 <input id="minutes" type="number" min="1" max="180" value="30" step="1"> 分钟</label><button class="preset-btn" id="setMinutes">设定</button></div>
@@ -159,7 +162,7 @@ button:disabled{opacity:.5;cursor:default}
     <div class="timer-btns">
       <button type="button" class="pill primary" id="btnStart">▶ 开始专注</button>
       <button type="button" class="pill" id="btnPause" disabled>⏸ 暂停</button>
-      <button type="button" class="pill" id="btnGiveUp" disabled>🥀 放弃本次</button>
+      <button type="button" class="pill" id="btnGiveUp" disabled>放弃本次</button>
     </div>
     <button id="focusDiary" hidden>记下刚才的收获 →</button>
   </section>
@@ -167,10 +170,10 @@ button:disabled{opacity:.5;cursor:default}
     <div class="card">
       <div style="font-weight:700;font-size:15px;color:#2f5443">环境音</div>
       <div class="noise-grid" id="noiseGrid">
-        <button type="button" class="noise-btn on" data-noise="none">🔇 保持安静</button>
-        <button type="button" class="noise-btn" data-noise="rain">🌧️ 窗外细雨</button>
-        <button type="button" class="noise-btn" data-noise="wind">🍃 林间微风</button>
-        <button type="button" class="noise-btn" data-noise="fire">🔥 暖炉轻响</button>
+        <button type="button" class="noise-btn on" data-noise="none">保持安静</button>
+        <button type="button" class="noise-btn" data-noise="rain">窗外细雨</button>
+        <button type="button" class="noise-btn" data-noise="wind">林间微风</button>
+        <button type="button" class="noise-btn" data-noise="fire">暖炉轻响</button>
       </div>
       <div class="vol-row">
         <span>音量</span>
@@ -268,7 +271,7 @@ button:disabled{opacity:.5;cursor:default}
     stopTimer();
     delete data.session;
     treeEmoji.textContent = '🌲';
-    stageHint.textContent = '🎉 太棒了！你种下了一棵新树苗！';
+    stageHint.textContent = '太棒了！你种下了一棵新树苗！';
     petMsg.textContent = '专注完成！真为你骄傲～要不要去「写日记」记下刚刚的收获？';
     btnStart.disabled = false; btnStart.textContent = '▶ 再来一轮';
     btnPause.disabled = true; btnGiveUp.disabled = true;
@@ -473,6 +476,13 @@ button:disabled{opacity:.5;cursor:default}
   updateVisual();
   renderForest();
   restoreSession();
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !e.defaultPrevented) {
+      e.preventDefault();
+      if (e.target.matches('input')) e.target.blur();
+      else goHome();
+    }
+  });
 })();
 </script>
 </body>
