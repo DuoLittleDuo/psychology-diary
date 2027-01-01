@@ -19,7 +19,7 @@ internal sealed class DesktopPet : Window
     readonly ContextMenu actions = new ContextMenu();
     int pose, frame;
     Point start;
-    bool clicked;
+    bool dragging;
 
     DesktopPet(string folder)
     {
@@ -41,13 +41,12 @@ internal sealed class DesktopPet : Window
         AllowsTransparency = true;
         Background = Brushes.Transparent;
         Topmost = true;
-        ShowInTaskbar = false;
+        ShowInTaskbar = true;
+        ShowActivated = false;
         Cursor = Cursors.Hand;
         Width = 148;
         Height = 210;
-        var work = SystemParameters.WorkArea;
-        Left = work.Right-Width-40;
-        Top = work.Bottom-Height-24;
+        PositionAtHome();
         var stage = new Grid {ClipToBounds=true, Background=Brushes.Transparent};
         sprite.Stretch=Stretch.Uniform;
         sprite.VerticalAlignment=VerticalAlignment.Top;
@@ -68,24 +67,27 @@ internal sealed class DesktopPet : Window
         var pin = new MenuItem {Header="始终置顶",IsCheckable=true,IsChecked=true};
         pin.Click += delegate { Topmost=pin.IsChecked; };
         actions.Items.Add(pin);
+        var taskbar = new MenuItem {Header="在任务栏显示",IsCheckable=true,IsChecked=ShowInTaskbar};
+        taskbar.Click += delegate { ShowInTaskbar=taskbar.IsChecked; };
+        actions.Items.Add(taskbar);
         Add("退出桌宠", delegate { Close(); });
         ContextMenu=actions;
         MouseEnter += delegate { if(pose==0)Animate(1); };
         MouseLeave += delegate { if(pose==1)Animate(0); };
         MouseLeftButtonDown += delegate(object sender, MouseButtonEventArgs e){
-            start=e.GetPosition(this);clicked=true;CaptureMouse();
+            start=e.GetPosition(this);
+            dragging=false;
+            CaptureMouse();
         };
         MouseMove += delegate(object sender, MouseEventArgs e){
-            if(!clicked || e.LeftButton!=MouseButtonState.Pressed)return;
-            var delta=e.GetPosition(this)-start;
-            if(delta.Length<5)return;
-            clicked=false;ReleaseMouseCapture();
-            if(Mouse.LeftButton==MouseButtonState.Pressed)DragMove();
+            if(IsMouseCaptured && e.LeftButton==MouseButtonState.Pressed)
+                FollowPointer(e.GetPosition(this));
         };
-        MouseLeftButtonUp += delegate {
+        MouseLeftButtonUp += delegate(object sender, MouseButtonEventArgs e){
+            if(!IsMouseCaptured)return;
+            FollowPointer(e.GetPosition(this));
             ReleaseMouseCapture();
-            if(clicked)Visit("写日记.html");
-            clicked=false;
+            if(!dragging)Visit("写日记.html");
         };
         KeyDown += delegate(object sender, KeyEventArgs e){
             if(e.Key==Key.Escape)Close();
@@ -100,6 +102,28 @@ internal sealed class DesktopPet : Window
         };
         Closed += delegate {timer.Stop();};
         Animate(0);
+    }
+
+    // Keep the original grab point under the pointer, including the very first move.
+    void FollowPointer(Point current){
+        var delta=current-start;
+        if(!dragging && delta.Length<5)return;
+        dragging=true;
+        Left+=delta.X;
+        Top+=delta.Y;
+    }
+
+    void PositionAtHome(){
+        var work = SystemParameters.WorkArea;
+        Left = work.Right-Width-40;
+        Top = work.Bottom-Height-24;
+    }
+
+    void Recall(){
+        WindowState=WindowState.Normal;
+        PositionAtHome();
+        Activate();
+        Animate(2);
     }
 
     void Add(string label,RoutedEventHandler click){
@@ -140,11 +164,21 @@ internal sealed class DesktopPet : Window
     [STAThread] public static int Main(string[] args){
         bool check=args.Length>1 && args[1]=="--check";
         bool unique;
-        using (var single=new Mutex(true,"Local\\XiaoQiuDiaryDesktopPet",out unique)) {
-            if(!unique && !check)return 0;
+        // A second launch brings the same pet back, even if it was dragged off screen.
+        using (var recall=new EventWaitHandle(false,EventResetMode.AutoReset,
+                                              "Local\\XiaoQiuDiaryDesktopPetRecall",out unique)) {
+            if(!unique && !check){recall.Set();return 0;}
             try {
                 var pet=new DesktopPet(args[0]);
                 if(check){
+                    var origin=new Point(pet.Left,pet.Top);
+                    pet.start=new Point(70,70);
+                    pet.FollowPointer(new Point(72,71));
+                    if(pet.dragging || pet.Left!=origin.X || pet.Top!=origin.Y)return 4;
+                    pet.FollowPointer(new Point(40,45));
+                    if(!pet.dragging || pet.Left!=origin.X-30 || pet.Top!=origin.Y-25)return 5;
+                    pet.PositionAtHome();
+                    if(pet.Left!=origin.X || pet.Top!=origin.Y)return 6;
                     for(int i=0;i<3;i++){
                         pet.Animate(i);
                         foreach(var image in pet.frames[i]){
@@ -164,7 +198,11 @@ internal sealed class DesktopPet : Window
                     }
                     pet.Close();return 0;
                 }
-                return new Application().Run(pet);
+                var handle=ThreadPool.RegisterWaitForSingleObject(recall,delegate {
+                    pet.Dispatcher.BeginInvoke(new Action(pet.Recall));
+                },null,Timeout.Infinite,false);
+                try {return new Application().Run(pet);}
+                finally {handle.Unregister(null);}
             }catch(Exception error){
                 if(!check)MessageBox.Show(error.Message,"小球心事簿");
                 return 1;
