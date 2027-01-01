@@ -204,7 +204,7 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
   }
   function reading(on){
     if(on)pause();
-    mode.textContent=on?'回到漫剧':'读四格';
+    mode.textContent=on?'播放分镜':'读四格';
     mode.setAttribute('aria-pressed',String(on));
     panel.hidden=!on;
     canvas.hidden=on;
@@ -232,7 +232,7 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
     }
   });
   function controls(){
-    mode.disabled=!!recorder;
+    $('backToAnime').disabled=mode.disabled=!!recorder;
     $('comicPlay').textContent=playing?'暂停':current>=end?'重播':'播放';
     for(const el of document.querySelectorAll('#filmControls button,#filmProgress'))el.disabled=!!recorder;
     $('video').textContent=recorder?'正在导出…':'导出视频';
@@ -290,13 +290,43 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
       pause();
     }
   });
+  // The demo is bundled. No entry text, images or API key are needed for playback.
+  const anime=$('animeVideo'), mp4=$('animePreview').querySelector('a');
+  // Browsers treat local files as distinct origins and may ignore the download attribute.
+  if(location.protocol==='file:'){
+    mp4.removeAttribute('download');
+    mp4.textContent='打开 MP4';
+    mp4.target='_blank';
+    mp4.rel='noopener';
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)anime.pause();});
+  anime.onerror=()=>{ $('animeNote').textContent='样片加载失败，请检查视频文件，或下载后播放。'; };
+  function open(d, create=false){
+    close();
+    $('comicTitle').textContent='第九小节';
+    $('readPersonal').hidden=!d;
+    $('animeNote').textContent=d?'演示版播放预制短片，日记内容可在四格中查看。':'演示版播放预制短片';
+    $('animePreview').hidden=false;
+    modal.classList.remove('hidden');
+    modal.querySelector('.x').focus({preventScroll:true});
+    $('readPersonal').onclick=()=>openPanels(d,create);
+    if(!anime.src || anime.error)anime.src=mp4.href;
+    anime.currentTime=0;
+    if(!minimal)anime.play().catch(()=>{}); // Native controls remain available if autoplay is blocked.
+  }
+  $('backToAnime').onclick=()=>open(diary);
   function close(){
+    anime.pause();
+    $('animePreview').hidden=true;
+    $('readPersonal').onclick=null;
+    $('inkVersion').hidden=true;
     loaded=false;finger=null;panel.replaceChildren();reading(false);mode.hidden=true;
     version++;request?.abort();finishRecording(false);pause();photos=[];diary=null;
     $('comicModal').classList.add('hidden');
   }
-  async function open(d,create=false){
+  async function openPanels(d,create){
     close();
+    $('inkVersion').hidden=false;
     const id=version;
     diary=d;ball=ballMeta(d);current=0;
     $('comicModal').classList.remove('hidden');
@@ -334,8 +364,7 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
       $('filmControls').hidden=false;
       $('filmProgress').hidden=false;
       buildPanels();mode.hidden=false;loaded=true;
-      current=400;draw(current);controls();
-      if(!minimal)play();
+      current=400;draw(current);controls();reading(true);
     }catch{if(version===id)$('comicInfo').textContent='素材加载失败，请检查 assets 文件夹';}
   }
   $('comicPrev').onclick=()=>seek(Math.max(0,Math.min(3,Math.floor(current/duration))-1)*duration+450);

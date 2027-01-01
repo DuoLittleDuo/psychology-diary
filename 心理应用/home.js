@@ -63,23 +63,7 @@ apply();
 addEventListener('resize',()=>place(prefs.dx,prefs.dy));
 $('#center').onclick=()=>{ place(0,0); save(); $('#preferences').close(); };
 
-// The pixel renderer samples the same IP animation frames as the illustrated theme.
-// Keeping both in sync avoids restarting a gesture when the theme changes.
-const pixelPet = document.createElement('canvas');
-pixelPet.id = 'pixelPet';
-pixelPet.setAttribute('aria-hidden','true');
-pet.append(pixelPet);
-function paintPet(){
-  const sprite = $('#sprite');
-  if(document.documentElement.dataset.theme !== 'pixel' || !sprite.naturalWidth) return;
-  pixelPet.width = pet.classList.contains('active') ? 60 : 82;
-  pixelPet.height = Math.round(pixelPet.width * sprite.naturalHeight / sprite.naturalWidth);
-  const ctx = pixelPet.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(sprite,0,0,pixelPet.width,pixelPet.height);
-}
-$('#sprite').addEventListener('load',paintPet);
-window.addEventListener('xq-theme',paintPet);
+// Both themes use the original full-resolution character frames.
 for(const link of document.querySelectorAll('nav [data-house]')){
   const art = window.pixelHouses[link.dataset.house];
   link.style.setProperty('--house','url(' + art + ')');
@@ -96,7 +80,7 @@ for(const [name,[count]] of Object.entries(anims)){
 let state='idle', frameTimer, helloTimer, drag=null;
 function animate(name) {
   clearTimeout(frameTimer);
-  if(state!==name && prefs.motion && document.documentElement.dataset.theme!=='pixel'){
+  if(state!==name && prefs.motion){
     const layer=$('#sprite').cloneNode();
     layer.removeAttribute('id');
     layer.alt='';

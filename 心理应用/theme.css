@@ -33,7 +33,6 @@ body:has(#xqFinder[open]) { overflow:hidden }
 #stylePick button { flex:1 }
 #stylePick [aria-pressed=true] { background:#4c5494; color:white }
 #preferences #audioSwitch { display:none }
-#pixelPet { display:none }
 #themeToggle { white-space:nowrap }
 @media(max-aspect-ratio:11/10), (max-width:950px) {
   #themeToggle span { display:none }
@@ -55,14 +54,6 @@ html[data-theme=pixel] { --pixel-edge:#2c2556; --pixel-light:#fff6da; --pixel-sh
   image-rendering:pixelated;
 }
 [data-theme=pixel] #sky:after { background:linear-gradient(#1315453b,transparent 27%,transparent 68%,#151a464d) }
-[data-theme=pixel] #sprite { visibility:hidden }
-[data-theme=pixel] #pixelPet {
-  display:block; width:116%; bottom:-41%; left:-8%; position:absolute; pointer-events:none;
-  image-rendering:pixelated; clip-path:inset(5% 0 18%); animation:pixel-idle 3.4s steps(4) infinite;
-  filter:contrast(1.15) saturate(1.24) drop-shadow(0 3px #30204766);
-}
-[data-theme=pixel] #pet.active #pixelPet { bottom:-15%; width:80%; left:10%; clip-path:inset(5% 0 10%); animation:none }
-@keyframes pixel-idle {50% {translate:0 -2%}}
 [data-theme=pixel] #world .spark { clip-path:polygon(42% 0,58% 0,58% 35%,73% 35%,73% 43%,100% 43%,100% 57%,73% 57%,73% 65%,58% 65%,58% 100%,42% 100%,42% 65%,27% 65%,27% 57%,0 57%,0 43%,27% 43%,27% 35%,42% 35%) }
 [data-theme=pixel] #world header { top:max(2.6%,env(safe-area-inset-top)) }
 [data-theme=pixel] #world h1 { font-weight:800; text-shadow:2px 3px #242352 }
@@ -147,4 +138,3 @@ html[data-theme=pixel][data-page=写日记].embedded body.editing { background:#
 #dBody::placeholder, #dTitle::placeholder { color:#6d7991 }
 [data-theme=pixel][data-page=写日记] #dBody { background:repeating-linear-gradient(transparent 0 33px,#e9e2d5 33px 34px) local }
 [data-theme=pixel][data-page=专注模式] .brand { color:#423862 }
-@media(prefers-reduced-motion:reduce) { #pixelPet { animation:none!important } }

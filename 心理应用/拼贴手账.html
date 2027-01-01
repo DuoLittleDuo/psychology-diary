@@ -1106,7 +1106,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
         <strong id="gachaMonthLabel" style="font-size:15px;color:#354e6b"></strong>
         <button class="btn ghost" id="gachaNextM" type="button">下月 ›</button>
       </div>
-      <span class="modal-sub" style="margin:0">点击扭蛋机里的任意彩色球，即可重温它的 AI 漫剧短片</span>
+      <span class="modal-sub" style="margin:0">点击扭蛋机里的任意彩色球，即可观看动漫样片或翻阅日记四格</span>
     </div>
     <div class="gacha-layout">
       <div class="gacha-machine">
@@ -2133,7 +2133,7 @@ var ANIMAL_FACES = {
       '<button type="button" class="act' + (liked ? ' on' : '') + '" data-act="like" data-id="' + esc(d.id) + '">' + (liked ? '❤️' : '🤍') + ' 赞 ' + ((d.likes || []).length) + '</button>' +
       '<button type="button" class="act' + (openC ? ' on' : '') + '" data-act="toggle-cmt" data-id="' + esc(d.id) + '">评论 ' + cs.length + '</button>' +
       '<button type="button" class="act" data-act="toggle-ai" data-id="' + esc(d.id) + '">AI 读一读</button>' +
-      '<button type="button" class="act" data-act="play-comic" data-id="' + esc(d.id) + '">AI 漫剧</button>' +
+      '<button type="button" class="act" data-act="play-comic" data-id="' + esc(d.id) + '">心情漫剧</button>' +
       '<span class="spacer"></span>';
     if (mine) {
       h += '<button type="button" class="act" data-act="edit" data-id="' + esc(d.id) + '">编辑</button>' +

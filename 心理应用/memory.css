@@ -104,3 +104,16 @@ body:has(#memory[open],#comicModal:not(.hidden),#gachaModal:not(.hidden)){overfl
 @media(max-width:520px){.gacha-dome .gacha-sphere{width:38px;height:38px}.film-row{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .quiet-motion *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+
+#animePreview[hidden],#inkVersion[hidden],#readPersonal[hidden]{display:none!important}
+#animeVideo{display:block;width:100%;aspect-ratio:16/9;max-height:calc(92dvh - 154px);border-radius:15px;background:#090c18;object-fit:contain}
+.anime-footer{display:flex;align-items:center;flex-wrap:wrap;gap:9px;padding:14px 0 2px}
+.anime-footer div{flex:1;min-width:min(218px,100%);color:#2e3658;font-size:14px}
+.anime-footer small{display:block;color:#596884;font-size:12px;line-height:1.7}
+#comicModal .anime-footer .btn,#backToAnime{font-size:13px;border-radius:20px;text-decoration:none;padding:9px 14px}
+#backToAnime{margin-top:10px}
+@media(max-width:670px){
+ .anime-footer{gap:6px}.anime-footer div{flex-basis:100%}
+ #comicModal .anime-footer .btn{padding:9px 6px;font-size:12px;flex:auto;text-align:center;justify-content:center}
+ #animeVideo{max-height:none;border-radius:10px}
+}

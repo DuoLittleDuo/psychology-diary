@@ -413,7 +413,8 @@ button{font-family:inherit;cursor:pointer}
           </label>
           <div class="extras">
             <button class="btn ghost" id="btnAIHelp" type="button">✧ 帮我梳理</button>
-            <button type="button" id="aiSettings">分镜设置</button>
+            <button type="button" id="aiSettings">四格分镜设置</button>
+            <button type="button" class="btn ghost" id="previewDemo">试看动漫样片</button>
           </div>
           <div id="aiHelpBox" class="ai-box hidden"></div>
         </div>
@@ -421,7 +422,7 @@ button{font-family:inherit;cursor:pointer}
           <button type="button" id="saveQuiet">仅保存日记</button>
           <span class="spacer"></span>
           <button class="btn ghost hidden" id="btnCancelEdit" type="button">取消编辑</button>
-          <button class="btn primary" id="btnPublish" type="button">保存并生成漫剧</button>
+          <button class="btn primary" id="btnPublish" type="button">保存并看漫剧</button>
         </div>
       </div>
 
@@ -502,7 +503,7 @@ button{font-family:inherit;cursor:pointer}
 <div class="modal-mask hidden" id="aiModal">
   <div class="modal">
     <div class="modal-head"><h3>AI 大模型设置</h3><button class="x" type="button" data-close="aiModal" aria-label="关闭">×</button></div>
-    <p class="modal-sub">配置后，保存日记时会把标题、心情和正文发给该模型，用于生成四幕分镜与心情分析。「帮我梳理」和「读一读」也会调用它。留空则全程在本地制作。</p>
+    <p class="modal-sub">配置后，保存时的心情分析、四格分镜和「帮我梳理」「读一读」会使用这个模型，可能发送标题、心情与正文。留空可离线使用。动漫样片始终播放本地视频。</p>
     <label class="fld">接口地址（OpenAI 兼容的 chat/completions 完整地址）<input id="aiUrl" class="input" placeholder="例如 https://api.deepseek.com/chat/completions"></label>
     <label class="fld">模型名称<input id="aiModel" class="input" placeholder="例如 deepseek-chat"></label>
     <label class="fld">API Key<input id="aiKey" class="input" type="password" placeholder="sk-..."></label>
@@ -516,9 +517,19 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <!-- ========== AI 漫剧短片播放器 ========== -->
-<div class="modal-mask hidden" id="comicModal">
+<div class="modal-mask hidden" id="comicModal" role="dialog" aria-modal="true" aria-labelledby="comicTitle">
   <div class="modal wide">
     <div class="modal-head"><h3 id="comicTitle">▶ 心情漫剧短片</h3><button id="comicMode" hidden type="button" class="btn ghost">读四格</button><button class="x" type="button" data-close="comicModal" aria-label="关闭">×</button></div>
+    <section id="animePreview" hidden>
+      <video id="animeVideo" aria-label="动漫短片《第九小节》" controls playsinline preload="none" poster="assets/cinema/rain.jpg"></video>
+      <div class="anime-footer">
+        <div><strong>动漫样片 · 30 秒</strong><small id="animeNote">演示版播放预制短片，日记内容可在四格中查看。</small></div>
+        <button type="button" class="btn ghost" id="readPersonal">日记四格</button>
+        <a class="btn ghost" download="第九小节.mp4" href="assets/cinema/rain.mp4">下载 MP4</a>
+        <button type="button" class="btn primary" id="animeGacha">查看扭蛋机</button>
+      </div>
+    </section>
+    <section id="inkVersion" hidden>
     <div id="storyboard" hidden></div>
     <canvas id="film" width="1280" height="720" role="img" aria-label="心情漫剧"></canvas>
     <div class="film-row">
@@ -533,6 +544,8 @@ button{font-family:inherit;cursor:pointer}
       <button class="btn ghost" id="video">导出视频</button>
       <button class="btn ghost" id="comicOpenGacha">查看扭蛋机</button>
     </div>
+    <button class="btn ghost" type="button" id="backToAnime">返回动漫样片</button>
+    </section>
   </div>
 </div>
 
@@ -1191,7 +1204,7 @@ button{font-family:inherit;cursor:pointer}
     $('#dTitle').value = ''; $('#dBody').value = ''; $('#tour').value='';
     $('#composeTitle').textContent = '今天的心情';
     setComposeDate(new Date());
-    $('#btnPublish').textContent = '保存并生成漫剧';
+    $('#btnPublish').textContent = '保存并看漫剧';
     $('#btnCancelEdit').classList.add('hidden');
     hideAIHelp();
     renderImgPick();
@@ -1265,7 +1278,7 @@ button{font-family:inherit;cursor:pointer}
     $('#dTitle').value = d.title || ''; $('#dBody').value = d.body || '';
     $('#composeTitle').textContent = '编辑日记';
     setComposeDate(new Date(d.ts));
-    $('#btnPublish').textContent = '保存并更新漫剧';
+    $('#btnPublish').textContent = '更新并看漫剧';
     $('#btnCancelEdit').classList.remove('hidden');
     hideAIHelp();
     renderImgPick();
@@ -1523,7 +1536,7 @@ button{font-family:inherit;cursor:pointer}
       }
       if (ui.tab === 'mine') $('#feedList').innerHTML = '<div class="empty"><b>还没有日记</b>点击「写日记」，记录今天的心情。</div>';
       else if (ui.tab === 'friends') $('#feedList').innerHTML = '<div class="empty"><b>好友动态是空的</b>还没有好友，或者好友只把日记设为了「仅自己可见」<br><button class="btn ghost sm" type="button" data-act="open-friends">去添加好友</button></div>';
-      else $('#feedList').innerHTML = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开保存并生成漫剧，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
+      else $('#feedList').innerHTML = '<div class="empty"><b>公开广场静悄悄的</b>还没有人公开日记，要不要来做第一个？<br><button class="btn ghost sm" type="button" data-act="go-mine">去写日记</button></div>';
       return;
     }
     $('#feedList').innerHTML = list.map(function (d) { return diaryCard(d, u); }).join('');
@@ -2190,7 +2203,8 @@ button{font-family:inherit;cursor:pointer}
     },true);
   }
   function closeComicModal() { film.close(); }
-  $('#comicOpenGacha').onclick = function () { closeComicModal(); openGachaModal(); };
+  $('#previewDemo').onclick = function () { film.open(null); };
+  $('#animeGacha').onclick = $('#comicOpenGacha').onclick = function () { closeComicModal(); openGachaModal(); };
 
   /* ================= 专属情绪扭蛋机 & 月度总结 ================= */
   var gachaY = new Date().getFullYear(), gachaM = new Date().getMonth();
@@ -2303,6 +2317,7 @@ button{font-family:inherit;cursor:pointer}
     }
     if (route==='#friends') switchTab('friends');
     editing(!['#mine','#book','#film','#friends','#gacha','#public','#calendar','#account'].includes(route));
+    if (route === '#demo') film.open(null);
     if (route === '#film' && target && canView(me(), target)) openComicModal(target);
     if (route === '#gacha') openGachaModal();
     if (route === '#public') {

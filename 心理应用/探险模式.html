@@ -10,7 +10,7 @@
 </head>
 <body>
 <script src="portal.js"></script>
-<script src="travel-scenes.js"></script>
+<script src="journeys.js"></script>
 <header class="topbar">
   <div class="nav-actions">
     <a class="back-home" href="桌宠.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5 3 12l7 7M3 12h18"/></svg>返回桌宠</a>
@@ -27,31 +27,21 @@
   <section class="stage" id="stageArea" tabindex="-1">
     <header class="heading">
       <div><div id="location"></div><h1 id="sceneName"></h1></div>
-      <div class="weather" id="weather"></div>
+      <span id="episode"></span>
       <button type="button" class="pill" id="nextSpot">下一站 →</button>
     </header>
-    <div class="journey">
-      <section id="cinema" aria-label="景区动画和线索">
-        <div id="view">
-          <canvas aria-hidden="true"></canvas>
-          <div id="hotspots"></div>
-          <div id="subtitle"></div>
+    <section id="cinema" aria-label="旅行短片">
+      <video controls playsinline preload="metadata" id="journeyFilm"></video>
+      <p id="filmError" role="alert" hidden>影片加载失败，请检查 assets/cinema 中的 MP4 文件。</p>
+      <div class="brief">
+        <div><strong>看完 16 秒短片，推理故事结局</strong><p id="brief"></p></div>
+        <div class="film-actions">
+          <button class="pill" type="button" id="startFilm">播放影片</button>
+          <button class="pill primary" type="button" id="resumeQuiz" hidden>继续推理</button>
+          <button class="pill" type="button" id="readEnding" hidden>重读故事</button>
         </div>
-        <div class="controls">
-          <button type="button" data-play><svg viewBox="0 0 24 24" aria-hidden="true"><path class="pause" d="M8 5v14M16 5v14"/><path class="play" d="M6 4v16l13-8z"/></svg></button>
-          <button type="button" data-rewind aria-label="重播场景" title="重播场景"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg></button>
-          <input type="range" aria-label="播放位置（秒）" min="0" max="24" step=".1" value="0">
-          <output id="clock">00:00 / 00:24</output>
-          <button class="hide-spots" aria-pressed="false" type="button" title="隐藏线索和字幕，欣赏风景">纯景</button>
-        </div>
-        <div class="clue-strip">
-          <strong id="clueCount"></strong>
-          <p id="clueText" aria-live="polite"></p>
-        </div>
-      </section>
-      <aside id="locks" aria-label="解谜区"></aside>
-    </div>
-    <div id="letters"></div>
+      </div>
+    </section>
   </section>
   <section id="allSpots">
     <div class="shelf-title">
@@ -75,6 +65,34 @@
   </details>
   <button type="button" class="pill reset" id="resetAdv">重置探险进度</button>
 </main>
+<dialog id="deduction" aria-labelledby="prompt">
+  <button class="dismiss" aria-label="暂时退出推理">×</button>
+  <small id="quizStep"></small>
+  <h2 id="prompt" tabindex="-1"></h2>
+  <div id="choices"></div>
+  <p id="hint" role="status"></p>
+  <button class="pill" id="checkAgain">回看关键片段</button>
+</dialog>
+<dialog id="ending" aria-labelledby="endingTitle">
+  <button class="dismiss" aria-label="关闭故事">×</button>
+  <img id="endingCover" alt="">
+  <div class="entry-inner">
+    <small id="author"></small>
+    <h2 id="endingTitle"></h2>
+    <p id="entry" class="diary-body"></p>
+    <p id="quote" class="diary-quote"></p>
+    <section id="companion" hidden>
+      <h3 id="fromWho"></h3><p class="diary-body" id="fromBody"></p>
+      <a class="pill" id="respond">给作者留言</a>
+    </section>
+    <div class="diary-actions">
+      <button class="pill" id="like"></button>
+      <button class="pill" id="fav"></button>
+      <button class="pill" id="inspire" data-action="inspire">写下感想</button>
+      <button class="pill primary" id="onward">下一站 →</button>
+    </div>
+  </div>
+</dialog>
 <div class="modal hidden" id="inspireModal" role="dialog" aria-modal="true" aria-labelledby="inspTitleHead">
   <div class="modal-card">
     <h3 id="inspTitleHead">借一缕旅人的灵感</h3>
@@ -132,203 +150,20 @@
     { region: '高地', title: '星台校准' }
   ];
 
-  var SPOTS = [
-    {
-      id: 'snow', region: '东北 · 长白山雪乡', title: '雪夜古亭', scene: 'snow',
-      weather: '冬夜 · 飘雪 · -18℃', brief: '风雪夜的木亭里留着一盏未亮的灯笼，找到线索点亮它。',
-      earthLevel: 0,
-      clues: [
-        { id: 'c1', label: '石桌上的热茶', text: '茶杯还留有余温，杯底压着半张纸条：第一盏，是「冬日里最暖的光」。' },
-        { id: 'c2', label: '亭柱上的松枝', text: '挂着一枚松果铃铛，背面刻着：第二盏，是「雪中常青的树」。' },
-        { id: 'c3', label: '檐角冰凌', text: '冰凌折射出微光，上面写着：第三盏，是「挂在夜空的弯钩」。' },
-        { id: 'c4', label: '石阶上的旧诗签', text: '半张诗签被雪打湿：「日暮苍山远，____白屋贫。」' }
-      ],
-      stages: [
-        { prompt: '按纸条顺序点亮三盏灯笼，让亭子亮起来。', options: ['火', '雪', '松', '海', '月'], answer: ['火', '松', '月'], wrong: '灯笼晃了一下，没有亮。再看看三张纸条的顺序～' },
-        { prompt: '亭匾缺了一个词，补全诗句：「日暮苍山远，____白屋贫」', options: ['天寒', '春暖', '月明', '风轻'], answer: ['天寒'], wrong: '亭匾上的灰簌簌落下来，好像不对……' },
-        { prompt: '最后一步：把三盏灯调成能融雪的颜色。', options: ['暖橘', '冷蓝', '灰白'], answer: ['暖橘'], wrong: '亭子里更冷了，换一种暖一点的光试试。' }
-      ],
-      diaryAuthor: '旅人 · 林屿', diaryTitle: '《在长白山雪亭等一场日出》', diaryMood: '被点亮', likes: 128,
-      diaryQuote: '当亭子里的暖灯亮起来时，我忽然觉得那些攒在心里的烦恼也跟着融化了。',
-      diaryBody: '零下二十度的夜晚，其实并没有想象中那么冷。当亭子里的暖灯亮起来时，我忽然觉得那些攒在心里的烦恼也跟着融化了。把这份金色勇气留给下一位来到这里的人！'
-    },
-    {
-      id: 'lake', region: '江南 · 西湖苏堤', title: '烟雨画舫', scene: 'lake',
-      weather: '春雨 · 薄雾 · 19℃', brief: '细雨蒙蒙的湖畔画舫，藏着一封带诗句密码的茶香信笺。',
-      earthLevel: 2,
-      clues: [
-        { id: 'c1', label: '船头龙井茶罐', text: '茶罐上写着：春水初生，堤上柳绿，取字「春」。' },
-        { id: 'c2', label: '雕花窗棂', text: '窗纸上画着苏东坡的背影，旁注：苏公筑堤，取「苏」「堤」二字。' },
-        { id: 'c3', label: '船桨刻痕', text: '清晨第一缕阳光照进画舫，取字「晓」。' },
-        { id: 'c4', label: '舱壁上的诗笺', text: '「欲把西湖比西子，淡妆浓抹总相宜。」' }
-      ],
-      stages: [
-        { prompt: '把线索字排成画舫舱门的四字密码。', options: ['苏', '堤', '春', '晓', '雪'], answer: ['苏', '堤', '春', '晓'], wrong: '舱门轻轻响了一声又合上了，字的顺序好像不对。' },
-        { prompt: '诗句补全：「欲把西湖比西子，____」', options: ['淡妆浓抹总相宜', '一行白鹭上青天', '万条垂下绿丝绦'], answer: ['淡妆浓抹总相宜'], wrong: '湖上的雾更浓了，诗笺上的字在躲你。' },
-        { prompt: '画舫船头的灯笼该朝哪边挂，才能接住第一缕晨光？', options: ['船头朝东', '船头朝西', '船头朝北'], answer: ['船头朝东'], wrong: '灯笼晃了晃，没有接住光。想想太阳从哪边升起～' }
-      ],
-      diaryAuthor: '旅人 · 晚晴', diaryTitle: '《雨落西湖，心也跟着慢下来》', diaryMood: '慢慢平静', likes: 96,
-      diaryQuote: '原来允许自己慢下来，是一件这么治愈的事。',
-      diaryBody: '本来因为工作焦虑得睡不着，结果一走进苏堤的雨雾里，听着船桨划开水面的声音，突然就不慌了。原来允许自己慢下来，是一件这么治愈的事。'
-    },
-    {
-      id: 'city', region: '西北 · 长安古城夜市', title: '花灯机关坊', scene: 'city',
-      weather: '上元夜 · 灯火 · 8℃', brief: '灯火通明的古街摊位上，四象花灯需要按古礼顺序点亮。',
-      earthLevel: 3,
-      clues: [
-        { id: 'c1', label: '摊主手账', text: '口诀：东方青龙启春，南方朱雀承夏，西方白虎归秋，北方玄武守冬。' },
-        { id: 'c2', label: '鼓楼报时牌', text: '牌上提示：四季轮转，从春启始，至冬收官。' },
-        { id: 'c3', label: '灯谜花签', text: '「一夜鱼龙舞」打一节日，谜底是「元宵」。' },
-        { id: 'c4', label: '糖画摊木牌', text: '十二生肖排第一的，是「鼠」。' }
-      ],
-      stages: [
-        { prompt: '按「春 → 夏 → 秋 → 冬」的四象顺序点亮花灯。', options: ['青龙', '朱雀', '白虎', '玄武'], answer: ['青龙', '朱雀', '白虎', '玄武'], wrong: '花灯忽明忽暗，四季的顺序乱啦。' },
-        { prompt: '灯谜摊主拦住你：「一夜鱼龙舞」，打一节日。', options: ['元宵节', '中秋节', '端午节'], answer: ['元宵节'], wrong: '摊主笑着摇头：「再想想，是一夜灯火的那个节日。」' },
-        { prompt: '最后一盏灯上的小机关：十二生肖排第一的是谁？', options: ['鼠', '牛', '虎'], answer: ['鼠'], wrong: '小机关“咔哒”一声卡住了。' }
-      ],
-      diaryAuthor: '旅人 · 阿哲', diaryTitle: '《长安夜市的糖画与烟火气》', diaryMood: '暖乎乎的', likes: 74,
-      diaryQuote: '人间烟火最抚凡人心，今天也是很棒的一天！',
-      diaryBody: '一个人逛夜市原本有点孤单，但看见街边老爷爷认真画糖画的样子，忍不住买了一只小兔子。人间烟火最抚凡人心，今天也是很棒的一天！'
-    },
-    {
-      id: 'island', region: '东南 · 鼓浪屿灯塔', title: '潮汐灯塔', scene: 'island',
-      weather: '海风 · 退潮 · 23℃', brief: '海风吹过礁石，灯塔信号台等待你输入正确的光脉冲暗号。',
-      earthLevel: 10,
-      clues: [
-        { id: 'c1', label: '贝壳风铃', text: '风铃敲出节奏：短响一下，长鸣一下。' },
-        { id: 'c2', label: '航海日志', text: '日志最后一行写着：接着再短响两下，就是「平安归航」的信号。' },
-        { id: 'c3', label: '灯塔铜牌', text: '涨潮时雾灯先亮，退潮时主灯先亮。' },
-        { id: 'c4', label: '老船长的话', text: '长光代表「平安」，短光代表「我在」。' }
-      ],
-      stages: [
-        { prompt: '输入灯塔的四段光脉冲暗号。', options: ['• 短光', '— 长光'], answer: ['• 短光', '— 长光', '• 短光', '• 短光'], allowRepeat: true, wrong: '海风把灯语吹散了，再对一遍风铃和日志的顺序～' },
-        { prompt: '老船长问：长光代表什么？', options: ['平安', '危险', '涨潮'], answer: ['平安'], wrong: '灯塔闪了一下，老船长摇摇头。' },
-        { prompt: '现在是退潮，应该先点亮哪一盏？', options: ['主灯', '雾灯', '备用灯'], answer: ['主灯'], wrong: '雾气漫上来，灯却没有亮对。' }
-      ],
-      diaryAuthor: '旅人 · 小汐', diaryTitle: '《听海风把坏心情吹散》', diaryMood: '松一口气', likes: 112,
-      diaryQuote: '如果你此刻也有点难过，就来灯塔下听听风声吧。',
-      diaryBody: '把所有的委屈都对着大海喊出来之后，海浪居然轻轻把它们卷走了。如果你此刻也有点难过，就来灯塔下听听风声吧。'
-    },
-    {
-      id: 'desert', region: '西北 · 敦煌鸣沙山', title: '月牙泉', scene: 'desert',
-      weather: '晴 · 风沙 · 26℃', brief: '风沙掠过沙脊，月牙泉边的驼铃与星图藏着一组取水暗号。',
-      earthLevel: 7,
-      clues: [
-        { id: 'c1', label: '驼铃', text: '铃声三响：先「沙」，后「泉」，再「月」。' },
-        { id: 'c2', label: '泉边石碑', text: '月牙泉形如一弯新月，取「月」。' },
-        { id: 'c3', label: '沙丘星图', text: '七颗亮星连成一把勺子，是「北斗」。' },
-        { id: 'c4', label: '路口木牌', text: '沙暴来前，跟着「北极星」走。' }
-      ],
-      stages: [
-        { prompt: '按驼铃声的顺序，选出开启泉眼的三字暗号。', options: ['沙', '泉', '月', '风'], answer: ['沙', '泉', '月'], wrong: '泉眼没有动静，沙粒倒是钻进了鞋里。' },
-        { prompt: '沙丘上的七颗亮星，连起来像什么？', options: ['勺子', '镰刀', '帽子'], answer: ['勺子'], wrong: '星图暗了一下，再数数那七颗星。' },
-        { prompt: '沙暴来之前，要跟着哪颗星走？', options: ['北极星', '启明星', '流星'], answer: ['北极星'], wrong: '风沙更大了，木牌上写的不是这个。' }
-      ],
-      diaryAuthor: '旅人 · 阿岚', diaryTitle: '《在鸣沙山把烦恼埋进沙里》', diaryMood: '轻了一点', likes: 65,
-      diaryQuote: '原来有些事不用一直攥着，放一放，月牙泉还是那么亮。',
-      diaryBody: '我把说不出口的烦恼写在沙上，风一来就吹散了。原来有些事不用一直攥着，放一放，月牙泉还是那么亮。'
-    },
-    {
-      id: 'forest', region: '西南 · 西双版纳雨林', title: '雾林钟声', scene: 'forest',
-      weather: '雨后 · 虫鸣 · 24℃', brief: '潮湿的雨林里，三座音柱被藤蔓缠住，只记得一段没敲完的调子。',
-      earthLevel: 9,
-      clues: [
-        { id: 'c1', label: '青苔木牌', text: '三座音柱依次是「Do」「Re」「Mi」。' },
-        { id: 'c2', label: '竹筒风铃', text: '风一过，先响低音 Do，再响中音 Re。' },
-        { id: 'c3', label: '护林员笔记', text: '最后一下要高一点，用 Mi 收尾。' },
-        { id: 'c4', label: '树洞刻画', text: '敲击节奏是「长—短—长」。' }
-      ],
-      stages: [
-        { prompt: '按风铃的顺序敲响三座音柱。', options: ['Do', 'Re', 'Mi', 'Fa'], answer: ['Do', 'Re', 'Mi'], wrong: '音柱闷闷地响了一声，调子不对。' },
-        { prompt: '收尾的那一下，要用哪个音？', options: ['Mi', 'Do', 'Fa'], answer: ['Mi'], wrong: '林子里只回荡着半截音，再想想笔记。' },
-        { prompt: '树洞上刻的敲击节奏是哪一种？', options: ['长—短—长', '短—长—短', '长—长—短'], answer: ['长—短—长'], wrong: '节奏乱了，藤蔓又缠紧了一点。' }
-      ],
-      diaryAuthor: '旅人 · 青禾', diaryTitle: '《雨林里，我听见自己慢下来》', diaryMood: '安静', likes: 88,
-      diaryQuote: '雨林不催我，它只是安安静静地长着，我也就慢慢不急了。',
-      diaryBody: '在雨林里走了很久，鞋子和裤脚都湿透了。可当第一声钟响起来的时候，我忽然觉得心里那些乱糟糟的声音都安静了。雨林不催我，它只是安安静静地长着，我也就慢慢不急了。'
-    },
-    {
-      id: 'terrace', region: '西南 · 元阳梯田', title: '云海镜田', scene: 'terrace',
-      weather: '清晨 · 云海 · 16℃', brief: '晨雾漫过层层水田，七面水镜要按日出顺序调转，才能照出整片云海。',
-      earthLevel: 11,
-      clues: [
-        { id: 'c1', label: '田埂木牌', text: '日出之前，天边先泛「鱼肚白」。' },
-        { id: 'c2', label: '水镜刻痕', text: '接着是「橘红」，最后才「金光万丈」。' },
-        { id: 'c3', label: '阿婆的话', text: '水镜要对准「东边」，光才照得进来。' },
-        { id: 'c4', label: '稻穗挂签', text: '最后照出来的图案，是「云海」。' }
-      ],
-      stages: [
-        { prompt: '按日出时天空的颜色顺序，转动水镜。', options: ['鱼肚白', '橘红', '金光万丈', '星夜蓝'], answer: ['鱼肚白', '橘红', '金光万丈'], wrong: '水面晃了晃，颜色顺序不对，云海还没醒。' },
-        { prompt: '水镜应该对准哪一边？', options: ['东边', '西边', '北边'], answer: ['东边'], wrong: '镜面只照到一片灰蒙蒙的天。' },
-        { prompt: '所有水镜亮起后，照出的图案是什么？', options: ['云海', '星空', '森林'], answer: ['云海'], wrong: '云海散开了一条缝，再想想稻穗挂签。' }
-      ],
-      diaryAuthor: '旅人 · 阿泽', diaryTitle: '《在梯田等一场日出》', diaryMood: '期待', likes: 103,
-      diaryQuote: '原来等一场日出，也是在等自己心里那点光慢慢亮起来。',
-      diaryBody: '凌晨五点就爬上了田埂，风很凉，云很厚。我本来以为今天看不到日出了，可就在准备放弃的那一刻，第一缕金光落在了水面上。原来等一场日出，也是在等自己心里那点光慢慢亮起来。'
-    },
-    {
-      id: 'aurora', region: '东北 · 漠河北极村', title: '极光雪原', scene: 'aurora',
-      weather: '极夜 · 极光 · -30℃', brief: '极夜里的雪原上，一排彩灯要按极光出现的顺序亮起，才能唤醒藏在冰屋里的极光信。',
-      earthLevel: 1,
-      clues: [
-        { id: 'c1', label: '冰屋门牌', text: '极光先是一抹「幽绿」。' },
-        { id: 'c2', label: '雪地反光', text: '接着泛出「粉紫」。' },
-        { id: 'c3', label: '猎人笔记', text: '最亮时像一条「淡蓝」的河。' },
-        { id: 'c4', label: '冰屋温度计', text: '零下三十度，极光最盛；极光信藏在「冰屋」里。' }
-      ],
-      stages: [
-        { prompt: '按极光出现的颜色顺序点亮彩灯。', options: ['幽绿', '粉紫', '淡蓝', '火红'], answer: ['幽绿', '粉紫', '淡蓝'], wrong: '雪原暗了下来，极光躲回云里了。' },
-        { prompt: '温度计显示，极光最盛是多少度？', options: ['零下三十度', '零上十度', '零度'], answer: ['零下三十度'], wrong: '彩灯闪了一下，温度好像不对哦。' },
-        { prompt: '最后的极光信，藏在什么地方？', options: ['冰屋', '松树', '雪人'], answer: ['冰屋'], wrong: '雪原上只有风声，再找找看～' }
-      ],
-      diaryAuthor: '旅人 · 北北', diaryTitle: '《在漠河，等到了属于我的极光》', diaryMood: '被治愈', likes: 141,
-      diaryQuote: '有些光不会按时出现，但它真的会来。',
-      diaryBody: '我在雪地里站了快一个小时，手脚都冻麻了，心里一直在想“今晚是不是看不到了”。然后天边忽然绿了一下，接着整片天空都亮了起来。有些光不会按时出现，但它真的会来。'
-    }
-  ];
-
-  var state = {
-    solved: {}, progress: {}, foundClues: {}, picked: [],
-    activeId: 'snow', likes: {}, favorites: {},
-    lastClueText: '', feedback: null, justSolved: null
-  };
-
-  try {
-    var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (saved) {
-      if (saved.solved) state.solved = saved.solved;
-      if (saved.progress) state.progress = saved.progress;
-      if (saved.foundClues) state.foundClues = saved.foundClues;
-      if (saved.likes) state.likes = saved.likes;
-      if (saved.favorites) state.favorites = saved.favorites;
-      if (saved.activeId) state.activeId = saved.activeId;
-    }
-  } catch (e) {}
-
-  // 兼容旧存档：已通关但没有分步进度的景区，视为机关全部解开
-  SPOTS.forEach(function (s) {
-    if (state.solved[s.id] && !(state.progress[s.id] >= s.stages.length)) state.progress[s.id] = s.stages.length;
-  });
-
-  function save() {
-    try {
-      localStorage.setItem(KEY, JSON.stringify({
-        solved: state.solved, progress: state.progress, foundClues: state.foundClues,
-        likes: state.likes, favorites: state.favorites, activeId: state.activeId
-      }));
-    } catch (e) {}
+  const SPOTS=JOURNEYS;
+  const state={activeId:'snow',movieStamps:{},solved:{},likes:{},favorites:{}};
+  try{
+    // Preserve old stamps, favorites and in-progress puzzles separately from movie discoveries.
+    const saved=JSON.parse(localStorage.getItem(KEY));
+    if(saved)Object.assign(state,saved);
+    state.activeId=spotById(state.activeId).id;
+  }catch{}
+  function save(){
+    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
   }
-
-  function spotById(id) {
-    for (var i = 0; i < SPOTS.length; i++) if (SPOTS[i].id === id) return SPOTS[i];
-    return SPOTS[0];
-  }
-  function currentSpot() { return spotById(state.activeId); }
-  function isDone(s) { return !!state.solved[s.id]; }
-  function stageIndex(s) {
-    if (state.solved[s.id]) return s.stages.length;
-    return Math.min(state.progress[s.id] || 0, s.stages.length);
-  }
+  function spotById(id){return SPOTS.find(s=>s.id===id)||SPOTS[0];}
+  function currentSpot(){return spotById(state.activeId);}
+  function isDone(s){return !!state.movieStamps[s.id];}
   function likeCount(s) { return s.likes + (state.likes[s.id] ? 1 : 0); }
 
   /* ---------- 地球任务簿存档读取 ---------- */
@@ -369,7 +204,6 @@
       ? '已同步《地球任务簿》存档：修好 ' + done + ' / 12 处任务节点，共收集 ' + totalStars + ' / 36 颗星。点击任一关可直接打开完整版。'
       : '还没有读到《地球任务簿》的通关记录。去玩一关，回来这里就会自动同步啦～';
     earthMini.textContent = done + ' / 12';
-    renderCards();
   }
 
   /* ---------- 大厅渲染 ---------- */
@@ -396,27 +230,17 @@
 
   const byId = id => document.getElementById(id);
   const search=byId('searchSpot');
-  const thumbnails=new Map();
+
   function renderCards() {
     const q=search.value.trim().toLowerCase();
-    const results=SPOTS.filter(s=>[s.region,s.title,s.diaryTitle,s.diaryAuthor,s.weather,s.id].join(' ').toLowerCase().includes(q));
+    const results=SPOTS.filter(s=>[s.region,s.title,s.diaryTitle,s.diaryAuthor,s.brief,s.id].join(' ').toLowerCase().includes(q));
     byId('noResult').hidden=results.length>0;
     spotGrid.innerHTML=results.map(s=>`
       <button type="button" aria-pressed="${s.id===state.activeId}" class="spot-card ${isDone(s)?'done':''}" data-id="${s.id}">
-        <span class="preview"></span>
+        <img src="assets/cinema/${s.id}.jpg" class="preview" alt="">
         <span class="spot-body"><strong>${s.title}</strong><small>${s.region}</small></span>
-        <span class="badge">${isDone(s)?'已盖章':stageIndex(s)+'/3'}</span>
+        <span class="badge">${isDone(s)?'已盖章':'00:16'}</span>
       </button>`).join('');
-    for (const el of spotGrid.children) {
-      const kind=el.dataset.id;
-      if(!thumbnails.has(kind)){
-        const thumb=document.createElement('canvas');
-        thumb.width=240;thumb.height=135;
-        TravelScenes.draw(thumb,kind,16,2);
-        thumbnails.set(kind,thumb);
-      }
-      el.querySelector('.preview').append(thumbnails.get(kind));
-    }
   }
   search.oninput=renderCards;
   byId('resetSearch').onclick=()=>{search.value='';renderCards();search.focus();};
@@ -435,7 +259,8 @@
       if(e.key==='Escape'){e.preventDefault();closeInspire();}
       return;
     }
-    if(e.target.matches('input,textarea,button,a,summary') && e.key!=='Escape')return;
+    if(e.target.matches('input,textarea,button,a,summary,video') && e.key!=='Escape')return;
+    if(document.fullscreenElement)return;
     if(e.key==='/'){e.preventDefault();showMap();}
     if(e.key==='Escape'){
       e.preventDefault();
@@ -444,298 +269,142 @@
       }else if(visited.length)byId("previousSpot").click();else goHome();
     }
   });
-  const caption=byId('subtitle'), clock=byId('clock');
-  const showScene=TravelScenes.player(byId('cinema'),(line,sec)=>{
-    const time='00:'+String(sec).padStart(2,'0')+' / 00:24';
-    if(clock.value!==time)clock.value=time;
-    if(caption.textContent!==line)caption.textContent=line;
-  });
-  const clean=document.querySelector('.hide-spots');
-  clean.onclick=()=>{
-    const on=byId('cinema').classList.toggle('clean');
-    clean.setAttribute('aria-pressed',on);
-    clean.textContent=on?'解谜':'纯景';
-    clean.title=on?'显示线索和字幕':'隐藏线索和字幕，欣赏风景';
-  };
-  // Positions are expressed in the same space as travel-scenes.js.
-  const marks={
-    snow:[[364,187],[103,145],[282,91],[204,202]],
-    lake:[[204,166],[262,137],[162,190],[316,157]],
-    city:[[89,152],[257,147],[357,72],[391,180]],
-    island:[[377,142],[257,210],[341,89],[153,168]],
-    desert:[[188,168],[336,159],[322,64],[86,203]],
-    forest:[[133,149],[177,106],[318,179],[417,117]],
-    terrace:[[98,184],[303,216],[189,137],[405,140]],
-    aurora:[[282,163],[142,197],[349,130],[207,143]]
-  };
-  const reveal={
-    snow:'亭下的灯笼全亮了',lake:'船头的晨灯亮了',city:'四象花灯已点亮',island:'塔灯已发出归航信号',
-    desert:'北斗七星亮了',forest:'音柱在林间发光',terrace:'日光落在水面上',aurora:'雪地里的彩灯亮了'
-  };
-  const finalLocks={
-    snow:[202,118,'点亮灯笼'],lake:[372,98,'挂上船灯'],city:[213,90,'解开花灯'],
-    island:[337,45,'点亮塔灯'],desert:[196,72,'寻找星星'],forest:[227,170,'敲响木铃'],
-    terrace:[293,112,'映出倒影'],aurora:[205,65,'寻找来信']
-  };
-  function renderStage() {
+  const film=byId('journeyFilm'), quiz=byId('deduction'), story=byId('ending');
+  const play=byId('startFilm'), resume=byId('resumeQuiz'), book=byId('readEnding');
+  let step=0, viewed=false, roundComplete=false;
+  function updateActions(){
+    resume.hidden=!viewed||roundComplete;
+    book.hidden=!isDone(currentSpot());
+    play.textContent=film.ended?'重新观看':film.paused?'播放影片':'暂停影片';
+  }
+  function renderStage(){
+    const s=currentSpot();
     byId('previousSpot').hidden=!visited.length;
-    const s=currentSpot(), done=isDone(s), prog=stageIndex(s);
-    const seen=state.foundClues[s.id]||{};
-    const focused=document.activeElement.closest('#stageArea button');
-    const oldFocus=focused&&focused.id;
     byId('sceneName').textContent=s.title;
     byId('location').textContent=s.region;
-    byId('weather').textContent=s.weather;
-    showScene(s.id,prog,state.picked.length);
-    byId('hotspots').innerHTML=s.clues.map((c,i)=>{
-      const [x,y]=marks[s.id][i];
-      return `<button class="clue-btn${seen[c.id]?' found':''}" type="button" id="point-${i}" data-clue="${c.id}"
-       style="left:${x/4.8}%;top:${y/2.7}%" title="${c.label}" aria-label="${c.label}${seen[c.id]?'，已查看':''}">
-       <span>${seen[c.id]?'✓':i+1}</span></button>`;
-    }).join('');
-    if(prog===2 && !done) {
-      const [x,y,label]=finalLocks[s.id];
-      byId('hotspots').insertAdjacentHTML('beforeend',
-        `<button type="button" class="final-lock" id="release" style="left:${x/4.8}%;top:${y/2.7}%" data-action="check">${label}</button>`);
-      const target=byId('release');
-      target.ondragover=e=>{e.preventDefault();target.classList.add('over');};
-      target.ondragleave=()=>target.classList.remove('over');
-      target.ondrop=e=>{
-        e.preventDefault();
-        const value=e.dataTransfer.getData('application/x-adventure-choice');
-        if(!s.stages[2].options.includes(value))return;
-        state.picked=[value];target.click();
+    byId('brief').textContent=s.brief;
+    byId('episode').textContent=String(SPOTS.indexOf(s)+1).padStart(2,'0')+' / '+String(SPOTS.length).padStart(2,'0');
+    byId('filmError').hidden=true;
+    film.setAttribute('aria-label',s.title+'，16 秒探险影片');
+    film.poster='assets/cinema/'+s.id+'.jpg';
+    film.src='assets/cinema/'+s.id+'.mp4';
+    updateActions();
+  }
+  function watch(time){
+    if(time!=null)film.currentTime=time;
+    film.play().catch(err=>{if(err.name!=='AbortError')updateActions();});
+  }
+  play.onclick=()=>film.paused?watch(film.ended?0:null):film.pause();
+  film.onplay=film.onpause=updateActions;
+  film.onerror=()=>{byId('filmError').hidden=false;};
+  film.onended=async()=>{
+    const id=state.activeId;
+    viewed=true;
+    if(roundComplete){roundComplete=false;step=0;}
+    updateActions();
+    if(document.fullscreenElement===film)await document.exitFullscreen().catch(()=>{});
+    if(id===state.activeId && viewed && film.ended && !document.hidden && !document.querySelector('dialog[open]') && inspModal.classList.contains('hidden'))ask();
+  };
+  function ask(){
+    film.pause();
+    const s=currentSpot(), q=s.questions[step];
+    byId('quizStep').textContent=s.title+'  ·  推理 '+(step+1)+' / '+s.questions.length;
+    byId('prompt').textContent=q.ask;
+    byId('hint').textContent='';
+    byId('choices').replaceChildren(...q.options.map((option,i)=>{
+      const btn=document.createElement('button');
+      btn.type='button';
+      btn.textContent=option;
+      btn.onclick=()=>{
+        if(q.correct!==i){
+          btn.setAttribute('aria-invalid','true');
+          byId('hint').textContent=q.hint;
+          return;
+        }
+        step++;
+        if(step<s.questions.length){ask();return;}
+        quiz.close();
+        state.movieStamps[s.id]=true;
+        state.solved[s.id]=true;
+        roundComplete=true;
+        save();renderPassport();renderCards();renderFavShelf();updateActions();
+        reveal();
       };
+      return btn;
+    }));
+    byId('checkAgain').onclick=()=>{quiz.close();watch(q.cue);};
+    if(!quiz.open)quiz.showModal();
+    byId('prompt').focus({preventScroll:true});
+  }
+  function reveal(){
+    const s=currentSpot();
+    if(!isDone(s))return;
+    film.pause();
+    byId('endingCover').src='assets/cinema/'+s.id+'.jpg';
+    byId('author').textContent=s.diaryAuthor+'  ·  '+s.region;
+    byId('endingTitle').textContent=s.diaryTitle;
+    byId('entry').textContent=s.diaryBody;
+    byId('quote').textContent=s.diaryQuote;
+    const extra=readStory(s.id);
+    byId('companion').hidden=!extra;
+    if(extra){
+      byId('fromWho').textContent=extra.author+' · '+(extra.entry.title||'旅行记忆');
+      byId('fromBody').textContent=extra.entry.body;
+      byId('respond').href='写日记.html?story='+encodeURIComponent(storyId)+'#public';
     }
-    byId('clueCount').textContent='线索 '+s.clues.filter(c=>seen[c.id]).length+' / 4';
-    byId('clueText').textContent=state.lastClueText || (done?reveal[s.id]+'，印章已收集。':'点画面里的发光标记，找出旅人藏起的提示。');
-    let puzzle;
-    if(done) {
-      puzzle=`<div class="stamp-seal">已抵达<br>${s.title}</div><h2>三道机关已解开</h2>
-        <p>${reveal[s.id]}。</p>
-        <button class="pill primary" type="button" id="readLetter">打开旅人日记</button>
-        <button class="pill" type="button" id="again">再玩一次</button>`;
-    } else {
-      const stage=s.stages[prog];
-      const steps=s.stages.map((_,i)=>`<i class="${prog>=i?'lit':''}"></i>`).join('');
-      const opts=stage.options.map((opt,i)=>`<button type="button" class="puz-btn" id="choice-${i}" data-opt="${opt}" aria-pressed="${state.picked.includes(opt)}">${opt}</button>`).join('');
-      const slots=stage.answer.map((_,i)=>`<span class="${state.picked[i]?'has':''}">${state.picked[i]||'·'}</span>`).join('');
-      const fb=state.feedback;
-      puzzle=`<div class="stepper"><strong>机关 0${prog+1} / 03</strong>${steps}</div>
-        <h2 class="puzzle-prompt">${stage.prompt}</h2>
-        <div class="puzzle-opts">${opts}</div>
-        <div class="seq-display" aria-label="已选答案">${slots}</div>
-        <div class="foot-actions"><button type="button" class="pill primary" id="verify" data-action="check">验证机关</button>
-          <button type="button" class="pill" id="clearAnswer" data-action="clear">重选</button></div>
-        <div class="puz-feedback ${fb?(fb.ok?'good':'bad'):''}">${fb&&!fb.ok?fb.text:prog===2?'选好后，点画面中的「'+finalLocks[s.id][2]+'」。也可以把答案拖到那里。':fb?fb.text:s.brief}</div>`;
-    }
-    byId('locks').innerHTML=puzzle;
-    if(prog===2 && !done) {
-      byId('locks').querySelectorAll('.puz-btn').forEach(option=>{
-        option.draggable=true;
-        option.ondragstart=e=>e.dataTransfer.setData('application/x-adventure-choice',option.dataset.opt);
-      });
-    }
-    if(done) {
-      byId('readLetter').onclick=()=>byId('letters').scrollIntoView({block:'center',behavior:reduced.matches?'instant':'smooth'});
-      byId('again').onclick=()=>{
-        if(!confirm('重新挑战这一站？本次印章会暂时收起，点赞和收藏会保留。'))return;
-        delete state.solved[s.id];delete state.foundClues[s.id];delete state.progress[s.id];
-        selectSpot(s.id,true);
-      };
-    }
-    if(oldFocus && !focused.isConnected) (byId(oldFocus)||byId('readLetter')||byId('choice-0'))?.focus({preventScroll:true});
-    // 日记区
-    var diaryHtml = '';
-    if (done) {
-      var liked = !!state.likes[s.id];
-      var faved = !!state.favorites[s.id];
-      diaryHtml = '<div class="diary-unlock">' +
-        '<div class="diary-top"><span class="diary-mood">' + s.diaryMood + '</span><span class="tag">旅人日记 · 已解锁</span></div>' +
-        '<h4>' + s.diaryTitle + '</h4>' +
-        '<div class="diary-author">作者：' + s.diaryAuthor + '</div>' +
-        '<div class="diary-quote">“' + s.diaryQuote + '”</div>' +
-        '<p class="diary-body">' + s.diaryBody + '</p>' +
-        '<div class="diary-actions">' +
-          '<button type="button" class="d-act' + (liked ? ' on' : '') + '" data-action="like">' + (liked ? '已点赞' : '点赞') + ' ' + likeCount(s) + '</button>' +
-          '<button type="button" class="d-act fav' + (faved ? ' on' : '') + '" data-action="fav">' + (faved ? '已收藏' : '收藏') + '</button>' +
-          '<button type="button" class="d-act primary" data-action="inspire">带入灵感去写日记</button>' +
-        '</div></div>';
-    }
-    const letters=byId('letters');
-    letters.innerHTML=diaryHtml;
-    var story=readStory(s.id);
-    if(story) {
-      var panel=document.createElement('div');
-      panel.className='diary-unlock';
-      var heading=document.createElement('h4');
-      heading.textContent=story.author+' · '+(story.entry.title||'旅行记忆');
-      var text=document.createElement('p');
-      text.className='diary-body';
-      text.textContent=done ? story.entry.body : '解开机关，再回到这篇日记，给作者留一句话吧。';
-      panel.append(heading,text);
-      if(done){
-        var respond=document.createElement('a');
-        respond.className='pill primary';
-        respond.href='写日记.html?story='+encodeURIComponent(storyId)+'#public';
-        respond.textContent='去给 '+story.author+' 留言';
-        panel.append(respond);
-      } else {
-        var back=document.createElement('a');
-        back.className='pill';
-        back.href='写日记.html?story='+encodeURIComponent(storyId)+'#public';
-        back.textContent='返回原日记';
-        panel.append(back);
-      }
-      letters.prepend(panel);
-    }
+    updateLikes();
+    story.showModal();
+    story.scrollTop=0;
+  }
+  function updateLikes(){
+    const s=currentSpot();
+    byId('like').textContent=(state.likes[s.id]?'已点赞 ':'点赞 ')+likeCount(s);
+    byId('fav').textContent=state.favorites[s.id]?'已收藏':'收藏';
+    byId('like').setAttribute('aria-pressed',!!state.likes[s.id]);
+    byId('fav').setAttribute('aria-pressed',!!state.favorites[s.id]);
+  }
+  for (const [id,field] of [['like','likes'],['fav','favorites']]){
+    byId(id).onclick=()=>{
+      state[field][state.activeId]=!state[field][state.activeId];
+      save();updateLikes();renderFavShelf();
+    };
+  }
+  byId('inspire').onclick=()=>{story.close();openInspire(currentSpot());};
+  byId('onward').onclick=()=>{story.close();byId('nextSpot').click();};
+  resume.onclick=ask;
+  book.onclick=reveal;
+  for(const dialog of [quiz,story]){
+    dialog.querySelector('.dismiss').onclick=()=>dialog.close();
+    dialog.addEventListener('click',e=>{
+      if(e.target!==dialog)return;
+      const r=dialog.getBoundingClientRect();
+      if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom)dialog.close();
+    });
   }
 
-  function renderAll() {
-    renderPassport();
-    renderFavShelf();
-    renderCards();
-    renderStage();
-  }
-
-  /* ---------- 交互 ---------- */
-  function selectSpot(id, scroll, returning=false) {
+  function selectSpot(id,scroll,returning=false){
     if(!returning && state.activeId!==id)visited.push(state.activeId);
-    state.activeId = id;
-    // Keep the URL in step with the map so opening the same search result twice also works.
+    film.pause();quiz.close();story.close();
+    state.activeId=spotById(id).id;
+    step=0;viewed=false;roundComplete=false;
     if(location.hash!=='#'+id){
       try {history.replaceState(null,'','#'+id);} catch(e){}
     }
-    if(byId('cinema').classList.contains('clean'))clean.click();
-    state.picked = [];
-    state.lastClueText = '';
-    state.feedback = null;
-    save();
-    renderAll();
-    if (scroll) {
-      var el = document.getElementById('stageArea');
-      el.focus({preventScroll:true});
-      el.scrollIntoView({ behavior: reduced.matches?'instant':'smooth', block: 'start' });
+    save();renderCards();renderStage();
+    if(scroll){
+      stageArea.focus({preventScroll:true});
+      stageArea.scrollIntoView({behavior:reduced.matches?'instant':'smooth',block:'start'});
     }
   }
-
-  spotGrid.addEventListener('click', function (e) {
-    var card = e.target.closest('.spot-card');
-    if (!card) return;
-    selectSpot(card.getAttribute('data-id'), true);
-  });
-
-  favList.addEventListener('click', function (e) {
-    var chip = e.target.closest('.fav-chip');
-    if (!chip) return;
-    selectSpot(chip.getAttribute('data-spot'), true);
-  });
-
-  stageArea.addEventListener('click', function (e) {
-    var s = currentSpot();
-
-    var cb = e.target.closest('.clue-btn');
-    if (cb) {
-      var cid = cb.getAttribute('data-clue');
-      state.foundClues[s.id] = state.foundClues[s.id] || {};
-      state.foundClues[s.id][cid] = true;
-      var found = null;
-      for (var i = 0; i < s.clues.length; i++) if (s.clues[i].id === cid) found = s.clues[i];
-      state.lastClueText = found ? found.label + ' · ' + found.text : '';
-      state.feedback = null;
-      save();
-      renderStage();
-      renderCards();
-      return;
-    }
-
-    var pb = e.target.closest('.puz-btn');
-    if (pb) {
-      if (isDone(s)) return;
-      var stage = s.stages[stageIndex(s)];
-      if (!stage) return;
-      var val = pb.getAttribute('data-opt');
-      if(state.picked.length===stage.answer.length && state.feedback && !state.feedback.ok)state.picked=[];
-      if (stage.answer.length === 1) {
-        state.picked = [val];
-      } else {
-        if (!stage.allowRepeat && state.picked.indexOf(val) >= 0) return;
-        if (state.picked.length < stage.answer.length) state.picked.push(val);
-      }
-      state.feedback = null;
-      renderStage();
-      return;
-    }
-
-    var act = e.target.closest('[data-action]');
-    if (!act) return;
-    var action = act.getAttribute('data-action');
-
-    if (action === 'clear') {
-      state.picked = [];
-      state.feedback = null;
-      renderStage();
-      return;
-    }
-
-    if (action === 'check') {
-      if (isDone(s)) return;
-      var idx = stageIndex(s);
-      var cur = s.stages[idx];
-      if (!cur) return;
-      if (state.picked.length !== cur.answer.length) {
-        state.feedback = { ok: false, text: '请先选好答案，再验证机关。' };
-        renderStage();
-        return;
-      }
-      var ok = state.picked.every(function (v, i) { return v === cur.answer[i]; });
-      if (ok) {
-        state.progress[s.id] = idx + 1;
-        state.picked = [];
-        if (state.progress[s.id] >= s.stages.length) {
-          state.solved[s.id] = true;
-          state.justSolved = s.id;
-          state.feedback = { ok: true, text: '三道机关全部解开！印章已盖好，旅人日记解锁啦～' };
-          save();
-          renderAll();
-          setTimeout(function () { if (state.justSolved === s.id) { state.justSolved = null; renderPassport(); } }, 800);
-        } else {
-          state.feedback = { ok: true, text: idx===0?reveal[s.id]+'。':'只剩最后一道机关。' };
-          save();
-          renderStage();
-          renderCards();
-          renderPassport();
-        }
-      } else {
-        var foundN = s.clues.filter(function (c) { return state.foundClues[s.id] && state.foundClues[s.id][c.id]; }).length;
-        var tip = cur.wrong || '机关没有反应，再看看线索～';
-        if (foundN < s.clues.length) tip += '（场景里还有 ' + (s.clues.length - foundN) + ' 条线索没看哦）';
-        state.feedback = { ok: false, shake: true, text: tip };
-        renderStage();
-      }
-      return;
-    }
-
-    if (action === 'like') {
-      state.likes[s.id] = !state.likes[s.id];
-      save();
-      renderStage();
-      return;
-    }
-
-    if (action === 'fav') {
-      state.favorites[s.id] = !state.favorites[s.id];
-      save();
-      renderFavShelf();
-      renderStage();
-      return;
-    }
-
-    if (action === 'inspire') {
-      openInspire(s);
-      return;
-    }
-  });
+  spotGrid.onclick=e=>{
+    const card=e.target.closest('.spot-card');
+    if(card)selectSpot(card.dataset.id,true);
+  };
+  favList.onclick=e=>{
+    const chip=e.target.closest('[data-spot]');
+    if(!chip)return;
+    selectSpot(chip.dataset.spot,true);reveal();
+  };
 
   /* ---------- 灵感小票 ---------- */
   var inspModal = document.getElementById('inspireModal');
@@ -761,7 +430,7 @@
     setTimeout(function () { inspTitle.focus(); }, 30);
   }
 
-  function closeInspire() { inspModal.classList.add('hidden'); document.querySelector('[data-action=inspire]')?.focus(); }
+  function closeInspire() { inspModal.classList.add('hidden'); book.focus(); }
 
   function copyText(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -812,41 +481,25 @@
     carryToDiary('adventure',title,body);
   });
 
-  /* ---------- 地球进度刷新 ---------- */
-  document.getElementById('btnSyncEarth').addEventListener('click', function () {
-    renderEarth();
-    renderStage();
-    toast('已重新读取《地球任务簿》进度～');
-  });
-  window.addEventListener('storage', function (ev) {
-    if (ev.key === EARTH_KEY) { renderEarth(); renderStage(); }
-  });
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) { renderEarth(); renderStage(); }
-  });
-
-  /* ---------- 重置 ---------- */
-  document.getElementById('resetAdv').addEventListener('click', function () {
-    if (!window.confirm('确定要清空探险模式的印章、机关进度、点赞和收藏吗？《地球任务簿》的存档不会受影响。')) return;
-    state.solved = {}; state.progress = {}; state.foundClues = {}; state.picked = [];
-    state.likes = {}; state.favorites = {}; state.activeId = 'snow'; visited.length=0;
-    state.lastClueText = ''; state.feedback = null; state.justSolved = null;
-    save();
-    renderAll();
-    if(!location.search && location.hash) {
-      try {history.replaceState(null,'',location.pathname);} catch(e){}
-    }
-    toast('探险进度已重置，可以重新出发啦～');
-  });
-
-  renderEarth();
-  renderAll();
-  var target=location.hash.slice(1);
+  byId('btnSyncEarth').onclick=()=>{renderEarth();toast('已重新读取地球任务簿进度');};
+  window.addEventListener('storage',e=>{if(e.key===EARTH_KEY)renderEarth();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)film.pause();else renderEarth();});
+  byId('resetAdv').onclick=()=>{
+    if(!window.confirm('确定要清空探险模式的印章、推理进度、点赞和收藏吗？《地球任务簿》的存档不会受影响。'))return;
+    Object.assign(state,{movieStamps:{},solved:{},progress:{},foundClues:{},likes:{},favorites:{}});
+    visited.length=0;search.value='';
+    renderPassport();renderFavShelf();selectSpot('snow',true,true);
+    toast('探险进度已重置');
+  };
+  renderEarth();renderPassport();renderFavShelf();
+  const target=location.hash.slice(1);
+  if(SPOTS.some(s=>s.id===target))state.activeId=target;
+  renderStage();renderCards();save();
   window.addEventListener('hashchange',()=> {
     const id=location.hash.slice(1);
     if(SPOTS.some(s=>s.id===id))selectSpot(id,true);
   });
-  if (SPOTS.some(function(s){return s.id===target;})) selectSpot(target,true,true);
+
 })();
 </script>
 </body>
