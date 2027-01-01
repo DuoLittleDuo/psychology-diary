@@ -162,14 +162,17 @@ internal sealed class DesktopPet : Window
     }
 
     [STAThread] public static int Main(string[] args){
-        bool check=args.Length>1 && args[1]=="--check";
+        // An unpacked copy can start directly, without a machine-specific shortcut.
+        bool check=Array.IndexOf(args,"--check")>=0;
+        string folder=args.Length==0 || args[0]=="--check"
+            ? AppDomain.CurrentDomain.BaseDirectory : args[0];
         bool unique;
         // A second launch brings the same pet back, even if it was dragged off screen.
         using (var recall=new EventWaitHandle(false,EventResetMode.AutoReset,
                                               "Local\\XiaoQiuDiaryDesktopPetRecall",out unique)) {
             if(!unique && !check){recall.Set();return 0;}
             try {
-                var pet=new DesktopPet(args[0]);
+                var pet=new DesktopPet(folder);
                 if(check){
                     var origin=new Point(pet.Left,pet.Top);
                     pet.start=new Point(70,70);
