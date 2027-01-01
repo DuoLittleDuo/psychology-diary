@@ -246,6 +246,7 @@
   byId('resetSearch').onclick=()=>{search.value='';renderCards();search.focus();};
   const reduced=matchMedia('(prefers-reduced-motion:reduce)');
   function showMap() {
+    film.pause();
     search.focus({preventScroll:true});
     byId('allSpots').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});
   }
@@ -483,7 +484,7 @@
 
   byId('btnSyncEarth').onclick=()=>{renderEarth();toast('已重新读取地球任务簿进度');};
   window.addEventListener('storage',e=>{if(e.key===EARTH_KEY)renderEarth();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)film.pause();else renderEarth();});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderEarth();});
   byId('resetAdv').onclick=()=>{
     if(!window.confirm('确定要清空探险模式的印章、推理进度、点赞和收藏吗？《地球任务簿》的存档不会受影响。'))return;
     Object.assign(state,{movieStamps:{},solved:{},progress:{},foundClues:{},likes:{},favorites:{}});

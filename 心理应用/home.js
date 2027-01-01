@@ -181,11 +181,19 @@ $('#send').onsubmit=e=>{
 };
 // A quiet bell pattern. Only start audio after the visitor has asked for it.
 let audio,beat;
-$('#music').onclick=async function(){
-  if(audio){
-    clearInterval(beat);await audio.close();audio=null;
-    this.setAttribute('aria-pressed','false');this.title='播放背景音乐';return;
-  }
+function stopHomeMusic(){
+  if(!audio)return;
+  clearInterval(beat);
+  const previous=audio;
+  audio=null;
+  previous.close();
+  $('#music').setAttribute('aria-pressed','false');
+  $('#music').title='播放背景音乐';
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopHomeMusic();});
+addEventListener('pagehide',stopHomeMusic);
+$('#music').onclick=function(){
+  if(audio)return stopHomeMusic();
   audio=new AudioContext();
   let step=0;
   const melody=[0,7,14,16,19,16,14,7,-3,4,9,12,16,14,12,7,-5,2,7,11,14,19,14,11,-7,0,5,9,12,14,9,5];
@@ -209,8 +217,14 @@ const sheet=$('#sheet');
 let frame=sheet.querySelector('iframe');
 const pagePattern=/^(写日记|拼贴手账|探险模式|专注模式)\.html(?:[?#][a-zA-Z0-9=?&#_-]+)?$/;
 let exitTimer;
+function pauseSheet(){
+  // A fading iframe is still visible to the browser until it is removed.
+  if(sheet.open)frame.contentWindow?.postMessage({app:'xq',action:'pause-media'},'*');
+}
 function openPage(url){
   if(!pagePattern.test(url))return;
+  stopHomeMusic();
+  pauseSheet();
   $('#map').hidePopover();
   menu.hidePopover();
   document.body.classList.add('travel');
@@ -232,6 +246,7 @@ function openPage(url){
 }
 function dismiss(){
   if (!sheet.open || !document.body.classList.contains('travel')) return;
+  pauseSheet();
   sheet.classList.remove('ready');
   document.body.classList.remove('travel','writing');
   exitTimer=setTimeout(()=>{

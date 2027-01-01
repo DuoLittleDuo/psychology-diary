@@ -299,7 +299,6 @@ function createDiaryFilm({save, toast, getAIConfig, ballMeta, moodOf, me}) {
     mp4.target='_blank';
     mp4.rel='noopener';
   }
-  document.addEventListener('visibilitychange',()=>{if(document.hidden)anime.pause();});
   anime.onerror=()=>{ $('animeNote').textContent='样片加载失败，请检查视频文件，或下载后播放。'; };
   function open(d, create=false){
     close();
