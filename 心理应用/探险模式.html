@@ -158,9 +158,7 @@
     if(saved)Object.assign(state,saved);
     state.activeId=spotById(state.activeId).id;
   }catch{}
-  function save(){
-    try{localStorage.setItem(KEY,JSON.stringify(state));}catch{}
-  }
+  const save=createProgressSaver(KEY,state,'探险进度',document.getElementById('ending'));
   function spotById(id){return SPOTS.find(s=>s.id===id)||SPOTS[0];}
   function currentSpot(){return spotById(state.activeId);}
   function isDone(s){return !!state.movieStamps[s.id];}

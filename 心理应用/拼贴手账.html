@@ -979,7 +979,7 @@ body.drawer-open #viewApp .layout{padding-right:462px}
                   <li><b>仅好友可见</b>：只有互为好友的人能看到并评论。</li>
                   <li><b>全部公开</b>：所有人都能在「公开广场」看到并评论。</li>
                 </ul>
-                <p class="tips-note">原型里的权限校验在前端完成，只用于演示规则；正式上线必须由后端在接口层校验，否则数据仍可能被抓包读取。</p>
+                <p class="tips-note" data-privacy-note>离线演示只在本地筛选记录。请勿填写真实敏感信息。</p>
               </div>
             </div>
             <div class="nest-sec">
@@ -1370,6 +1370,11 @@ var ANIMAL_FACES = {
   }
 
   function load() {
+    if (window.XQCloud) {
+      const record = JSON.parse(window.XQCloud.storage.getItem(KEY));
+      if (!record?.session || !record.users?.some(u => u.id === record.session)) throw new Error('云端会话无效，请重新登录');
+      return record;
+    }
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
@@ -1656,6 +1661,7 @@ var ANIMAL_FACES = {
     }
   }
   function showLogin() {
+    if (window.XQCloud) return window.XQCloud.account();
     closeDrawer();
     document.body.classList.remove('cover-closed');
     $('#viewApp').classList.add('hidden');
@@ -1768,9 +1774,11 @@ var ANIMAL_FACES = {
     return 'xq.scrap.v1.' + me().id + '.' + localDate(bookDate) + '.' + (ui.editId || 'new');
   }
   function stash() {
+    return saveDraft($('#dTitle').value, $('#dBody').value, composeVis);
+  }
+  function saveDraft(title, body, visibility) {
     if (!bookDate || !me()) return;
-    var draft = { title: $('#dTitle').value, body: $('#dBody').value, mood: composeMood,
-      visibility: composeVis, images: composeImgs, swapPhotos: swapPhotos };
+    var draft = { title, body, mood: composeMood, visibility, images: composeImgs, swapPhotos };
     var existing = ui.editId && findDiary(ui.editId);
     if (existing) draft.version = existing.updatedAt || existing.ts;
     try {
@@ -1781,8 +1789,10 @@ var ANIMAL_FACES = {
         localStorage.setItem(draftKey(), JSON.stringify(draft));
         $('#draftState').textContent = '草稿已存本机';
       }
+      return true;
     } catch {
       $('#draftState').textContent = '空间不足，草稿未存';
+      return false;
     }
   }
   function restoreDraft() {
@@ -2688,6 +2698,7 @@ var ANIMAL_FACES = {
   });
   $('#loginForm').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (window.XQCloud) return;
     var name = $('#inName').value.trim(), pwd = $('#inPwd').value;
     var err = $('#loginErr');
     if (!name) { err.textContent = '请先输入昵称'; return; }
@@ -2954,6 +2965,7 @@ var ANIMAL_FACES = {
   $('#btnFriends').addEventListener('click', function () { openModal('friendsModal'); });
   $('#btnAI').addEventListener('click', function () { openModal('aiModal'); });
   $('#btnSwitch').addEventListener('click', function () {
+    if (window.XQCloud) return window.XQCloud.account();
     DB.session = null; save(); showLogin(); toast('已退出，选择账号重新进入');
   });
 
@@ -3311,22 +3323,7 @@ var ANIMAL_FACES = {
     } else if (route === '#calendar') {
       openDrawer('monthPanel');
     }
-    var from = new URLSearchParams(location.search).get('from');
-    if (from === 'adventure' || from === 'focus') {
-      try {
-        var draft = JSON.parse(localStorage.getItem('xq.inspiration.v1'));
-        if (draft && draft.from === from && Date.now() - draft.ts < 1800000 && (!draft.uid || draft.uid === me().id)) {
-          if (!$('#dTitle').value) $('#dTitle').value = (draft.title || '').slice(0, 30);
-          var combined = [$('#dBody').value, draft.body].filter(Boolean).join('\n\n');
-          if (combined.length <= 2000) {
-            $('#dBody').value = combined;
-            composeVis = 'private'; renderVisPick(composeVis); updateVisHint(); stash(); updateCount();
-            localStorage.removeItem('xq.inspiration.v1');
-            toast('已带入草稿，写完再保存吧');
-          }
-        }
-      } catch (e) {}
-    }
+    importInspiration(me().id, saveDraft, restoreDraft, toast);
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
   }
   window.addEventListener('hashchange', function () { closeDrawer(); applyTeamRoutes(); });

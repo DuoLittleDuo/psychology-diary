@@ -222,9 +222,7 @@ button:disabled{opacity:.5;cursor:default}
     var raw = JSON.parse(localStorage.getItem(KEY) || 'null');
     if (raw && Array.isArray(raw.trees)) data=raw;
   } catch (e) {}
-  function save() {
-    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
-  }
+  const save=createProgressSaver(KEY,data,'专注进度');
 
   var task=document.getElementById('taskInput');
   function checkpoint(){

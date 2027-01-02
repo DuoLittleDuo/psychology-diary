@@ -1,0 +1,102 @@
+/* Cloud sign-in is a separate document. Account controls also appear in the
+   existing themed pages, so keep their rules scoped to the two specific ids. */
+/* Never present the offline demo if the cloud script failed to load. */
+html:has(#xqBootstrap) body { display: none !important; }
+html:has(#xqBootstrap)::after {
+  content: "正在连接云端。如长时间没有响应，请刷新页面。";
+  display: block;
+  margin: 10vh auto;
+  text-align: center;
+}
+.xq-auth, #xqAccount, #xqSync {
+  font: 15px/1.55 "Microsoft YaHei", "PingFang SC", sans-serif;
+  color: #293657;
+}
+.xq-auth *, #xqAccount *, #xqAccount, #xqSync { box-sizing: border-box; }
+.xq-auth {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 30px 16px;
+  box-sizing: border-box;
+  background: linear-gradient(#13143c2a, #13143c66), #172348 url("assets/pixel-sky.png") center/cover fixed;
+}
+.xq-card, #xqAccount {
+  width: min(100%, 392px);
+  padding: 24px 30px;
+  text-align: center;
+  background: #fffdf3;
+  border: 2px solid #45335a;
+  border-radius: 18px;
+  box-shadow: 0 5px 0 #493257, 0 12px 60px #110c3d57;
+}
+.xq-card img { display: block; margin: 0 auto 6px; }
+.xq-card h1 { font-size: 24px; margin: 0; }
+.xq-card p { margin: 5px 0 20px; color: #556181; font-size: 14px; }
+.xq-card label { display: block; margin: 14px 0 0; font-weight: bold; text-align: left; }
+.xq-card input {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  margin-top: 5px;
+  color: inherit;
+  line-height: 1.5;
+  font-family: inherit;
+  font-size: 16px;
+  border: 1px solid #c1c9d8;
+  border-radius: 8px;
+}
+.xq-card small { display: block; text-align: left; font-size: 12px; color: #646985; padding-top: 14px; border-top: 1px solid #e1ddda; }
+.xq-card button, #xqAccount button {
+  padding: 9px 15px;
+  border-radius: 10px;
+  margin: 5px 0;
+  background: #f0f2fb;
+  color: #304c88;
+  border: 1px solid #d0d8ef;
+  width: 100%;
+  text-align: center;
+  cursor: pointer;
+  font: inherit;
+}
+.xq-card .xq-primary, #xqAccount .xq-primary {
+  background: #ffdc81;
+  box-shadow: 0 2px #493257;
+  font-weight: 700;
+  color: #382543;
+  border: 2px solid #493257;
+}
+#xqSwitch, #xqAccount #xqClose { background: transparent; border-color: transparent; }
+.xq-card :focus-visible, #xqAccount button:focus-visible, #xqSync:focus-visible { outline: 3px solid #658bf2; outline-offset: 2px; }
+.xq-card button:hover, #xqAccount button:hover, #xqSync:hover { filter: brightness(.96); }
+.xq-card button:disabled { opacity: .6; cursor: progress; }
+#xqAuthError { display: block; color: #a33732; font-size: 14px; margin-top: 9px; }
+#xqAccount { max-width: calc(100vw - 32px); position: fixed; inset: 0; margin: auto; max-height: calc(100dvh - 40px); overflow: auto; }
+#xqAccount h2 { font-size: 19px; color: #293657; margin: 0; overflow-wrap: anywhere; }
+#xqAccount p { font-size: 14px; color: #485477; line-height: 1.7; margin: 12px 0; }
+#xqAccount::backdrop { background: #192142a6; backdrop-filter: blur(4px); }
+#xqAccount #xqLogout { color: #943939; background: #fff1e8; border-color: #e8c6b8; }
+#xqAccount [hidden], #xqSync[hidden], #xqAccount:not([open]), body.travel #xqSync { display: none !important; }
+#xqSync {
+  position: fixed;
+  right: max(env(safe-area-inset-right), 14px);
+  bottom: max(env(safe-area-inset-bottom), 10px);
+  padding: 6px 12px;
+  border-radius: 30px;
+  color: white;
+  font-size: 12px;
+  cursor: pointer;
+  z-index: 100;
+  background: #182152df;
+  border: 1px solid #ffffff75;
+  box-shadow: 0 2px 5px #13153b15;
+}
+#xqSync::before { content: ""; width: 7px; height: 7px; background: #8cf8be; display: inline-block; margin-right: 6px; border-radius: 100%; }
+#xqSync[data-state="pending"]::before { background: #ffda88; }
+#xqSync[data-state="failed"]::before { background: #ff8f8f; }
+@media (max-width: 480px) {
+  .xq-card, #xqAccount { padding: 20px 22px; }
+  #xqSync { right: 5px; font-size: 11px; padding: 5px 8px; }
+}

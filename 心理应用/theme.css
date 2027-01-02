@@ -1,3 +1,13 @@
+.xq-save-warning:not([hidden]) {
+  position:sticky; bottom:8px; z-index:21; display:flex; gap:12px; align-items:center;
+  margin:10px auto; width:fit-content; max-width:calc(100% - 20px); padding:10px 14px;
+  border:1px solid #c98850; border-radius:10px; background:#fff6e5; color:#743314;
+  font:500 14px/1.5 "Microsoft YaHei UI","PingFang SC",sans-serif; box-shadow:0 3px 12px #38241425;
+}
+.xq-save-warning button {
+  flex:none; padding:8px 11px; background:#893c17; color:white; border:0; border-radius:7px; font:inherit; cursor:pointer;
+}
+
 /* Shared quick finder, also used by the pages launched directly from disk. */
 #xqFinder {
   position:fixed; inset:0; margin:min(13dvh,98px) auto auto; padding:0; border:1px solid #dddff4;
